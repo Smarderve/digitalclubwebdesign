@@ -1551,19 +1551,6 @@ html[data-motion='reduced'] *::after {
     color: rgb(var(--ink-500));
   }
 
-  .art-asset {
-    display: block;
-    filter: grayscale(1) contrast(0.92);
-    mix-blend-mode: multiply;
-  }
-
-  html[data-theme='midnight'] .art-asset,
-  html[data-theme='forest'] .art-asset,
-  html[data-theme='ocean-dark'] .art-asset {
-    filter: grayscale(1) contrast(0.8) brightness(1.25);
-    mix-blend-mode: screen;
-  }
-
   .art-scene .art-strong {
     color: rgb(var(--ink-800));
   }

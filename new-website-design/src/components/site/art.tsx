@@ -280,10 +280,6 @@ export type ArtSceneName =
   | 'study'
   | 'hackathon'
   | 'campus'
-  | 'community'
-  | 'belonging'
-  | 'systems'
-  | 'workshop'
 
 const scenes: Record<ArtSceneName, (props: SceneProps) => JSX.Element> = {
   coding: CodingDesk,
@@ -295,26 +291,6 @@ const scenes: Record<ArtSceneName, (props: SceneProps) => JSX.Element> = {
   study: StudyCircle,
   hackathon: Hackathon,
   campus: CampusWalk,
-  community: StudyCircle,
-  belonging: CampusWalk,
-  systems: NetworkRoom,
-  workshop: DesignStudio,
-}
-
-const assetByScene: Record<ArtSceneName, string> = {
-  coding: '/illustrations/collaboration.svg',
-  security: '/illustrations/systems.svg',
-  design: '/illustrations/workshop.svg',
-  network: '/illustrations/systems.svg',
-  robotics: '/illustrations/workshop.svg',
-  presentation: '/illustrations/community.svg',
-  study: '/illustrations/collaboration.svg',
-  hackathon: '/illustrations/community.svg',
-  campus: '/illustrations/belonging.svg',
-  community: '/illustrations/community.svg',
-  belonging: '/illustrations/belonging.svg',
-  systems: '/illustrations/systems.svg',
-  workshop: '/illustrations/workshop.svg',
 }
 
 /** Small technical diagram used as an accent on the homepage and about page. */
@@ -372,12 +348,7 @@ export function ArtBackdrop({
         className,
       )}
     >
-      <img
-        src={assetByScene[scene]}
-        alt=""
-        aria-hidden
-        className={cn('art-scene art-asset h-auto w-full', motion && 'art-drift')}
-      />
+      <Scene motion={motion} />
     </div>
   )
 }
