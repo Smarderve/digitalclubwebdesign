@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+
+{% block title %}Public Events - Digital Club{% endblock %}
+
+{% block extra_head %}
+{{ super() }}
+<style>
+    /* Public Events Page - Enhanced Modern Design */
+    .events-page {
+        padding: 7rem 0 4rem;
+        background-color: var(--bg-primary);
+    }
+    
+    /* Hero Section */
+    .events-hero {
+        background: var(--gradient-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 2rem 2rem;
+        margin-bottom: 2.5rem;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+    }
+    
+    .events-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-primary);
+        opacity: 0.8;
+    }
+    
+    .events-hero h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        font-family: 'Fira Code', monospace;
+    }
+    
+    .events-hero p {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        max-width: 700px;
+        margin-bottom: 0;
+    }
+    
+    /* Section Headers */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-family: 'Fira Code', monospace;
+        margin: 0;
+    }
+    
+    .section-count {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        background: var(--surface-1);
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        border: 1px solid var(--border-color);
+    }
+    
+    /* Events Grid */
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+    
+    @media (max-width: 992px) {
+        .events-grid {
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .events-grid {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+    }
+    
+    /* Event Card */
+    .event-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 1.5rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        backdrop-filter: blur(10px);
+        height: 100%;
+    }
+    
+    .event-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient-primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+    }
+    
+    .event-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary-color);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .event-card:hover::before {
+        transform: scaleX(1);
+    }
+    
+    /* Card Header */
+    .event-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .event-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+        line-height: 1.4;
+        font-family: 'Fira Code', monospace;
+    }
+    
+    /* Badges */
+    .event-badges {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.25rem;
+    }
+    
+    .event-badge {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.7rem;
+        border-radius: 50px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        border: 1px solid;
+    }
+    
+    .badge-category {
+        background: rgba(var(--particle-color), 0.1);
+        color: var(--primary-color);
+        border-color: rgba(var(--particle-color), 0.3);
+    }
+    
+    .badge-status-upcoming {
+        background: rgba(0, 255, 0, 0.1);
+        color: var(--success-color);
+        border-color: rgba(0, 255, 0, 0.3);
+    }
+    
+    .badge-status-past {
+        background: rgba(255, 170, 0, 0.1);
+        color: var(--warning-color);
+        border-color: rgba(255, 170, 0, 0.3);
+    }
+    
+    .badge-public {
+        background: rgba(var(--particle-color), 0.1);
+        color: var(--primary-color);
+        border-color: rgba(var(--particle-color), 0.3);
+    }
+    
+    /* Event Description */
+    .event-description {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 0.5rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    /* Event Meta */
+    .event-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+    
+    .meta-item i {
+        width: 16px;
+        color: var(--primary-color);
+        font-size: 0.9rem;
+        text-align: center;
+    }
+    
+    .meta-highlight {
+        background: var(--surface-1);
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--border-radius-sm);
+        border-left: 3px solid var(--primary-color);
+        margin-top: 0.25rem;
+    }
+    
+    /* Event Actions */
+    .event-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+    
+    .btn-event {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.25rem;
+        border-radius: var(--border-radius-xl);
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+        cursor: pointer;
+    }
+    
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: var(--bg-primary);
+        box-shadow: 0 2px 8px rgba(0, 255, 255, 0.2);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 255, 255, 0.3);
+        color: var(--bg-primary);
+    }
+    
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+    }
+    
+    .btn-outline:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        background: rgba(0, 255, 255, 0.05);
+    }
+    
+    /* Empty State */
+    .empty-state {
+        background: var(--surface-1);
+        border: 1px dashed var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 3rem 2rem;
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 2rem;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: var(--primary-color);
+        opacity: 0.5;
+    }
+    
+    .empty-state h5 {
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state p {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .events-page {
+            padding: 6rem 0 2rem;
+        }
+        
+        .events-hero {
+            padding: 1.5rem;
+        }
+        
+        .events-hero h1 {
+            font-size: 1.75rem;
+        }
+        
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        
+        .event-card {
+            padding: 1.25rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .events-hero h1 {
+            font-size: 1.5rem;
+        }
+        
+        .events-hero p {
+            font-size: 0.9rem;
+        }
+        
+        .event-title {
+            font-size: 1rem;
+        }
+        
+        .event-actions {
+            flex-direction: column;
+        }
+        
+        .btn-event {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="events-page">
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="events-hero">
+            <h1>Public Events</h1>
+            <p>Open to everyone – no membership required. Join us for workshops, seminars, and networking opportunities.</p>
+        </div>
+
+        <!-- Upcoming Events Section -->
+        <div class="section-header">
+            <h5 class="section-title">Upcoming Events</h5>
+            <span class="section-count">{{ upcoming_events|length }} event{{ 's' if upcoming_events|length != 1 else '' }}</span>
+        </div>
+
+        {% if upcoming_events %}
+        <div class="events-grid">
+            {% for event in upcoming_events %}
+            <article class="event-card">
+                <div class="event-badges">
+                    <span class="event-badge badge-category">
+                        <i class="fas fa-tag"></i> {{ event.category|title }}
+                    </span>
+                    <span class="event-badge badge-status-upcoming">
+                        <i class="fas fa-circle"></i> Upcoming
+                    </span>
+                    <span class="event-badge badge-public">
+                        <i class="fas fa-globe"></i> Public
+                    </span>
+                </div>
+
+                <h6 class="event-title">{{ event.title }}</h6>
+
+                {% if event.description %}
+                <div class="event-description">
+                    {{ event.description[:200] }}{% if event.description|length > 200 %}...{% endif %}
+                </div>
+                {% endif %}
+
+                <div class="event-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>{{ event.event_date.strftime('%A, %b %d, %Y') }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ event.event_date.strftime('%H:%M') }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ event.location or 'Location TBA' }}</span>
+                    </div>
+                    {% if event.max_attendees %}
+                    <div class="meta-item">
+                        <i class="fas fa-users"></i>
+                        <span>{{ event.attendees_count if event.attendees_count is defined else 0 }} / {{ event.max_attendees }} spots</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="event-actions">
+                    <a href="{{ url_for('main.event_rsvp', event_id=event.id) }}" class="btn-event btn-primary">
+                        <i class="fas fa-paper-plane"></i> RSVP Now
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h5>No Upcoming Events</h5>
+            <p>There are no public events scheduled at the moment. Check back soon for new opportunities!</p>
+        </div>
+        {% endif %}
+
+        <!-- Past Events Section -->
+        <div class="section-header mt-4">
+            <h5 class="section-title">Past Events</h5>
+            <span class="section-count">{{ past_events|length }} event{{ 's' if past_events|length != 1 else '' }}</span>
+        </div>
+
+        {% if past_events %}
+        <div class="events-grid">
+            {% for event in past_events %}
+            <article class="event-card">
+                <div class="event-badges">
+                    <span class="event-badge badge-category">
+                        <i class="fas fa-tag"></i> {{ event.category|title }}
+                    </span>
+                    <span class="event-badge badge-status-past">
+                        <i class="fas fa-history"></i> Past
+                    </span>
+                </div>
+
+                <h6 class="event-title">{{ event.title }}</h6>
+
+                <div class="event-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>{{ event.event_date.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ event.location or 'Location TBA' }}</span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-history"></i>
+            <h5>No Past Events</h5>
+            <p>There are no past public events to display.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

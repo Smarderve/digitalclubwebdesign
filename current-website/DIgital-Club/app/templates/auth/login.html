@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Digital Club{% endblock %}
+
+{% block extra_head %}
+<style>
+    .login-container {
+        min-height: calc(100vh - 70px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+    }
+    
+    .login-card {
+        max-width: 450px;
+        width: 100%;
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 2.5rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--border-color);
+    }
+    
+    .login-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+    
+    .login-header h2 {
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+    }
+    
+    .login-header p {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+    
+    .login-footer {
+        text-align: center;
+        margin-top: 2rem;
+    }
+    .turnstile-wrap {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        margin: 1rem 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h2><i class="fas fa-sign-in-alt"></i> Welcome Back</h2>
+            <p>Sign in to your Digital Club account</p>
+        </div>
+        
+        <form method="POST" id="loginForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="your.email@kiut.ac.tz" required>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+            
+            {% if turnstile_site_key %}
+            <div class="turnstile-wrap">
+                <div class="small text-muted mb-2">Please verify you are human to continue.</div>
+                <div id="turnstile-container" data-sitekey="{{ turnstile_site_key }}"></div>
+            </div>
+            {% else %}
+            <div class="small text-danger mb-2">Human verification is not configured. Please contact admin.</div>
+            {% endif %}
+            <button type="submit" class="btn-primary" id="loginSubmit" style="width: 100%; margin-bottom: 1rem;">
+                <i class="fas fa-rocket"></i> Sign In
+            </button>
+        </form>
+        
+        <div class="login-footer">
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                Forgot your password?
+                <a href="{{ url_for('auth.forgot_password') }}" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">
+                    Reset it here
+                </a>
+            </p>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                Don't have an account? 
+                <a href="{{ url_for('auth.register') }}" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">
+                    Join Digital Club <i class="fas fa-arrow-right"></i>
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if turnstile_site_key %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script>
+    var loginTurnstileToken = '';
+    function getTurnstileTheme() {
+        var rootTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        return rootTheme === 'light' ? 'light' : 'dark';
+    }
+    function renderTurnstile() {
+        var mount = document.getElementById('turnstile-container');
+        if (!mount || !window.turnstile) return;
+        mount.innerHTML = '';
+        var sitekey = mount.getAttribute('data-sitekey');
+        if (!sitekey) return;
+        window.turnstile.render(mount, {
+            sitekey: sitekey,
+            theme: getTurnstileTheme(),
+            callback: function (token) {
+                loginTurnstileToken = token || '';
+                var btn = document.getElementById('loginSubmit');
+                if (btn) btn.disabled = !loginTurnstileToken;
+            },
+            'expired-callback': function () {
+                loginTurnstileToken = '';
+                var btn = document.getElementById('loginSubmit');
+                if (btn) btn.disabled = true;
+            }
+        });
+    }
+    window.addEventListener('load', function () {
+        renderTurnstile();
+        var observer = new MutationObserver(function () { renderTurnstile(); });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var btn = document.getElementById('loginSubmit');
+        if (btn) btn.disabled = true;
+        var form = document.getElementById('loginForm');
+        if (form) {
+            form.addEventListener('submit', function () {
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+                }
+            });
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

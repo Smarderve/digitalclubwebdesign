@@ -1,0 +1,644 @@
+{% extends "admin/admin_base.html" %}
+
+{% block admin_title %}RSVP Management{% endblock %}
+{% block page_title %}RSVP Management{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>RSVPs</span>{% endblock %}
+{% block extra_head %}
+<style>
+.modal-lg { max-width: 800px; }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header mb-4">
+    <div>
+        <h2 class="mb-1">RSVP Management</h2>
+        <p class="mb-0">Manage event RSVPs and approvals</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="admin-card mb-4">
+    <div class="admin-card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="event_id" class="form-label">Filter by Event</label>
+                <select class="admin-form-control" id="event_id" name="event_id">
+                    <option value="">All Events</option>
+                    {% for event in events %}
+                    <option value="{{ event.id }}" {% if current_event_id == event.id %}selected{% endif %}>
+                        {{ event.title }} - {{ event.event_date.strftime('%B %d, %Y') }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="status" class="form-label">Filter by Status</label>
+                <select class="admin-form-control" id="status" name="status">
+                    <option value="">All Statuses</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end gap-2">
+                <button type="submit" class="admin-btn admin-btn-primary">
+                    <i class="fas fa-filter"></i>
+                    Apply
+                </button>
+                <a href="{{ url_for('admin.rsvps') }}" class="admin-btn admin-btn-outline">
+                    <i class="fas fa-times"></i>
+                    Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bulk Actions -->
+<div class="admin-card mb-4" id="bulk-actions" style="display: none;">
+    <div class="admin-card-body">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <span >
+                    <span id="selected-count">0</span> RSVP(s) selected
+                </span>
+            </div>
+            <div class="col-md-8 text-end">
+                <button class="admin-btn admin-btn-success me-2" id="bulk-approve-btn">
+                    <i class="fas fa-check me-1"></i>
+                    Approve
+                </button>
+                <button class="admin-btn admin-btn-danger me-2" id="bulk-reject-btn">
+                    <i class="fas fa-times me-1"></i>
+                    Reject
+                </button>
+                <button class="admin-btn admin-btn-warning me-2" id="bulk-disapprove-btn">
+                    <i class="fas fa-undo me-1"></i>
+                    Disapprove
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Process First N Actions -->
+<div class="admin-card mb-4">
+    <div class="admin-card-body">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <label for="process-limit" class="form-label">
+                    <i class="fas fa-list-ol me-1"></i>
+                    Process First N RSVPs
+                </label>
+                <div class="input-group">
+                    <input type="number" class="admin-form-control" id="process-limit" 
+                           value="100" min="1" max="1000" 
+                           placeholder="Enter number">
+                    <span class="input-group-text">RSVPs</span>
+                </div>
+                <small class="form-text">
+                    Process the first N RSVPs from the current filtered list without selecting them individually.
+                </small>
+            </div>
+            <div class="col-md-6 text-end d-flex align-items-end">
+                <div class="btn-group">
+                    <button class="admin-btn admin-btn-success" id="process-approve-btn">
+                        <i class="fas fa-check me-1"></i>
+                        Approve First N
+                    </button>
+                    <button class="admin-btn admin-btn-danger" id="process-reject-btn">
+                        <i class="fas fa-times me-1"></i>
+                        Reject First N
+                    </button>
+                    <button class="admin-btn admin-btn-warning" id="process-disapprove-btn">
+                        <i class="fas fa-undo me-1"></i>
+                        Disapprove First N
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RSVPs Table -->
+<div class="admin-card">
+    <div class="admin-card-body">
+        {% if rsvps %}
+        <div class="admin-table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="select-all" class="form-check-input">
+                        </th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Event</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Code</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rsvp in rsvps %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="form-check-input rsvp-checkbox" value="{{ rsvp.id }}" 
+                                   data-status="{{ rsvp.status }}">
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="admin-avatar me-2">
+                                    {{ rsvp.full_name[0].upper() }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold">{{ rsvp.full_name }}</div>
+                                    {% if rsvp.phone %}
+                                    <small >{{ rsvp.phone }}</small>
+                                    {% endif %}
+                                    {% if not rsvp.member_id or rsvp.member_id == 0 %}
+                                    <small class="admin-badge admin-badge-secondary ms-1">Non-Member</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ rsvp.email }}</td>
+                        <td>
+                            <div>
+                                <div class="fw-bold">{{ rsvp.event.title }}</div>
+                                <small >
+                                    {{ rsvp.event.event_date.strftime('%B %d, %Y at %I:%M %p') }}
+                                </small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if rsvp.status == 'pending' %}
+                                <span class="admin-badge admin-badge-warning">Pending</span>
+                            {% elif rsvp.status == 'approved' %}
+                                <span class="admin-badge admin-badge-success">Approved</span>
+                            {% elif rsvp.status == 'rejected' %}
+                                <span class="admin-badge admin-badge-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div>
+                                <div>{{ rsvp.submitted_at.strftime('%B %d, %Y') }}</div>
+                                <small >{{ rsvp.submitted_at.strftime('%I:%M %p') }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if rsvp.acceptance_code %}
+                                <code class="admin-code">{{ rsvp.acceptance_code }}</code>
+                            {% else %}
+                                <span >-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                {% if rsvp.status == 'pending' %}
+                                    <a href="{{ url_for('admin.approve_rsvp', rsvp_id=rsvp.id) }}" 
+                                       class="admin-btn admin-btn-sm admin-btn-success" 
+                                       onclick="return confirm('Approve this RSVP?')">
+                                        <i class="fas fa-check"></i>
+                                    </a>
+                                    <a href="{{ url_for('admin.reject_rsvp', rsvp_id=rsvp.id) }}" 
+                                       class="admin-btn admin-btn-sm admin-btn-danger" 
+                                       onclick="return confirm('Reject this RSVP?')">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                {% elif rsvp.status in ['approved', 'rejected'] %}
+                                    <a href="{{ url_for('admin.disapprove_rsvp', rsvp_id=rsvp.id) }}" 
+                                       class="admin-btn admin-btn-sm admin-btn-warning" 
+                                       onclick="return confirm('Reset this RSVP to pending status?')"
+                                       title="Reset to Pending">
+                                        <i class="fas fa-undo"></i>
+                                    </a>
+                                {% endif %}
+                                <button type="button" class="admin-btn admin-btn-sm admin-btn-outline" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#rsvpModal{{ rsvp.id }}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="admin-empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h5>No RSVPs Found</h5>
+            <p>No RSVPs match your current filters.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- RSVP Detail Modals -->
+{% for rsvp in rsvps %}
+<div class="modal fade admin-modal" id="rsvpModal{{ rsvp.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user me-2"></i>
+                    RSVP Details - {{ rsvp.full_name }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Personal Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td>{{ rsvp.full_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ rsvp.email }}</td>
+                            </tr>
+                            {% if rsvp.phone %}
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td>{{ rsvp.phone }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if rsvp.course %}
+                            <tr>
+                                <td><strong>Course:</strong></td>
+                                <td>{{ rsvp.course }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if rsvp.year %}
+                            <tr>
+                                <td><strong>Year:</strong></td>
+                                <td>{{ rsvp.year }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Event Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Event:</strong></td>
+                                <td>{{ rsvp.event.title }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date:</strong></td>
+                                <td>{{ rsvp.event.event_date.strftime('%B %d, %Y at %I:%M %p') }}</td>
+                            </tr>
+                            {% if rsvp.event.location %}
+                            <tr>
+                                <td><strong>Location:</strong></td>
+                                <td>{{ rsvp.event.location }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td>
+                                    {% if rsvp.status == 'pending' %}
+                                        <span class="admin-badge admin-badge-warning">Pending</span>
+                                    {% elif rsvp.status == 'approved' %}
+                                        <span class="admin-badge admin-badge-success">Approved</span>
+                                    {% elif rsvp.status == 'rejected' %}
+                                        <span class="admin-badge admin-badge-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% if rsvp.acceptance_code %}
+                            <tr>
+                                <td><strong>Acceptance Code:</strong></td>
+                                <td><code class="admin-code">{{ rsvp.acceptance_code }}</code></td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+                
+                {% if rsvp.dietary_requirements or rsvp.emergency_contact or rsvp.additional_notes %}
+                <div class="mt-4">
+                    <h6 class="text-primary">Additional Information</h6>
+                    <div class="row">
+                        {% if rsvp.dietary_requirements %}
+                        <div class="col-md-6 mb-3">
+                            <strong>Dietary Requirements:</strong><br>
+                            <span >{{ rsvp.dietary_requirements }}</span>
+                        </div>
+                        {% endif %}
+                        {% if rsvp.emergency_contact %}
+                        <div class="col-md-6 mb-3">
+                            <strong>Emergency Contact:</strong><br>
+                            <span >{{ rsvp.emergency_contact }}
+                            {% if rsvp.emergency_phone %} - {{ rsvp.emergency_phone }}{% endif %}</span>
+                        </div>
+                        {% endif %}
+                        {% if rsvp.additional_notes %}
+                        <div class="col-12 mb-3">
+                            <strong>Additional Notes:</strong><br>
+                            <span >{{ rsvp.additional_notes }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                {% if rsvp.status == 'pending' %}
+                    <a href="{{ url_for('admin.approve_rsvp', rsvp_id=rsvp.id) }}" 
+                       class="admin-btn admin-btn-success" 
+                       onclick="return confirm('Approve this RSVP?')">
+                        <i class="fas fa-check me-1"></i>
+                        Approve
+                    </a>
+                    <a href="{{ url_for('admin.reject_rsvp', rsvp_id=rsvp.id) }}" 
+                       class="admin-btn admin-btn-danger" 
+                       onclick="return confirm('Reject this RSVP?')">
+                        <i class="fas fa-times me-1"></i>
+                        Reject
+                    </a>
+                {% elif rsvp.status in ['approved', 'rejected'] %}
+                    <a href="{{ url_for('admin.disapprove_rsvp', rsvp_id=rsvp.id) }}" 
+                       class="admin-btn admin-btn-warning" 
+                       onclick="return confirm('Reset this RSVP to pending status?')">
+                        <i class="fas fa-undo me-1"></i>
+                        Disapprove
+                    </a>
+                {% endif %}
+                <button type="button" class="admin-btn admin-btn-outline" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('select-all');
+    const rsvpCheckboxes = document.querySelectorAll('.rsvp-checkbox');
+    const bulkActionsDiv = document.getElementById('bulk-actions');
+    const selectedCountSpan = document.getElementById('selected-count');
+    const bulkApproveBtn = document.getElementById('bulk-approve-btn');
+    const bulkRejectBtn = document.getElementById('bulk-reject-btn');
+    const bulkDisapproveBtn = document.getElementById('bulk-disapprove-btn');
+    const processLimitInput = document.getElementById('process-limit');
+    const processApproveBtn = document.getElementById('process-approve-btn');
+    const processRejectBtn = document.getElementById('process-reject-btn');
+    const processDisapproveBtn = document.getElementById('process-disapprove-btn');
+
+    // Select all functionality
+    selectAllCheckbox.addEventListener('change', function() {
+        rsvpCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+        updateBulkActions();
+    });
+
+    // Individual checkbox change
+    rsvpCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            updateBulkActions();
+        });
+    });
+
+    function updateBulkActions() {
+        const checkedBoxes = document.querySelectorAll('.rsvp-checkbox:checked');
+        const count = checkedBoxes.length;
+        
+        if (count > 0) {
+            bulkActionsDiv.style.display = 'block';
+            selectedCountSpan.textContent = count;
+        } else {
+            bulkActionsDiv.style.display = 'none';
+        }
+    }
+
+    // Helper function to get current filter parameters
+    function getCurrentFilters() {
+        const urlParams = new URLSearchParams(window.location.search);
+        return {
+            event_id: urlParams.get('event_id') || '',
+            status: urlParams.get('status') || ''
+        };
+    }
+
+    // Helper function to build URL with filters
+    function buildUrlWithFilters(endpoint) {
+        const filters = getCurrentFilters();
+        const params = new URLSearchParams();
+        if (filters.event_id) params.append('event_id', filters.event_id);
+        if (filters.status) params.append('status', filters.status);
+        const queryString = params.toString();
+        return queryString ? `${endpoint}?${queryString}` : endpoint;
+    }
+
+    // Bulk approve
+    bulkApproveBtn.addEventListener('click', function() {
+        const checkedBoxes = document.querySelectorAll('.rsvp-checkbox:checked');
+        const rsvpIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        if (rsvpIds.length === 0) {
+            alert('Please select at least one RSVP to approve.');
+            return;
+        }
+        
+        if (confirm(`Approve ${rsvpIds.length} RSVP(s)?`)) {
+            fetch('{{ url_for("admin.bulk_approve_rsvps") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ rsvp_ids: rsvpIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while processing the request.');
+            });
+        }
+    });
+
+    // Bulk reject
+    bulkRejectBtn.addEventListener('click', function() {
+        const checkedBoxes = document.querySelectorAll('.rsvp-checkbox:checked');
+        const rsvpIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        if (rsvpIds.length === 0) {
+            alert('Please select at least one RSVP to reject.');
+            return;
+        }
+        
+        if (confirm(`Reject ${rsvpIds.length} RSVP(s)?`)) {
+            fetch('{{ url_for("admin.bulk_reject_rsvps") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ rsvp_ids: rsvpIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while processing the request.');
+            });
+        }
+    });
+
+    // Bulk disapprove
+    bulkDisapproveBtn.addEventListener('click', function() {
+        const checkedBoxes = document.querySelectorAll('.rsvp-checkbox:checked');
+        const rsvpIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        if (rsvpIds.length === 0) {
+            alert('Please select at least one RSVP to disapprove.');
+            return;
+        }
+        
+        if (confirm(`Reset ${rsvpIds.length} RSVP(s) to pending status?`)) {
+            fetch('{{ url_for("admin.bulk_disapprove_rsvps") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ rsvp_ids: rsvpIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while processing the request.');
+            });
+        }
+    });
+
+    // Process First N - Approve
+    processApproveBtn.addEventListener('click', function() {
+        const limit = parseInt(processLimitInput.value);
+        if (!limit || limit < 1) {
+            alert('Please enter a valid number (1-1000).');
+            return;
+        }
+        
+        if (confirm(`Approve the first ${limit} pending RSVP(s) from the current filtered list?`)) {
+            const url = buildUrlWithFilters('{{ url_for("admin.bulk_approve_rsvps") }}');
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ limit: limit })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while processing the request.');
+            });
+        }
+    });
+
+    // Process First N - Reject
+    processRejectBtn.addEventListener('click', function() {
+        const limit = parseInt(processLimitInput.value);
+        if (!limit || limit < 1) {
+            alert('Please enter a valid number (1-1000).');
+            return;
+        }
+        
+        if (confirm(`Reject the first ${limit} pending RSVP(s) from the current filtered list?`)) {
+            const url = buildUrlWithFilters('{{ url_for("admin.bulk_reject_rsvps") }}');
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ limit: limit })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while processing the request.');
+            });
+        }
+    });
+
+    // Process First N - Disapprove
+    processDisapproveBtn.addEventListener('click', function() {
+        const limit = parseInt(processLimitInput.value);
+        if (!limit || limit < 1) {
+            alert('Please enter a valid number (1-1000).');
+            return;
+        }
+        
+        if (confirm(`Reset the first ${limit} approved/rejected RSVP(s) to pending status?`)) {
+            const url = buildUrlWithFilters('{{ url_for("admin.bulk_disapprove_rsvps") }}');
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ limit: limit })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while processing the request.');
+            });
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Request could not be verified - Digital Club{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 640px; padding: 4rem 1rem;">
+    <div class="card" style="padding: 2rem;">
+        <h1 style="font-size: 1.5rem; margin-bottom: 1rem;">Your request could not be verified</h1>
+        <p style="margin-bottom: 1rem;">
+            This form was submitted without a valid security token, so nothing was changed.
+            This usually happens when a page has been open for a long time or was opened
+            from an old link.
+        </p>
+        <p style="margin-bottom: 1.5rem;">
+            Please go back, reload the page and submit the form again. If you were signing in,
+            reload the login page before entering your details.
+        </p>
+        <div style="display: flex; gap: .75rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" onclick="history.back()">Go back</button>
+            <a class="btn btn-outline" href="{{ url_for('main.index') }}">Return to the homepage</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

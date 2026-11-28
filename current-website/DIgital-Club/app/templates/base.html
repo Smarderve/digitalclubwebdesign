@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+        /* Logout is a POST form now (CSRF-protected); keep the link appearance. */
+        .logout-form { display: inline; margin: 0; }
+        .logout-form button { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+        .nav-item.logout-form > button { width: 100%; text-align: left; }
+    </style>
+    <title>{% block title %}Digital Club - KIUT{% endblock %}</title>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('theme');
+                var theme = (stored === 'light' || stored === 'dark') ? stored : 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                // If storage is blocked, fall back to system preference
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Admin CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <a class="visually-hidden-focusable" href="#main-content">Skip to main content</a>
+    <!-- Navigation -->
+    <nav class="navbar" role="navigation" aria-label="Primary">
+        <div class="nav-container">
+            <a href="{{ url_for('main.index') }}" class="brand" aria-label="Digital Club Home">
+                <img src="{{ url_for('static', filename='DigitalClub_LOGO copy.svg') }}" alt="Digital Club Logo" class="brand-img">
+            </a>
+
+            <button class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+
+            <div class="nav-menu" id="nav-menu">
+                <button class="nav-close" id="nav-close" aria-controls="nav-menu" aria-label="Close navigation" type="button">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <div class="nav-main">
+                    <ul class="nav-list" role="menubar">
+                        <li class="nav-item"><a href="{{ url_for('main.index') }}" class="nav-link" role="menuitem">Home</a></li>
+                        <li class="nav-item"><a href="{{ url_for('main.learn') }}" class="nav-link" role="menuitem">Learn</a></li>
+
+                        <li class="nav-item nav-dropdown">
+                            <button class="dropdown-toggle " type="button" aria-haspopup="true" aria-expanded="false">
+                                <span>About</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" role="menu">
+                                <li><a href="{{ url_for('main.about') }}" class="dropdown-item" role="menuitem"><i class="fas fa-info-circle"></i><span>About Us</span></a></li>
+                                <li><a href="{{ url_for('main.leaders') }}" class="dropdown-item" role="menuitem"><i class="fas fa-users"></i><span>Leadership</span></a></li>
+                                <li><a href="{{ url_for('main.members') }}" class="dropdown-item" role="menuitem"><i class="fas fa-user-friends"></i><span>Members</span></a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item nav-dropdown">
+                            <button class="dropdown-toggle " type="button" aria-haspopup="true" aria-expanded="false">
+                                <span>Activities</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" role="menu">
+                                <li><a href="{{ url_for('main.events') }}" class="dropdown-item" role="menuitem"><i class="fas fa-calendar-alt"></i><span>Events</span></a></li>
+                                <li><a href="{{ url_for('main.projects') }}" class="dropdown-item" role="menuitem"><i class="fas fa-project-diagram"></i><span>Projects</span></a></li>
+                                <li><a href="{{ url_for('main.topics') }}" class="dropdown-item" role="menuitem"><i class="fas fa-book"></i><span>Learning Topics</span></a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item nav-dropdown">
+                            <button class="dropdown-toggle " type="button" aria-haspopup="true" aria-expanded="false">
+                                <span>Content</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" role="menu">
+                                <li><a href="{{ url_for('main.news') }}" class="dropdown-item" role="menuitem"><i class="fas fa-newspaper"></i><span>News</span></a></li>
+                                <li><a href="{{ url_for('main.blogs') }}" class="dropdown-item" role="menuitem"><i class="fas fa-blog"></i><span>Blog</span></a></li>
+                                <li><a href="{{ url_for('main.gallery') }}" class="dropdown-item" role="menuitem"><i class="fas fa-images"></i><span>Gallery</span></a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item"><a href="{{ url_for('main.contact') }}" class="nav-link" role="menuitem">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-user" role="menubar">
+                    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">
+                        <i class="fas fa-sun" aria-hidden="true"></i>
+                        <span class="theme-label">Light</span>
+                    </button>
+                    {% if current_user.is_authenticated %}
+                        <div class="nav-user-mobile-actions" aria-label="Quick actions">
+                            {% if current_user.role == 'admin' %}
+                                <a href="{{ url_for('admin.dashboard') }}" class="nav-link user-action admin" role="menuitem">
+                                    <i class="fas fa-cog"></i>
+                                    <span>Admin</span>
+                                </a>
+                            {% endif %}
+                            <a href="{{ url_for('member.dashboard') }}" class="nav-link user-action profile" role="menuitem">
+                                <i class="fas fa-gauge"></i>
+                                <span>Dashboard</span>
+                            </a>
+                            <form method="POST" action="{{ url_for('auth.logout') }}" class="nav-item logout-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="nav-link user-action logout" role="menuitem">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="nav-item nav-dropdown user-dropdown">
+                            <button class="dropdown-toggle user-action" type="button" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-user-circle"></i>
+                                <span>{{ current_user.email.split('@')[0] }}</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <ul class="dropdown-menu user-menu" role="menu">
+                                {% if current_user.role == 'admin' %}
+                                    <li><a href="{{ url_for('admin.dashboard') }}" class="dropdown-item admin" role="menuitem"><i class="fas fa-cog"></i><span>Admin Panel</span></a></li>
+                                    <li><a href="{{ url_for('member.dashboard') }}" class="dropdown-item profile" role="menuitem"><i class="fas fa-gauge"></i><span>Dashboard</span></a></li>
+                                {% else %}
+                                    <li><a href="{{ url_for('member.dashboard') }}" class="dropdown-item profile" role="menuitem"><i class="fas fa-gauge"></i><span>Dashboard</span></a></li>
+                                {% endif %}
+                                <li><div class="dropdown-divider"></div></li>
+                                <li><form method="POST" action="{{ url_for('auth.logout') }}" class="logout-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="dropdown-item logout" role="menuitem"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button></form></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="nav-link user-action login" role="menuitem">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login</span>
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="nav-link user-action register" role="menuitem">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Join</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}" data-flash-duration="5200">
+                        <div class="flash-content">
+                            <i class="flash-icon fas fa-circle-info"></i>
+                            <span class="flash-text">{{ message }}</span>
+                        </div>
+                        <button class="flash-close" type="button" aria-label="Close notification">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="flash-progress"></div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <img src="{{ url_for('static', filename='DigitalClub_LOGO copy.svg') }}" alt="Digital Club Logo" class="footer-logo-img">
+                   
+                </div>
+                <p>Empowering students through technology and innovation at Kampala International University in Tanzania.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+                    <li><a href="{{ url_for('main.events') }}">Events</a></li>
+                    <li><a href="{{ url_for('main.projects') }}">Projects</a></li>
+                    <li><a href="{{ url_for('main.topics') }}">Topics</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="https://kiut.ac.tz/" target="_blank">KIUT Website</a></li>
+                    <li><a href="{{ url_for('main.news') }}">News & Updates</a></li>
+                    <li><a href="{{ url_for('main.gallery') }}">Gallery</a></li>
+                    <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Newsletter</h4>
+                <p>Stay updated with our latest activities and events.</p>
+                <form class="newsletter-form" id="newsletter-form">
+                    <input type="email" placeholder="Your email" name="email" required>
+                    <button type="submit">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; {{ current_year }} Digital Club - KIUT. All rights reserved.</p>
+        </div>
+    </footer>
+
+    {% if guards_week %}
+    <div class="guards-widget" id="guards-widget" aria-live="polite">
+        <button class="guards-toggle" id="guards-toggle" type="button" aria-expanded="false" aria-controls="guards-panel">
+            <span class="guards-toggle-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+            <span class="guards-toggle-text">Guards of the Week</span>
+        </button>
+        <div class="guards-panel" id="guards-panel" aria-hidden="true">
+            <div class="guards-panel-header">
+                <div class="guards-panel-title">
+                    <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                    Guards of the Week
+                </div>
+                <button class="guards-close" id="guards-close" type="button" aria-label="Close guards panel">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="guards-panel-body">
+                {% for g in guards_week %}
+                <div class="guards-card">
+                    {% if g.member.profile_image %}
+                        <img class="guards-avatar" src="{{ url_for('static', filename='uploads/profiles/' + g.member.profile_image) }}" alt="{{ g.member.full_name }}">
+                    {% else %}
+                        <div class="guards-avatar guards-avatar-fallback">
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                        </div>
+                    {% endif %}
+                    <div class="guards-info">
+                        <div class="guards-name">{{ g.member.full_name }}</div>
+                        <div class="guards-meta">Level {{ g.level }}</div>
+                        <div class="guards-meta">{{ g.week_start.strftime('%b %d') }} - {{ g.week_end.strftime('%b %d') }}</div>
+                        {% if g.work_link %}
+                            <a class="guards-link" href="{{ g.work_link }}" target="_blank" rel="noopener">View work</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="guards-hint">Want to be a Guard? Join a competition and aim for the top.</div>
+                {% if current_user.is_authenticated %}
+                    <a class="guards-cta" href="{{ url_for('member.competitions_weekly') }}">Go to competitions</a>
+                {% else %}
+                    <a class="guards-cta" href="{{ url_for('auth.login', next=url_for('member.competitions_weekly')) }}">Login to view competitions</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Immediate overflow fix for mobile
+        (function () {
+          function preventOverflow() {
+            document.documentElement.style.overflowX = "hidden";
+            document.body.style.overflowX = "hidden";
+            document.body.style.maxWidth = "100vw";
+            document.body.style.width = "100%";
+          }
+  
+          // Apply immediately
+          preventOverflow();
+  
+          // Apply on DOM ready
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", preventOverflow);
+          }
+  
+          // Apply on window load
+          window.addEventListener("load", preventOverflow);
+  
+          // Apply on resize
+          window.addEventListener("resize", preventOverflow);
+        })();
+  
+      </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var widget = document.getElementById("guards-widget");
+            var toggle = document.getElementById("guards-toggle");
+            var panel = document.getElementById("guards-panel");
+            var closeBtn = document.getElementById("guards-close");
+            if (!widget || !toggle || !panel || !closeBtn) {
+                return;
+            }
+
+            function setOpen(isOpen) {
+                widget.classList.toggle("is-open", isOpen);
+                toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+                panel.setAttribute("aria-hidden", isOpen ? "false" : "true");
+            }
+
+            toggle.addEventListener("click", function () {
+                setOpen(!widget.classList.contains("is-open"));
+            });
+
+            closeBtn.addEventListener("click", function () {
+                setOpen(false);
+            });
+
+            document.addEventListener("click", function (event) {
+                if (!widget.classList.contains("is-open")) {
+                    return;
+                }
+                if (!widget.contains(event.target)) {
+                    setOpen(false);
+                }
+            });
+        });
+    </script>
+    
+    {% block extra_scripts %}{% endblock %}
+    <script>
+        // Immediate overflow fix for mobile
+        (function () {
+          function preventOverflow() {
+            document.documentElement.style.overflowX = "hidden";
+            document.body.style.overflowX = "hidden";
+            document.body.style.maxWidth = "100vw";
+            document.body.style.width = "100%";
+          }
+  
+          // Apply immediately
+          preventOverflow();
+  
+          // Apply on DOM ready
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", preventOverflow);
+          }
+  
+          // Apply on window load
+          window.addEventListener("load", preventOverflow);
+  
+          // Apply on resize
+          window.addEventListener("resize", preventOverflow);
+        })();
+  
+        function getUserIdFromScript() {
+          return "Uwv2sj5hpR";
+        }
+    
+        let userId = getUserIdFromScript();
+  
+        // Function to create and show the chatbot button within a Shadow DOM
+        function showChatbotButton(theme_color) {
+          // Check if button already exists
+          if (document.getElementById("chatbot-toggle-button-container")) {
+            console.error("Chatbot button container already exists.");
+            return;
+          }
+  
+          // Create a container for the chatbot button with Shadow DOM
+          const buttonContainer = document.createElement("div");
+          buttonContainer.id = "chatbot-toggle-button-container";
+          buttonContainer.style.position = "fixed";
+          buttonContainer.style.bottom = "2em";
+          buttonContainer.style.right = "2em";
+          buttonContainer.style.zIndex = "20001";
+  
+          // Attach Shadow DOM to the button container
+          const buttonShadow = buttonContainer.attachShadow({ mode: "closed" });
+  
+          // Create the button element
+          const button = document.createElement("button");
+          button.id = "chatbot-toggle-button";
+          button.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="86" height="86" fill=${theme_color} viewBox="0 0 24 24">
+        <path opacity="1" d="M12 23C18.0751 23 23 18.0751 23 12C23 5.92487 18.0751 1 12 1C5.92487 1 1 5.92487 1 12C1 13.7596 1.41318 15.4228 2.14781 16.8977C2.34303 17.2897 2.40801 17.7377 2.29483 18.1607L1.63966 20.6093C1.35525 21.6723 2.32772 22.6447 3.39068 22.3603L5.83932 21.7052C6.26233 21.592 6.71033 21.657 7.10228 21.8522C8.5772 22.5868 10.2404 23 12 23Z" fill=${theme_color}></path>
+        <path d="M10.9 12.0004C10.9 12.6079 11.3925 13.1004 12 13.1004C12.6075 13.1004 13.1 12.6079 13.1 12.0004C13.1 11.3929 12.6075 10.9004 12 10.9004C11.3925 10.9004 10.9 11.3929 10.9 12.0004Z" fill="white"></path>
+        <path d="M6.5 12.0004C6.5 12.6079 6.99249 13.1004 7.6 13.1004C8.20751 13.1004 8.7 12.6079 8.7 12.0004C8.7 11.3929 8.20751 10.9004 7.6 10.9004C6.99249 10.9004 6.5 11.3929 6.5 12.0004Z" fill="white"></path>
+        <path d="M15.3 12.0004C15.3 12.6079 15.7925 13.1004 16.4 13.1004C17.0075 13.1004 17.5 12.6079 17.5 12.0004C17.5 11.3929 17.0075 10.9004 16.4 10.9004C15.7925 10.9004 15.3 11.3929 15.3 12.0004Z" fill="white"></path>
+      </svg>
+    `;
+  
+          // Style the button within Shadow DOM
+          const buttonStyle = document.createElement("style");
+          buttonStyle.textContent = `
+      #chatbot-toggle-button {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-color: transparent;
+        border: none;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+  
+      #chatbot-toggle-button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.7);
+      }
+    `;
+  
+          // Append styles and button to Shadow DOM
+          buttonShadow.appendChild(buttonStyle);
+          buttonShadow.appendChild(button);
+  
+          // Append the button container to the body
+          document.body.appendChild(buttonContainer);
+  
+          // Add click event to toggle chat window
+          button.addEventListener("click", function () {
+            toggleChatWindow();
+            playSound(); // Play sound when button is clicked
+          });
+        }
+
+        // Toast removed: keep only the round chatbot button
+        function showToastNotification(welcome_message, theme_color) {
+          return;
+        }
+
+        // Toast removed
+        function hideToastNotification() {
+          return;
+        }
+  
+        // Function to play the sound
+        function playSound() {
+          const audio = new Audio(
+            "https://backend.hudumabot.com/static/chatbot/system.mp3"
+          );
+          audio
+            .play()
+            .catch((error) => console.error("Error playing audio:", error));
+        }
+  
+        // Function to toggle the chat window
+        function toggleChatWindow() {
+          const iframe = document.getElementById("chatbot-iframe");
+          const buttonContainer = document.getElementById(
+            "chatbot-toggle-button-container"
+          );
+  
+          if (iframe) {
+            if (iframe.style.display === "none") {
+              // Show the iframe
+              iframe.classList.remove("closing");
+              iframe.classList.add("open");
+              iframe.style.display = "block";
+              buttonContainer.style.display = "none"; // Hide the button
+              playSound(); // Play sound when opened
+            } else {
+              // Hide the iframe with animation
+              iframe.classList.remove("open");
+              iframe.classList.add("closing");
+              setTimeout(() => {
+                iframe.style.display = "none";
+                buttonContainer.style.display = "flex"; // Show the button again
+              }, 300); // Match CSS transition duration
+            }
+          } else {
+            console.error("Chatbot iframe not found.");
+          }
+        }
+  
+        // Initialize the chatbot iframe on DOMContentLoaded
+        document.addEventListener("DOMContentLoaded", function () {
+          fetch(`https://fightforme.hudumabot.com/v1/chatbot/theme/${userId}`)
+            .then((response) => response.json())
+            .then((data) => {
+              showChatbotButton(data.color);
+            })
+            .catch((error) => showChatbotButton("#00c8e6"));
+  
+          showChatbotIframe(); // Create and append the iframe once
+        });
+  
+        // Function to create and show the chatbot iframe
+        function showChatbotIframe() {
+          // Create the iframe element if it doesn't exist
+          let iframe = document.getElementById("chatbot-iframe");
+          if (!iframe) {
+            iframe = document.createElement("iframe");
+            iframe.id = "chatbot-iframe";
+            iframe.src = `https://fightforme.hudumabot.com/v1/chatbot/widget/socket/${userId}`; // Use the new widget endpoint
+            iframe.style.position = "fixed";
+            iframe.style.border = "none";
+            iframe.style.borderRadius = "8px";
+            iframe.style.boxShadow =
+              "0 10px 16px rgba(48, 27, 27, 0.2), 0 6px 20px rgba(0, 0, 0, 0.19)";
+            iframe.style.zIndex = "10000"; // Ensure it's on top
+            iframe.style.bottom = "1em"; // Final position
+            iframe.style.right = "1em"; // Final position
+            iframe.style.transition =
+              "transform 0.3s ease // Hide initially, opacity 0.3s ease, width 0.3s ease, height 0.3s ease, bottom 0.3s ease, right 0.3s ease";
+            iframe.style.display = "none";
+  
+            // Inject CSS for the chatbot iframe directly into the JS
+            const style = document.createElement("style");
+            /*
+      #chatbot-iframe {
+       width: 30vw;
+          height: 70vh;
+          min-width: 350px;
+          max-width: 400px;
+          max-height: 600px;
+      }
+      */
+            style.textContent = `
+  
+        #chatbot-iframe {
+          width: 70vw;
+          height: 80vh;
+          min-width: 350px;
+          max-width: 475px;
+          max-height: 700px;
+        }
+         
+        #chatbot-iframe.open {
+          display: block;
+          transform: scale(1);
+          opacity: 1;
+        }
+  
+        /* Media query for small devices */
+        @media (max-width: 600px) {
+          #chatbot-iframe.open {
+            width: 95%; /* Take full width on small screens */
+            height: 50vh; /* Use 75% of the viewport height */
+          } 
+  
+        #chatbot-iframe.closing {
+          transform: scale(0);
+          opacity: 0;
+          transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+  
+        
+         
+        }
+      `;
+            document.head.appendChild(style);
+  
+            // Append the iframe to the body
+            document.body.appendChild(iframe);
+  
+            // Add an event listener to ensure the iframe is loaded
+            iframe.onload = function () {
+              console.log("Iframe loaded");
+              const userId = getUserIdFromScript();
+              console.log("Retrieved userId:", userId);
+              if (userId) {
+                iframe.contentWindow.postMessage(
+                  { type: "setUserId", userId: userId },
+                  "*"
+                );
+                console.log("Sent userId to iframe");
+              }
+            };
+          }
+        }
+  
+        // Listen for messages from the iframe
+        window.addEventListener("message", function (event) {
+          if (event.data === "closeChat") {
+            toggleChatWindow();
+          }
+        });
+      </script>
+</body>
+
+</html>

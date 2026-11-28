@@ -1,0 +1,684 @@
+{% extends "member/member_base.html" %}
+
+{% block title %}Rankings - Digital Club{% endblock %}
+{% block page_title %}Rankings{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Competitions</span><span class="breadcrumb-separator">/</span> <span>Rankings</span>{% endblock %}
+
+{% block extra_head %}
+{{ super() }}
+<style>
+    .rankings-hero {
+        background: var(--gradient-secondary);
+        border-radius: var(--border-radius-md);
+        padding: 2rem;
+        border: 1px solid var(--border-color);
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .rankings-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient-primary);
+    }
+
+    .rankings-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .rankings-subtitle {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        max-width: 600px;
+    }
+
+    .guard-of-the-club {
+        background: var(--surface-1);
+        border-radius: var(--border-radius-md);
+        padding: 1.5rem;
+        border: 1px solid var(--border-color);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .guard-of-the-club::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(45deg, #FFD700, #FFA500);
+    }
+
+    .guard-crown {
+        position: absolute;
+        top: -10px;
+        right: 20px;
+        font-size: 2rem;
+        color: #FFD700;
+    }
+
+    .guard-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 3px solid #FFD700;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface-2);
+        flex-shrink: 0;
+    }
+
+    .guard-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .guard-details {
+        flex: 1;
+    }
+
+    .guard-title {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #FFA500;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .guard-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .guard-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .guard-points {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 215, 0, 0.1);
+        border: 1px solid rgba(255, 215, 0, 0.3);
+        border-radius: 50px;
+        font-family: 'Fira Code', monospace;
+        font-weight: 700;
+        color: #FFD700;
+    }
+
+    .leaderboard-section {
+        margin-bottom: 2rem;
+    }
+
+    .leaderboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        gap: 0.75rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .section-subtitle {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .ranking-filters {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--surface-1);
+        border: 1px solid var(--border-color);
+        border-radius: 50px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.8rem;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .filter-pill:hover {
+        background: var(--surface-2);
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .filter-pill.active {
+        background: var(--gradient-primary);
+        color: var(--bg-primary);
+        border-color: transparent;
+    }
+
+    .leaderboard-table-container {
+        background: var(--surface-1);
+        border-radius: var(--border-radius-md);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+    }
+
+    .leaderboard-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .leaderboard-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+        min-width: 760px;
+    }
+
+    .leaderboard-table thead {
+        background: var(--surface-2);
+    }
+
+    .leaderboard-table th {
+        padding: 1rem 0.75rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-primary);
+        border-bottom: 2px solid var(--border-color);
+        font-family: 'Fira Code', monospace;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .leaderboard-table tbody tr {
+        border-bottom: 1px solid var(--border-color);
+        transition: all 0.2s ease;
+    }
+
+    .leaderboard-table tbody tr:hover {
+        background: var(--surface-2);
+    }
+
+    .leaderboard-table tbody tr.clickable-row {
+        cursor: pointer;
+    }
+
+    .leaderboard-table td {
+        padding: 0.875rem 0.75rem;
+        color: var(--text-secondary);
+        vertical-align: middle;
+    }
+
+    .rank-cell {
+        font-family: 'Fira Code', monospace;
+        font-weight: 700;
+        font-size: 1rem;
+        text-align: center;
+        min-width: 60px;
+    }
+
+    .rank-1 .rank-cell { color: #FFD700; }
+    .rank-2 .rank-cell { color: #C0C0C0; }
+    .rank-3 .rank-cell { color: #CD7F32; }
+
+    .member-cell { min-width: 220px; }
+
+    .member-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .member-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--surface-2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-color);
+        font-weight: 600;
+        border: 2px solid var(--border-color);
+    }
+
+    .member-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+
+    .member-details { line-height: 1.3; }
+
+    .member-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+    }
+
+    .member-meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .team-expand-row {
+        background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+    }
+
+    .team-expand-box { padding: 0.75rem 0.5rem; }
+
+    .team-members-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.5rem;
+    }
+
+    .team-member-chip {
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.5rem 0.65rem;
+        background: var(--surface-1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .member-role {
+        font-size: 0.72rem;
+        padding: 0.2rem 0.45rem;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--text-muted);
+        border: 1px solid var(--border-color);
+        white-space: nowrap;
+    }
+
+    .member-role.leader {
+        color: var(--primary-color);
+        border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        color: var(--text-muted);
+        background: var(--surface-1);
+        border-radius: var(--border-radius-md);
+        border: 1px dashed var(--border-color);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+        color: var(--primary-color);
+    }
+
+    .empty-state h5 {
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .rules-modal .modal-content {
+        background: var(--bg-primary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+    }
+
+    .rules-modal .modal-header {
+        border-bottom: 1px solid var(--border-color);
+        background: var(--gradient-secondary);
+    }
+
+    .rules-block {
+        border: 1px solid var(--border-color);
+        background: var(--surface-1);
+        border-radius: var(--border-radius-sm);
+        padding: 0.7rem 0.8rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .rules-block h6 {
+        margin: 0 0 0.45rem 0;
+        font-size: 0.82rem;
+        color: var(--text-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-family: 'Fira Code', monospace;
+    }
+
+    .rules-list {
+        display: grid;
+        gap: 0.45rem;
+        padding-left: 1rem;
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.84rem;
+    }
+
+    @media (max-width: 768px) {
+        .leaderboard-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .guard-of-the-club {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .guard-avatar {
+            width: 100px;
+            height: 100px;
+        }
+
+        .ranking-filters { width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block member_content %}
+<div class="rankings-hero">
+    <h1 class="rankings-title">Club Rankings</h1>
+    <p class="rankings-subtitle">
+        Leaderboard and teams based on competition points, participation, and performance.
+        Rankings are updated regularly based on member activity.
+    </p>
+</div>
+
+{% if top_member %}
+<div class="guard-of-the-club">
+    <div class="guard-crown"><i class="fas fa-crown"></i></div>
+    <div class="guard-avatar">
+        {% if top_member[0].profile_image %}
+            <img src="{{ url_for('static', filename='uploads/profiles/' + top_member[0].profile_image) }}" alt="{{ top_member[0].full_name }}">
+        {% else %}
+            <i class="fas fa-user-shield"></i>
+        {% endif %}
+    </div>
+    <div class="guard-details">
+        <div class="guard-title">Guard of the Club</div>
+        <h3 class="guard-name">{{ top_member[0].full_name }}</h3>
+        <div class="guard-meta">
+            {{ top_member[0].course or 'Member' }}{% if top_member[0].year %} - {{ top_member[0].year }}{% endif %}
+            <span class="mx-2">-</span>
+            {{ top_member[1] }} total points
+        </div>
+        <div class="guard-points"><i class="fas fa-trophy"></i> {{ top_member[1] }} points</div>
+    </div>
+</div>
+{% endif %}
+
+{% if my_entry %}
+<div class="guard-of-the-club">
+    <div class="guard-avatar">
+        {% if my_entry.member.profile_image %}
+            <img src="{{ url_for('static', filename='uploads/profiles/' + my_entry.member.profile_image) }}" alt="{{ my_entry.member.full_name }}">
+        {% else %}
+            <i class="fas fa-user"></i>
+        {% endif %}
+    </div>
+    <div class="guard-details">
+        <div class="guard-title">Your Rank</div>
+        <h3 class="guard-name">{{ my_entry.member.full_name }}</h3>
+        <div class="guard-meta">
+            {{ my_entry.member.course or 'Member' }}{% if my_entry.member.year %} - {{ my_entry.member.year }}{% endif %}
+            <span class="mx-2">-</span>
+            #{{ my_entry.rank }}
+        </div>
+        <div class="guard-points"><i class="fas fa-trophy"></i> {{ my_entry.points }} points</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="leaderboard-section">
+    <div class="leaderboard-header">
+        <div>
+            <h5 class="section-title">Leaderboard</h5>
+            <div class="section-subtitle">Top 50 members and top teams based on competition performance. Click a member row to view that member's point transactions.</div>
+        </div>
+        <div class="ranking-filters">
+            <button type="button" class="filter-pill" data-bs-toggle="modal" data-bs-target="#pointsRulesModal"><i class="fas fa-circle-info"></i> How Points are awarded?</button>
+            <button type="button" class="filter-pill active" id="tab-individual-btn"><i class="fas fa-user"></i> Individuals</button>
+            <button type="button" class="filter-pill" id="tab-teams-btn"><i class="fas fa-people-group"></i> Teams</button>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <div id="tab-individual" class="rankings-pane">
+                {% if leaderboard %}
+                <div class="leaderboard-table-container">
+                    <div class="leaderboard-scroll">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th class="rank-cell">Rank</th>
+                                    <th class="member-cell">Member</th>
+                                    <th>Points</th>
+                                    <th>Competitions</th>
+                                    <th>Warmups</th>
+                                    <th>Best Rank</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in leaderboard[:50] %}
+                                <tr class="rank-{{ row.rank if row.rank <= 3 else '' }} clickable-row" data-href="{{ url_for('member.points_transactions', member_id=row.member.id) }}">
+                                    <td class="rank-cell">{{ row.rank }}{% if row.rank <= 3 %}<i class="fas fa-medal ms-1"></i>{% endif %}</td>
+                                    <td class="member-cell">
+                                        <div class="member-info">
+                                            <div class="member-avatar">
+                                                {% if row.member.profile_image %}
+                                                    <img src="{{ url_for('static', filename='uploads/profiles/' + row.member.profile_image) }}" alt="{{ row.member.full_name }}">
+                                                {% else %}
+                                                    {{ row.member.full_name[0]|upper }}
+                                                {% endif %}
+                                            </div>
+                                            <div class="member-details">
+                                                <div class="member-name"><a href="{{ url_for('member.points_transactions', member_id=row.member.id) }}" style="color:inherit;text-decoration:none;">{{ row.member.full_name }}</a></div>
+                                                <div class="member-meta">{{ row.member.course or 'Member' }}{% if row.member.year %} - {{ row.member.year }}{% endif %}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="admin-badge admin-badge-primary" style="font-size: 0.8rem;">{{ row.points }}</span></td>
+                                    <td><div class="text-center"><div style="font-size: 0.9rem; font-weight: 600;">{{ row.competitions }}</div><div style="font-size: 0.7rem; color: var(--text-muted);">participated</div></div></td>
+                                    <td><div class="text-center"><div style="font-size: 0.9rem; font-weight: 600;">{{ row.warmups_done }}</div><div style="font-size: 0.7rem; color: var(--text-muted);">attempted</div></div></td>
+                                    <td>{% if row.best_rank %}<div class="text-center"><div style="font-size: 0.9rem; font-weight: 600;">#{{ row.best_rank }}</div><div style="font-size: 0.7rem; color: var(--text-muted);">best</div></div>{% else %}<span style="color: var(--text-muted); font-size: 0.85rem;">-</span>{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-chart-line"></i>
+                    <h5>No Ranking Data Yet</h5>
+                    <p>Participate in competitions to appear on the leaderboard!</p>
+                    <a href="{{ url_for('member.competitions_weekly') }}" class="admin-btn admin-btn-outline mt-2"><i class="fas fa-arrow-right"></i> View Competitions</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div id="tab-teams" class="rankings-pane" style="display: none;">
+                {% if teams %}
+                <div class="leaderboard-table-container">
+                    <div class="leaderboard-scroll">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th class="rank-cell">Rank</th>
+                                    <th>Team</th>
+                                    <th>Points</th>
+                                    <th>Competitions</th>
+                                    <th>Members</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in teams %}
+                                {% set team = row.team %}
+                                <tr class="rank-{{ row.rank if row.rank <= 3 else '' }}">
+                                    <td class="rank-cell">{{ row.rank }}{% if row.rank <= 3 %}<i class="fas fa-medal ms-1"></i>{% endif %}</td>
+                                    <td>
+                                        <div class="member-name">{{ team.name }}</div>
+                                        <div class="member-meta">
+                                            {% for i in range(1, 6) %}
+                                                <i class="fas fa-star {% if i <= team.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                            {% endfor %}
+                                            {% if team.description %}<span class="ms-2">- {{ team.description }}</span>{% endif %}
+                                        </div>
+                                    </td>
+                                    <td><span class="admin-badge admin-badge-primary" style="font-size: 0.8rem;">{{ row.points }}</span></td>
+                                    <td>{{ row.participations }}</td>
+                                    <td>{{ row.members_count }}</td>
+                                    <td><button type="button" class="admin-btn admin-btn-outline admin-btn-sm js-team-toggle" data-team-id="{{ team.id }}">Members</button></td>
+                                </tr>
+                                <tr id="team-expand-{{ team.id }}" class="team-expand-row" style="display: none;">
+                                    <td colspan="6">
+                                        <div class="team-expand-box">
+                                            <div class="team-members-list">
+                                                {% for tm in team_members[team.id] %}
+                                                <div class="team-member-chip">
+                                                    <span>
+                                                        {{ tm.member.full_name }}
+                                                        <small style="display:block; font-size:0.68rem; color:var(--text-muted); line-height:1.1;">
+                                                            {{ tm.member.course or 'Member' }}{% if tm.member.year %} - {{ tm.member.year }}{% endif %}
+                                                        </small>
+                                                    </span>
+                                                    <span class="member-role {% if tm.is_leader %}leader{% endif %}">{{ 'Leader' if tm.is_leader else 'Member' }}</span>
+                                                </div>
+                                                {% else %}
+                                                <div class="member-meta">No members yet.</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-users"></i>
+                    <h5>No Teams Yet</h5>
+                    <p>Teams will appear here once members create and join them.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade rules-modal" id="pointsRulesModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">How Points Are Awarded</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="rules-block">
+          <h6>Competitions</h6>
+          <ul class="rules-list">
+            <li>Competition rankings award points based on configured rewards.</li>
+            <li>Team awards can contribute to member and team points where configured.</li>
+          </ul>
+        </div>
+        <div class="rules-block">
+          <h6>Warmups</h6>
+          <ul class="rules-list">
+            <li>Top ranks: 30 / 20 / 10 points; others receive participation points.</li>
+            <li>Violation penalties can reduce score and may trigger additional point deduction.</li>
+          </ul>
+        </div>
+        <div class="rules-block">
+          <h6>Other Activities</h6>
+          <ul class="rules-list">
+            <li>Admins may add/deduct points with explicit reasons.</li>
+            <li>Events and approved activities can create point transactions.</li>
+          </ul>
+        </div>
+        <div class="text-muted" style="font-size:0.8rem;">Use "Points Transactions" for full transparent history per member.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tabIndividualBtn = document.getElementById('tab-individual-btn');
+    const tabTeamsBtn = document.getElementById('tab-teams-btn');
+    const tabIndividual = document.getElementById('tab-individual');
+    const tabTeams = document.getElementById('tab-teams');
+
+    function activate(which) {
+        const showIndividuals = which === 'individuals';
+        tabIndividual.style.display = showIndividuals ? '' : 'none';
+        tabTeams.style.display = showIndividuals ? 'none' : '';
+        tabIndividualBtn.classList.toggle('active', showIndividuals);
+        tabTeamsBtn.classList.toggle('active', !showIndividuals);
+    }
+
+    tabIndividualBtn.addEventListener('click', function () { activate('individuals'); });
+    tabTeamsBtn.addEventListener('click', function () { activate('teams'); });
+
+    document.querySelectorAll('.js-team-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const row = document.getElementById('team-expand-' + this.dataset.teamId);
+            if (row) {
+                row.style.display = row.style.display === 'none' ? '' : 'none';
+            }
+        });
+    });
+
+    document.querySelectorAll('.clickable-row[data-href]').forEach(function (row) {
+        row.addEventListener('click', function (e) {
+            const target = e.target.closest('a,button,input,label,select,textarea');
+            if (target) return;
+            const href = row.getAttribute('data-href');
+            if (href) window.location.href = href;
+        });
+    });
+});
+</script>
+{% endblock %}

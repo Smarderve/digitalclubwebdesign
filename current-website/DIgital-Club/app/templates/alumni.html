@@ -1,0 +1,716 @@
+{% extends "base.html" %}
+
+{% block title %}Alumni - Digital Club - KIUT{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Hero Section */
+    .alumni-hero {
+        min-height: 40vh;
+        padding: 8rem 0 5rem;
+        background: radial-gradient(ellipse at top, var(--bg-tertiary) 0%, var(--bg-quaternary) 50%, var(--bg-primary) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .alumni-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 50%, rgba(var(--particle-color), 0.12) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(var(--particle-color), 0.08) 0%, transparent 50%);
+    }
+    
+    .alumni-hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 700;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1.5rem;
+    }
+    
+    .alumni-hero p {
+        font-size: 1.3rem;
+        color: var(--text-secondary);
+        max-width: 800px;
+        margin: 0 auto;
+        line-height: 1.7;
+    }
+    
+    /* Content Section */
+    .alumni-section {
+        padding: 6rem 0;
+        position: relative;
+    }
+    
+    .section-title {
+        text-align: center;
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 3rem;
+        color: var(--text-primary);
+    }
+    
+    .section-subtitle {
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+        margin-bottom: 4rem;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.7;
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin-bottom: 4rem;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 2rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        transition: transform var(--transition-normal);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-family: 'Fira Code', monospace;
+    }
+    
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+    
+    /* Filter Section */
+    .filter-section {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 2rem;
+        margin-bottom: 3rem;
+        backdrop-filter: blur(10px);
+    }
+    
+    .filter-title {
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+    
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-sm);
+        background: var(--input-bg);
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all var(--transition-normal);
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 20px var(--shadow-color);
+    }
+    
+    .filter-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    /* Alumni Grid */
+    .alumni-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2.5rem;
+        margin-bottom: 4rem;
+    }
+    
+    .alumni-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 2rem;
+        transition: all var(--transition-normal);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .alumni-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity var(--transition-normal);
+    }
+    
+    .alumni-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--primary-color);
+        box-shadow: 0 20px 40px var(--shadow-color);
+    }
+    
+    .alumni-card:hover::before {
+        opacity: 1;
+    }
+    
+    .alumni-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto 1.5rem;
+        border: 3px solid var(--primary-color);
+        display: block;
+    }
+    
+    .alumni-avatar.placeholder {
+        background: var(--gradient-primary);
+        color: var(--bg-primary);
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .alumni-name {
+        font-size: 1.5rem;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .alumni-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+    
+    .alumni-info {
+        margin-bottom: 1.5rem;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+    
+    .info-item i {
+        color: var(--primary-color);
+        width: 16px;
+    }
+    
+    .alumni-bio {
+        color: var(--text-secondary);
+        font-style: italic;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+    
+    .alumni-areas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .area-tag {
+        background: rgba(var(--particle-color), 0.12);
+        color: var(--primary-color);
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        border: 1px solid rgba(var(--particle-color), 0.3);
+    }
+    
+    .alumni-achievements {
+        background: linear-gradient(135deg, rgba(var(--particle-color), 0.18) 0%, rgba(var(--particle-color), 0.08) 100%);
+        border: 1px solid rgba(var(--particle-color), 0.3);
+        border-radius: var(--border-radius-sm);
+        padding: 1.2rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .points-display {
+        text-align: center;
+        margin-bottom: 1rem;
+    }
+    
+    .points-number {
+        font-size: 2.2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fbbf24, #f97316);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.3rem;
+    }
+    
+    .points-label {
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+    
+    .trophies-section {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1rem;
+    }
+    
+    .trophies-title {
+        text-align: center;
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-bottom: 0.8rem;
+        letter-spacing: 1px;
+    }
+    
+    .trophies-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        justify-content: center;
+    }
+    
+    .trophy-item {
+        text-align: center;
+        min-width: 70px;
+    }
+    
+    .trophy-icon {
+        font-size: 2rem;
+        margin-bottom: 0.4rem;
+        filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+        color: #fbbf24;
+    }
+    
+    .trophy-name {
+        color: var(--text-primary);
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+    
+    .alumni-actions {
+        text-align: center;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+    
+    .empty-state h3 {
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+    
+    .empty-state p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .alumni-hero {
+            padding: 6rem 0 4rem;
+            min-height: 30vh;
+        }
+        
+        .alumni-section {
+            padding: 4rem 0;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .alumni-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .alumni-card {
+            padding: 1.5rem;
+        }
+        
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stat-card {
+            padding: 1.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="alumni-hero">
+    <div class="container">
+        <h1 data-aos="fade-up">Our Alumni</h1>
+        <p data-aos="fade-up" data-aos-delay="200">
+            Meet our accomplished graduates who are making significant contributions to the tech industry
+        </p>
+    </div>
+</section>
+
+<!-- Alumni Section -->
+<section class="alumni-section">
+    <div class="container">
+        <!-- Stats Section -->
+        <div class="section-title" data-aos="fade-up">Alumni Network</div>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+            Connecting generations of KIUT tech talent
+        </p>
+        
+        <div class="stats-grid" data-aos="fade-up" data-aos-delay="400">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-number">{{ alumni_count }}</div>
+                <div class="stat-label">Total Alumni</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="stat-number">{{ companies_count }}</div>
+                <div class="stat-label">Companies</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <div class="stat-number">{{ countries_count }}</div>
+                <div class="stat-label">Countries</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-number">85%</div>
+                <div class="stat-label">Career Growth</div>
+            </div>
+        </div>
+        
+        <!-- Filter Section -->
+        <div class="filter-section" data-aos="fade-up">
+            <h3 class="filter-title">Find Alumni</h3>
+            <form method="GET" id="alumni-filters">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="search">Search</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               placeholder="Search by name, company, or role" 
+                               value="{{ search_query if search_query else '' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="course">Course</label>
+                        <select class="form-control" id="course" name="course">
+                            <option value="">All Courses</option>
+                            {% for course in courses %}
+                            <option value="{{ course }}" {% if request.args.get('course') == course %}selected{% endif %}>{{ course }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="year">Graduation Year</label>
+                        <select class="form-control" id="year" name="year">
+                            <option value="">All Years</option>
+                            {% for year in years %}
+                            <option value="{{ year }}" {% if request.args.get('year') == year %}selected{% endif %}>{{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="filter-actions">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-search"></i> Search Alumni
+                    </button>
+                    <a href="{{ url_for('main.alumni') }}" class="btn-secondary">
+                        <i class="fas fa-times"></i> Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Alumni Grid -->
+        {% if alumni %}
+        <div class="alumni-grid" id="alumni-grid">
+            {% for member in alumni %}
+            <div class="alumni-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                {% if member.profile_image %}
+                    <img src="{{ url_for('static', filename='uploads/profiles/' + member.profile_image) }}" 
+                         alt="{{ member.full_name }}" class="alumni-avatar">
+                {% else %}
+                    <div class="alumni-avatar placeholder">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                {% endif %}
+                
+                <h3 class="alumni-name">{{ member.full_name }}</h3>
+                
+                {% if member.title %}
+                    <div class="alumni-title">{{ member.title }}</div>
+                {% endif %}
+                
+                <div class="alumni-info">
+                    {% if member.course %}
+                    <div class="info-item">
+                        <i class="fas fa-book"></i>
+                        <span>{{ member.course }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if member.year %}
+                    <div class="info-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Class of {{ member.year }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if member.bio %}
+                <div class="alumni-bio">
+                    "{{ member.bio[:120] }}{% if member.bio|length > 120 %}...{% endif %}"
+                </div>
+                {% endif %}
+                
+                {% if member.areas_of_interest %}
+                <div class="alumni-areas">
+                    {% for area in member.get_areas_list()[:3] %}
+                    <span class="area-tag">{{ area }}</span>
+                    {% endfor %}
+                    {% if member.get_areas_list()|length > 3 %}
+                    <span class="area-tag">+{{ member.get_areas_list()|length - 3 }} more</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if member.trophies or member.get_total_points() > 0 %}
+                <div class="alumni-achievements">
+                    {% if member.get_total_points() > 0 %}
+                    <div class="points-display">
+                        <div class="points-number">{{ member.get_total_points() }}</div>
+                        <div class="points-label">Total Points</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if member.trophies %}
+                    <div class="trophies-section">
+                        <div class="trophies-title">🏆 Achievements</div>
+                        <div class="trophies-grid">
+                            {% for trophy in member.trophies[:3] %}
+                            <div class="trophy-item">
+                                <div class="trophy-icon">
+                                    {% if trophy.icon.startswith('fa') %}
+                                    <i class="{{ trophy.icon }}"></i>
+                                    {% else %}
+                                    {{ trophy.icon }}
+                                    {% endif %}
+                                </div>
+                                <div class="trophy-name">{{ trophy.name }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div class="alumni-actions">
+                    <a href="{{ url_for('main.members') }}" 
+                       class="btn-primary view-more">
+                        <i class="fas fa-users"></i> View Members
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" data-aos="fade-up">
+            <i class="fas fa-user-graduate"></i>
+            <h3>No Alumni Found</h3>
+            <p>Alumni profiles will appear here once members graduate and update their status.</p>
+            <a href="{{ url_for('main.members') }}" class="btn-primary">
+                <i class="fas fa-users"></i> View Current Members
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="alumni-section" style="background: var(--surface-5);">
+    <div class="container">
+        <div class="cta-section" data-aos="fade-up">
+            <h2 class="cta-title">Stay Connected</h2>
+            <p class="cta-text">
+                Join our alumni network to stay connected with fellow graduates, 
+                mentor current students, and discover career opportunities.
+            </p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('main.contact') }}" class="btn-primary">
+                    <i class="fas fa-handshake"></i> Join Alumni Network
+                </a>
+                <a href="{{ url_for('main.events') }}" class="btn-secondary">
+                    <i class="fas fa-calendar"></i> View Alumni Events
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Initialize AOS animations
+    AOS.init({
+        duration: 1000,
+        once: true,
+        offset: 100
+    });
+
+    // Filter functionality
+    const searchInput = document.getElementById('search');
+    const courseFilter = document.getElementById('course');
+    const yearFilter = document.getElementById('year');
+    const alumniGrid = document.getElementById('alumni-grid');
+
+    function filterAlumni() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const courseValue = courseFilter.value;
+        const yearValue = yearFilter.value;
+        
+        const alumniCards = document.querySelectorAll('.alumni-card');
+        
+        alumniCards.forEach(card => {
+            const name = card.querySelector('.alumni-name').textContent.toLowerCase();
+            const title = card.querySelector('.alumni-title') ? card.querySelector('.alumni-title').textContent.toLowerCase() : '';
+            const course = card.querySelector('.info-item:nth-child(1) span') ? card.querySelector('.info-item:nth-child(1) span').textContent.toLowerCase() : '';
+            const year = card.querySelector('.info-item:nth-child(2) span') ? card.querySelector('.info-item:nth-child(2) span').textContent.toLowerCase() : '';
+            
+            const matchesSearch = name.includes(searchTerm) || title.includes(searchTerm);
+            const matchesCourse = !courseValue || course.includes(courseValue.toLowerCase());
+            const matchesYear = !yearValue || year.includes(yearValue.toLowerCase());
+            
+            if (matchesSearch && matchesCourse && matchesYear) {
+                card.style.display = 'block';
+                card.style.animation = 'fadeIn 0.5s ease-in-out';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Add event listeners
+    searchInput.addEventListener('input', filterAlumni);
+    courseFilter.addEventListener('change', filterAlumni);
+    yearFilter.addEventListener('change', filterAlumni);
+
+    // Add CSS animation for fade in effect
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

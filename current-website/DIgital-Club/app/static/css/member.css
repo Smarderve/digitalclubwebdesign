@@ -1,0 +1,74 @@
+/* Member panel tweaks focused on mobile responsiveness */
+
+.member-layout .admin-header .dropdown-toggle {
+    white-space: nowrap;
+}
+
+.member-layout .admin-header-left {
+    gap: 0.75rem;
+}
+
+.member-mobile-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 0.5rem;
+    border: 1px solid var(--admin-border);
+    background: var(--surface-2);
+    color: var(--admin-text-primary);
+}
+
+.member-layout .admin-nav-item.warmup-link {
+    padding-right: 3.6rem;
+}
+
+.member-layout .admin-nav-item .warmup-badge {
+    position: absolute;
+    top: 0.38rem;
+    right: 0.6rem;
+    font-size: 0.58rem;
+    line-height: 1;
+    padding: 0.2rem 0.35rem;
+    border-radius: 999px;
+    background: rgba(255, 170, 0, 0.16);
+    border: 1px solid rgba(255, 170, 0, 0.45);
+    color: #ffb020;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.member-layout .admin-sidebar.collapsed .admin-nav-item .warmup-badge {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .member-mobile-toggle {
+        display: inline-flex;
+    }
+
+    .member-layout .admin-sidebar.show {
+        transform: translateX(0);
+    }
+}
+
+@media (min-width: 769px) {
+    .member-mobile-toggle {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .member-dashboard {
+        padding: 1.25rem 0;
+    }
+
+    .member-dashboard .dashboard-header {
+        padding: 1.5rem;
+    }
+
+    .member-dashboard .quick-action {
+        padding: 0.85rem;
+    }
+}

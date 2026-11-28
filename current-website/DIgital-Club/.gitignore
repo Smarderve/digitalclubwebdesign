@@ -1,0 +1,15 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+.db
+dist/
+wheels/
+*.egg-info
+instance/
+# Virtual environments
+.venv
+.env
+.node-persist/
+session/
+config.py

@@ -1,0 +1,149 @@
+{% extends "member/member_base.html" %}
+
+{% block title %}My Membership - Digital Club{% endblock %}
+{% block page_title %}Membership{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>Membership</span>{% endblock %}
+
+{% block member_content %}
+<div class="container my-5 membership-page">
+    <h2 class="mb-4 page-title"><i class="fas fa-id-card"></i> My Membership</h2>
+
+    <!-- Membership Status Card -->
+    <div class="card mb-4 status-card">
+        <div class="card-body">
+            <div class="row align-items-center g-4">
+                <div class="col-md-3 text-center">
+                    {% if membership_status == 'valid' %}
+                    <i class="fas fa-check-circle status-icon status-icon-success"></i>
+                    <div class="chip chip-success mt-2">Active</div>
+                    {% elif membership_status == 'expired' %}
+                    <i class="fas fa-exclamation-triangle status-icon status-icon-warning"></i>
+                    <div class="chip chip-warning mt-2">Expired</div>
+                    {% else %}
+                    <i class="fas fa-minus-circle status-icon status-icon-muted"></i>
+                    <div class="chip chip-muted mt-2">No Payment</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-9">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <h3 class="section-title mb-0">Membership Status</h3>
+                        {% if membership_status == 'valid' %}
+                        <span class="chip chip-success-outline">Valid</span>
+                        {% elif membership_status == 'expired' %}
+                        <span class="chip chip-warning-outline">Expired</span>
+                        {% else %}
+                        <span class="chip chip-muted-outline">Inactive</span>
+                        {% endif %}
+                    </div>
+                    {% if latest_payment %}
+                    <div class="mt-3">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <ul class="info-list">
+                                    <li><span class="label">Last Payment</span><span class="value">Tsh {{ "%.2f"|format(latest_payment.amount) }}</span></li>
+                                    <li><span class="label">Payment Date</span><span class="value">{{ latest_payment.payment_date.strftime('%Y-%m-%d') }}</span></li>
+                                    <li><span class="label">Valid From</span><span class="value">{{ latest_payment.start_date.strftime('%Y-%m-%d') }}</span></li>
+                                    <li><span class="label">Valid Until</span><span class="value">{{ latest_payment.end_date.strftime('%Y-%m-%d') }}</span></li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                {% if membership_status == 'valid' %}
+                                <div class="callout callout-success mb-0">
+                                    <div class="callout-title"><i class="fas fa-check"></i> Your membership is active</div>
+                                    <div class="callout-text">{{ latest_payment.days_remaining() }} days remaining</div>
+                                </div>
+                                {% elif membership_status == 'expired' %}
+                                <div class="callout callout-warning mb-0">
+                                    <div class="callout-title"><i class="fas fa-exclamation-triangle"></i> Membership expired</div>
+                                    <div class="callout-text">Expired {{ days_expired }} days ago</div>
+                                    <div class="callout-hint">Please contact an admin to renew your membership.</div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="callout callout-info mt-3">
+                        <div class="callout-title"><i class="fas fa-info-circle"></i> No payment records found</div>
+                        <div class="callout-text">You don't have any membership payments recorded yet.</div>
+                        <div class="callout-hint">Please contact an admin to register your membership payment.</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment History -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0 section-title"><i class="fas fa-history"></i> Payment History</h5>
+        </div>
+        <div class="card-body">
+            {% if payments %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Payment Date</th>
+                            <th>Amount</th>
+                            <th>Membership Period</th>
+                            <th>Status</th>
+                            <th>Method</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr>
+                            <td>{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                            <td><strong>Tsh {{ "%.2f"|format(payment.amount) }}</strong></td>
+                            <td>
+                                {{ payment.start_date.strftime('%Y-%m-%d') }} to 
+                                {{ payment.end_date.strftime('%Y-%m-%d') }}
+                            </td>
+                            <td>
+                                {% if payment.is_active() %}
+                                <span class="chip chip-success">Active</span>
+                                {% elif payment.is_expired() %}
+                                <span class="chip chip-muted">Expired</span>
+                                {% else %}
+                                <span class="chip chip-info">Future</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ payment.payment_method }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3">
+                <strong class="text-primary">Total Paid:</strong> <span class="text-strong">Tsh {{ "%.2f"|format(payments|sum(attribute='amount')) }}</span>
+            </div>
+            {% else %}
+            <div class="callout callout-info">
+                <div class="callout-title"><i class="fas fa-info-circle"></i> No payment history available</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0 section-title"><i class="fas fa-question-circle"></i> Need Help?</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">If you have questions about your membership status or need to make a payment:</p>
+            <ul class="text-white">
+                <li>Contact any Digital Club admin or executive member</li>
+                <li>Visit our club office during office hours</li>
+                <li>Send an email to the club's official email address</li>
+            </ul>
+            <a href="{{ url_for('main.contact') }}" class="btn btn-primary mt-2">
+                <i class="fas fa-envelope"></i> Contact Us
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

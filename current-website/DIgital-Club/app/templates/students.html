@@ -1,0 +1,846 @@
+{% extends "base.html" %}
+
+{% block title %}Students - Digital Club - KIUT{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Hero Section */
+    .students-hero {
+        min-height: 40vh;
+        padding: 8rem 0 5rem;
+        background: radial-gradient(ellipse at top, var(--bg-tertiary) 0%, var(--bg-quaternary) 50%, var(--bg-primary) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .students-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 50%, rgba(var(--particle-color), 0.12) 0%, transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(var(--particle-color), 0.08) 0%, transparent 50%);
+    }
+    
+    .students-hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 700;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1.5rem;
+    }
+    
+    .students-hero p {
+        font-size: 1.3rem;
+        color: var(--text-secondary);
+        max-width: 800px;
+        margin: 0 auto;
+        line-height: 1.7;
+    }
+    
+    /* Content Section */
+    .students-section {
+        padding: 6rem 0;
+        position: relative;
+    }
+    
+    .section-title {
+        text-align: center;
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 3rem;
+        color: var(--text-primary);
+    }
+    
+    .section-subtitle {
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+        margin-bottom: 4rem;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.7;
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        margin-bottom: 4rem;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 2rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        transition: transform var(--transition-normal);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-family: 'Fira Code', monospace;
+    }
+    
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+    
+    /* Filter Section */
+    .filter-section {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 2rem;
+        margin-bottom: 3rem;
+        backdrop-filter: blur(10px);
+    }
+    
+    .filter-title {
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+    
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-sm);
+        background: var(--input-bg);
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all var(--transition-normal);
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 20px var(--shadow-color);
+    }
+    
+    .filter-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    /* Students Grid */
+    .students-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2.5rem;
+        margin-bottom: 4rem;
+    }
+    
+    .student-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 2rem;
+        transition: all var(--transition-normal);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .student-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity var(--transition-normal);
+    }
+    
+    .student-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--primary-color);
+        box-shadow: 0 20px 40px var(--shadow-color);
+    }
+    
+    .student-card:hover::before {
+        opacity: 1;
+    }
+    
+    .student-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto 1.5rem;
+        border: 3px solid var(--primary-color);
+        display: block;
+    }
+    
+    .student-avatar.placeholder {
+        background: var(--gradient-primary);
+        color: var(--bg-primary);
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .student-name {
+        font-size: 1.5rem;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .student-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+    
+    .student-info {
+        margin-bottom: 1.5rem;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+    
+    .info-item i {
+        color: var(--primary-color);
+        width: 16px;
+    }
+    
+    .student-bio {
+        color: var(--text-secondary);
+        font-style: italic;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+    
+    .student-areas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .area-tag {
+        background: rgba(var(--particle-color), 0.12);
+        color: var(--primary-color);
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        border: 1px solid rgba(var(--particle-color), 0.3);
+    }
+    
+    .student-achievements {
+        background: linear-gradient(135deg, rgba(var(--particle-color), 0.18) 0%, rgba(var(--particle-color), 0.08) 100%);
+        border: 1px solid rgba(var(--particle-color), 0.3);
+        border-radius: var(--border-radius-sm);
+        padding: 1.2rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .points-display {
+        text-align: center;
+        margin-bottom: 1rem;
+    }
+    
+    .points-number {
+        font-size: 2.2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fbbf24, #f97316);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.3rem;
+    }
+    
+    .points-label {
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+    
+    .trophies-section {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1rem;
+    }
+    
+    .trophies-title {
+        text-align: center;
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-bottom: 0.8rem;
+        letter-spacing: 1px;
+    }
+    
+    .trophies-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        justify-content: center;
+    }
+    
+    .trophy-item {
+        text-align: center;
+        min-width: 70px;
+    }
+    
+    .trophy-icon {
+        font-size: 2rem;
+        margin-bottom: 0.4rem;
+        filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+        color: #fbbf24;
+    }
+    
+    .trophy-name {
+        color: var(--text-primary);
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+    
+    .student-actions {
+        text-align: center;
+    }
+    
+    /* Student Categories */
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 4rem;
+    }
+    
+    .category-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+        padding: 2rem;
+        text-align: center;
+        transition: all var(--transition-normal);
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary-color);
+    }
+    
+    .category-icon {
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .category-title {
+        font-size: 1.3rem;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+    
+    .category-count {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .category-description {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-md);
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+    
+    .empty-state h3 {
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+    
+    .empty-state p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(135deg, rgba(var(--particle-color), 0.12) 0%, rgba(var(--particle-color), 0.06) 100%);
+        padding: 5rem 0;
+        text-align: center;
+        border-radius: var(--border-radius-md);
+        margin-top: 3rem;
+        border: 1px solid var(--border-color);
+    }
+    
+    .cta-title {
+        font-size: clamp(2rem, 4vw, 3rem);
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .cta-text {
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+        margin-bottom: 2.5rem;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.7;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .students-hero {
+            padding: 6rem 0 4rem;
+            min-height: 30vh;
+        }
+        
+        .students-section {
+            padding: 4rem 0;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .students-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .student-card {
+            padding: 1.5rem;
+        }
+        
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stat-card {
+            padding: 1.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+        }
+        
+        .categories-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="students-hero">
+    <div class="container">
+        <h1 data-aos="fade-up">Our Students</h1>
+        <p data-aos="fade-up" data-aos-delay="200">
+            Meet the next generation of tech innovators and leaders at KIUT
+        </p>
+    </div>
+</section>
+
+<!-- Students Section -->
+<section class="students-section">
+    <div class="container">
+        <!-- Stats Section -->
+        <div class="section-title" data-aos="fade-up">Student Community</div>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+            A vibrant community of tech enthusiasts building their skills and careers
+        </p>
+        
+        <div class="stats-grid" data-aos="fade-up" data-aos-delay="400">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-number">{{ students.total if students else 0 }}</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stat-number">{{ courses|length }}</div>
+                <div class="stat-label">Courses</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <div class="stat-number">{{ years|length }}</div>
+                <div class="stat-label">Year Levels</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="stat-number">{{ active_projects }}</div>
+                <div class="stat-label">Active Projects</div>
+            </div>
+        </div>
+        
+        <!-- Student Categories -->
+        <div class="categories-grid" data-aos="fade-up">
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-laptop-code"></i>
+                </div>
+                <h3 class="category-title">Web Developers</h3>
+                <div class="category-count">{{ web_dev_count }}</div>
+                <p class="category-description">
+                    Students specializing in frontend and backend web development
+                </p>
+            </div>
+            
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 class="category-title">Mobile Developers</h3>
+                <div class="category-count">{{ mobile_dev_count }}</div>
+                <p class="category-description">
+                    Building iOS and Android applications with modern frameworks
+                </p>
+            </div>
+            
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3 class="category-title">AI Enthusiasts</h3>
+                <div class="category-count">{{ ai_count }}</div>
+                <p class="category-description">
+                    Exploring machine learning, data science, and artificial intelligence
+                </p>
+            </div>
+            
+            <div class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="category-title">Cybersecurity</h3>
+                <div class="category-count">{{ security_count }}</div>
+                <p class="category-description">
+                    Focused on network security, ethical hacking, and digital protection
+                </p>
+            </div>
+        </div>
+        
+        <!-- Filter Section -->
+        <div class="filter-section" data-aos="fade-up">
+            <h3 class="filter-title">Find Students</h3>
+            <form method="GET" id="students-filters">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="search">Search</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               placeholder="Search by name, skills, or interests" 
+                               value="{{ search_query if search_query else '' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="course">Course</label>
+                        <select class="form-control" id="course" name="course">
+                            <option value="">All Courses</option>
+                            {% for course in courses %}
+                            <option value="{{ course }}" {% if request.args.get('course') == course %}selected{% endif %}>{{ course }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="year">Year</label>
+                        <select class="form-control" id="year" name="year">
+                            <option value="">All Years</option>
+                            {% for year in years %}
+                            <option value="{{ year }}" {% if request.args.get('year') == year %}selected{% endif %}>{{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="filter-actions">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-search"></i> Search Students
+                    </button>
+                    <a href="{{ url_for('main.students') }}" class="btn-secondary">
+                        <i class="fas fa-times"></i> Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Students Grid -->
+        {% if students %}
+        <div class="students-grid" id="students-grid">
+            {% for student in students %}
+            <div class="student-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                {% if student.profile_image %}
+                    <img src="{{ url_for('static', filename='uploads/profiles/' + student.profile_image) }}" 
+                         alt="{{ student.full_name }}" class="student-avatar">
+                {% else %}
+                    <div class="student-avatar placeholder">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                {% endif %}
+                
+                <h3 class="student-name">{{ student.full_name }}</h3>
+                
+                {% if student.title %}
+                    <div class="student-title">{{ student.title }}</div>
+                {% endif %}
+                
+                <div class="student-info">
+                    {% if student.course %}
+                    <div class="info-item">
+                        <i class="fas fa-book"></i>
+                        <span>{{ student.course }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if student.year %}
+                    <div class="info-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>Year {{ student.year }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if student.bio %}
+                <div class="student-bio">
+                    "{{ student.bio[:120] }}{% if student.bio|length > 120 %}...{% endif %}"
+                </div>
+                {% endif %}
+                
+                {% if student.areas_of_interest %}
+                <div class="student-areas">
+                    {% for area in student.get_areas_list()[:3] %}
+                    <span class="area-tag">{{ area }}</span>
+                    {% endfor %}
+                    {% if student.get_areas_list()|length > 3 %}
+                    <span class="area-tag">+{{ student.get_areas_list()|length - 3 }} more</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if student.trophies or student.get_total_points() > 0 %}
+                <div class="student-achievements">
+                    {% if student.get_total_points() > 0 %}
+                    <div class="points-display">
+                        <div class="points-number">{{ student.get_total_points() }}</div>
+                        <div class="points-label">Total Points</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if student.trophies %}
+                    <div class="trophies-section">
+                        <div class="trophies-title">🏆 Achievements</div>
+                        <div class="trophies-grid">
+                            {% for trophy in student.trophies[:3] %}
+                            <div class="trophy-item">
+                                <div class="trophy-icon">
+                                    {% if trophy.icon.startswith('fa') %}
+                                    <i class="{{ trophy.icon }}"></i>
+                                    {% else %}
+                                    {{ trophy.icon }}
+                                    {% endif %}
+                                </div>
+                                <div class="trophy-name">{{ trophy.name }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div class="student-actions">
+                    <a href="{{ url_for('main.members') }}" 
+                       class="btn-primary view-more">
+                        <i class="fas fa-users"></i> View Members
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" data-aos="fade-up">
+            <i class="fas fa-user-graduate"></i>
+            <h3>No Students Found</h3>
+            <p>Student profiles will appear here once they are approved and complete their profiles.</p>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary">
+                <i class="fas fa-user-plus"></i> Become a Member
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="students-section" style="background: var(--surface-5);">
+    <div class="container">
+        <div class="cta-section" data-aos="fade-up">
+            <h2 class="cta-title">Start Your Tech Journey</h2>
+            <p class="cta-text">
+                Join hundreds of KIUT students building their skills, working on real projects, 
+                and preparing for successful careers in technology.
+            </p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('auth.register') }}" class="btn-primary">
+                    <i class="fas fa-rocket"></i> Join Digital Club
+                </a>
+                <a href="{{ url_for('main.events') }}" class="btn-secondary">
+                    <i class="fas fa-calendar"></i> View Upcoming Events
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Initialize AOS animations
+    AOS.init({
+        duration: 1000,
+        once: true,
+        offset: 100
+    });
+
+    // Filter functionality
+    const searchInput = document.getElementById('search');
+    const courseFilter = document.getElementById('course');
+    const yearFilter = document.getElementById('year');
+    const studentsGrid = document.getElementById('students-grid');
+
+    function filterStudents() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const courseValue = courseFilter.value;
+        const yearValue = yearFilter.value;
+        
+        const studentCards = document.querySelectorAll('.student-card');
+        
+        studentCards.forEach(card => {
+            const name = card.querySelector('.student-name').textContent.toLowerCase();
+            const title = card.querySelector('.student-title') ? card.querySelector('.student-title').textContent.toLowerCase() : '';
+            const course = card.querySelector('.info-item:nth-child(1) span') ? card.querySelector('.info-item:nth-child(1) span').textContent.toLowerCase() : '';
+            const year = card.querySelector('.info-item:nth-child(2) span') ? card.querySelector('.info-item:nth-child(2) span').textContent.toLowerCase() : '';
+            
+            const matchesSearch = name.includes(searchTerm) || title.includes(searchTerm);
+            const matchesCourse = !courseValue || course.includes(courseValue.toLowerCase());
+            const matchesYear = !yearValue || year.includes(yearValue.toLowerCase());
+            
+            if (matchesSearch && matchesCourse && matchesYear) {
+                card.style.display = 'block';
+                card.style.animation = 'fadeIn 0.5s ease-in-out';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Add event listeners
+    searchInput.addEventListener('input', filterStudents);
+    courseFilter.addEventListener('change', filterStudents);
+    yearFilter.addEventListener('change', filterStudents);
+
+    // Add CSS animation for fade in effect
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

@@ -1,0 +1,137 @@
+"""Account lifecycle rules shared by ``auth_bp`` and the JSON API.
+
+The HTML pages and ``/api/v1`` must make the same decisions about who may sign
+in and how a student account is created. Those rules live here, once, so the two
+surfaces cannot drift apart.
+"""
+
+import re
+
+from sqlalchemy import func
+
+from app import db
+from app.member_requirements import (
+    ALLOWED_COURSES,
+    ALLOWED_YEARS,
+    is_allowed_course,
+    is_allowed_year,
+)
+from app.models import Member, User
+
+EMAIL_PATTERN = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+MIN_PASSWORD_LENGTH = 8
+
+
+class AccountError(Exception):
+    """A rule violation that both surfaces can report.
+
+    ``field`` names the offending input when the failure belongs to one field,
+    so the API can return it in ``error.details`` and the HTML page can flash it.
+    """
+
+    def __init__(self, message, field=None, code='VALIDATION_ERROR'):
+        super().__init__(message)
+        self.message = message
+        self.field = field
+        self.code = code
+
+
+def normalize_name(value):
+    """Title-case a full name, keeping the existing HTML behaviour."""
+    parts = [part for part in (value or '').strip().split() if part]
+    return ' '.join([part[:1].upper() + part[1:].lower() for part in parts])
+
+
+def find_user_by_email(email):
+    """Look up a user case-insensitively; registration stores lowercase."""
+    value = (email or '').strip()
+    if not value:
+        return None
+    return User.query.filter(func.lower(User.email) == value.lower()).first()
+
+
+def login_block(user):
+    """Return the reason this user may not sign in, or ``None`` when allowed.
+
+    Registration activates an account immediately, so there is no approval
+    gate. Only a deactivated account is refused. The legacy ``is_approved``
+    column is no longer consulted for sign-in: accounts created before this
+    change stay usable even if that flag was never set.
+    """
+    if not user:
+        return 'INVALID_CREDENTIALS'
+    if not getattr(user, 'is_active_account', True):
+        return 'ACCOUNT_INACTIVE'
+    return None
+
+
+def create_student_account(*, email, password, full_name, phone, course, year):
+    """Create a ``User`` + ``Member`` pair and commit.
+
+    Validation is deliberately explicit rather than trusting the caller: both
+    the HTML form and the JSON API reach this function with request data.
+    The account is active and approved on creation, so the student can sign in
+    immediately; an administrator can deactivate it afterwards. Returns the
+    created ``User``.
+    """
+    email = (email or '').strip().lower()
+    full_name = (full_name or '').strip()
+    phone = (phone or '').strip()
+    course = (course or '').strip()
+    year = (year or '').strip()
+
+    if not all([email, password, full_name, phone, course, year]):
+        raise AccountError('Please fill in all required fields.', 'form')
+    if not EMAIL_PATTERN.match(email):
+        raise AccountError('Enter a valid email address.', 'email')
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise AccountError(
+            'Use a password of at least %d characters.' % MIN_PASSWORD_LENGTH, 'password'
+        )
+    if not is_allowed_course(course):
+        raise AccountError('Please select a valid course from the list.', 'course')
+    if not is_allowed_year(year):
+        raise AccountError('Please select a valid year from the list.', 'year')
+    if find_user_by_email(email):
+        raise AccountError('Email already registered.', 'email', code='EMAIL_IN_USE')
+
+    user = User(email=email, role='student', is_approved=True)
+    user.set_password(password)
+    db.session.add(user)
+    db.session.flush()
+
+    member = Member(
+        user_id=user.id,
+        full_name=normalize_name(full_name),
+        phone=phone,
+        course=course,
+        year=year,
+    )
+    db.session.add(member)
+    db.session.commit()
+
+    return user
+
+
+def account_status(user):
+    """The status the client renders: ``approved`` or ``inactive``.
+
+    Approval is no longer a precondition for sign-in, so an active account is
+    reported as approved regardless of the legacy ``is_approved`` flag.
+    """
+    if not getattr(user, 'is_active_account', True):
+        return 'inactive'
+    return 'approved'
+
+
+__all__ = [
+    'ALLOWED_COURSES',
+    'ALLOWED_YEARS',
+    'MIN_PASSWORD_LENGTH',
+    'AccountError',
+    'account_status',
+    'create_student_account',
+    'find_user_by_email',
+    'login_block',
+    'normalize_name',
+]

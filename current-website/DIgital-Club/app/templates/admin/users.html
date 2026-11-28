@@ -1,0 +1,96 @@
+{% extends "admin/admin_base.html" %}
+
+{% block admin_title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-separator">/</span> <span>User Management</span>{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header mb-4">
+    <div>
+        <h2 class="mb-1">User Management</h2>
+        <p class="mb-0">New student accounts are active immediately. Deactivate or restore an account from Members.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="admin-badge admin-badge-success">{{ active_count }} Active</span>
+        <span class="admin-badge admin-badge-warning">{{ deactivated_count }} Deactivated</span>
+    </div>
+</div>
+
+<div class="admin-card mb-3">
+    <div class="admin-card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h6 class="mb-1">Registration is automatic</h6>
+            <p class="mb-0 text-muted">A student can sign in as soon as the form is submitted. There is no approval queue; account access is controlled by activating or deactivating the account.</p>
+        </div>
+        <a href="{{ url_for('admin.members') }}" class="admin-btn admin-btn-outline">
+            <i class="fas fa-users-cog"></i> Manage accounts
+        </a>
+    </div>
+</div>
+
+<div class="admin-table-container">
+    <div class="admin-card-header">
+        <h5><i class="fas fa-user-plus"></i> Recent Registrations</h5>
+    </div>
+    <div class="admin-table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>User Details</th>
+                    <th>Course &amp; Year</th>
+                    <th>Registered</th>
+                    <th>Account Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in recent_users %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="admin-activity-icon primary me-3">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ user.email }}</h6>
+                                <small>{{ user.member.full_name if user.member else 'No name provided' }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>
+                            <strong>{{ user.member.course if user.member else 'N/A' }}</strong>
+                            <br>
+                            <small>{{ user.member.year if user.member else 'N/A' }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div>
+                            {{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }}
+                            <br>
+                            <small>{{ user.created_at.strftime('%H:%M') if user.created_at else '' }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        {% if user.is_active_account %}
+                        <span class="admin-badge admin-badge-success">Active</span>
+                        {% else %}
+                        <span class="admin-badge admin-badge-danger">Deactivated</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">
+                        <div class="admin-empty-state">
+                            <i class="fas fa-user-check"></i>
+                            <h5>No student registrations yet</h5>
+                            <p>New accounts appear here immediately after registration.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
