@@ -1,33 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" fill="none">
-  <g stroke="#27463c" stroke-linecap="round" stroke-linejoin="round">
-    <path stroke-width="3" d="M24 812h1352M90 812v36m1220-36v36M176 848h1048"/>
-    <path fill="#dcebe1" fill-opacity=".32" stroke-width="3" d="M126 146h590v276H126zM166 184h510v188H166z"/>
-    <path stroke-width="3" d="M210 226h132M210 252h278M210 278h218M210 304h168M546 226h84M546 252h86M546 278h52M546 304h96M395 422v58M334 480h184"/>
-    <path stroke-width="3" d="M844 182h362v548H844zM882 222h286v84H882zM882 338h286v84H882zM882 454h286v84H882zM882 570h286v84H882z"/>
-    <path stroke-width="3" d="M916 254h120M916 370h190M916 486h144M916 602h210M1080 254h44M1100 370h24M1070 486h54M1110 602h14"/>
-
-    <!-- mentor presenting, with natural posture and hand gesture -->
-    <path stroke-width="3" d="M650 424c-8-49 18-87 62-96 48-9 86 24 84 71-2 46-34 75-78 77-39 1-64-18-68-52Z"/>
-    <path stroke-width="3" d="M658 399c20 14 46 17 70 7 25-10 42-29 50-55M680 342c17-24 42-37 70-33 27 3 46 18 58 42M689 424c3 14 12 26 27 33M745 419c-2 14-9 26-22 34"/>
-    <path fill="#dcebe1" fill-opacity=".25" stroke-width="3" d="M644 478c39-28 94-27 132 3 34 27 48 72 43 126l-6 130H678l-29-126c-13-53-11-101-5-133Z"/>
-    <path stroke-width="3" d="M666 544c35 23 69 26 109 8M660 552l-96 39M781 548l92-65M564 591l-46 89M873 483l36-59M518 680l-53 59M909 424l21-21M672 736l-11 76M748 736l12 76"/>
-    <path stroke-width="3" d="M874 483c21-25 37-52 44-80M918 403l15-25M918 403l28 5"/>
-
-    <!-- student pair taking notes and testing a circuit -->
-    <path stroke-width="3" d="M274 548c-4-42 19-73 56-80 39-7 70 20 70 58 0 39-27 63-62 66-35 3-60-15-64-44Z"/>
-    <path stroke-width="3" d="M281 529c18 11 39 12 58 4 19-8 32-23 41-44M298 481c15-19 35-28 57-25 21 3 37 15 47 34M304 548c3 12 11 21 21 28M344 543c-1 12-7 21-17 29"/>
-    <path fill="#dcebe1" fill-opacity=".24" stroke-width="3" d="M262 600c31-22 74-21 104 1 25 19 36 54 34 94l-5 112H296l-27-110c-10-42-7-76-7-97Z"/>
-    <path stroke-width="3" d="M280 645c27 17 53 20 83 9M278 654l-62 42M365 650l83 35M216 696l-26 78M448 685l45 87M302 807l-8 41M353 807l8 41"/>
-    <path stroke-width="3" d="M406 614c28 4 51 17 71 37M476 651l-16 26M476 651l28-6"/>
-    <path stroke-width="3" d="M1040 596c-3-39 18-69 53-76 37-7 65 18 66 54 1 37-25 60-58 63-33 3-57-14-61-41Z"/>
-    <path stroke-width="3" d="M1047 578c18 11 38 12 56 5 18-7 31-22 39-41M1063 532c14-18 34-27 54-23 19 3 34 14 44 32M1070 598c3 11 10 19 20 25M1107 592c-1 11-7 20-16 26"/>
-    <path fill="#dcebe1" fill-opacity=".22" stroke-width="3" d="M1033 646c29-21 69-20 96 1 23 19 33 50 31 86l-4 79h-93l-27-78c-10-33-8-67-3-88Z"/>
-    <path stroke-width="3" d="M1049 686c25 15 49 18 75 8M1045 694l-58 43M1124 689l65 30M987 737l-25 75M1189 719l34 53"/>
-
-    <!-- electronics bench and visual pedagogy -->
-    <path fill="#dcebe1" fill-opacity=".4" stroke-width="3" d="M418 694h580l-27 118H447z"/>
-    <path stroke-width="3" d="M482 720h134M482 746h182M482 772h120M734 720h158M734 746h110M734 772h194M586 694l38-62h162l34 62"/>
-    <path stroke="#6c9380" stroke-width="4" d="M184 104h190M184 126h136M1020 102h198M1020 124h144M500 114h106M722 114h112" opacity=".75"/>
-    <path stroke-width="3" d="M782 260c32-16 62-17 89-3M871 257l-5-28M871 257l26-7M1284 214h80M1284 236h56" opacity=".56"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <g stroke="#29433d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 666h1132M84 666v34m1032-34v34M144 700h912"/>
+    <path d="M106 128h392v204H106zM134 158h336v140H134zM260 332v34M204 366h196"/>
+    <path d="M158 190h92M158 214h180M158 238h154M158 262h120M372 190h62M372 214h72M372 238h48"/>
+    <path d="M594 582c-3-45 8-82 36-108 29-27 68-32 101-13 36 21 48 61 39 108M624 468c17 13 39 17 60 10 23-7 38-23 48-45M616 510l-84 44M751 508l94 45M546 555l-38 78M843 554l40 79"/>
+    <path d="M674 456c-7-41 10-72 42-80 36-9 67 18 67 57M682 408c17 8 38 5 55-7 14-10 24-23 29-39M698 410l-4 34M761 405l17 33"/>
+    <path d="M550 574h-116l-52 60M850 574h122l53 60"/>
+    <path d="M390 560c-5-29 7-55 31-65 27-11 55 6 61 33M400 516c13 7 29 6 43-2 12-7 20-17 25-30M394 549l-50 33M478 548l55 34M352 582l-20 52M534 583l25 51"/>
+    <path d="M932 484h188v122H932zM954 508h144M954 532h108M954 556h154M954 580h89"/>
+    <path d="M1018 606v29M974 635h90"/>
+    <path d="M440 424c35-35 68-56 105-67M536 357l-8 37M536 357l35 13M805 375c31 14 61 37 87 68M892 443l-4-37M892 443l-34-1" opacity=".72"/>
+    <path d="M70 96h180M70 118h126M922 102h206M922 124h148" opacity=".55"/>
+    <path d="M271 128c0-27 21-48 48-48s48 21 48 48M284 128c0-20 16-36 36-36s36 16 36 36" opacity=".6"/>
+    <circle cx="538" cy="357" r="8"/><circle cx="805" cy="375" r="8"/>
+  </g>
+  <g stroke="#6c8d7d" stroke-width="3" stroke-linecap="round" opacity=".72">
+    <path d="M134 298h336M954 508h70M954 556h112"/>
+    <path d="M432 471h46M800 465h48M585 611h71M748 611h69"/>
+    <path d="M582 302h104M582 322h72"/>
   </g>
 </svg>
