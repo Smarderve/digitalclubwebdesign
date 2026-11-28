@@ -272,6 +272,25 @@ class FollowRequestTests(Base):
             [IDS['carol']],
         )
 
+
+class FollowStatusTests(Base):
+    def test_status_tracks_follow_and_pending_request(self):
+        self.login()
+        self.assertEqual(self.get(f"/api/v1/member/follows/{IDS['bob']}/status")['state'], 'none')
+        self.post(f"/api/v1/member/follows/{IDS['bob']}")
+        self.assertEqual(self.get(f"/api/v1/member/follows/{IDS['bob']}/status")['state'], 'following')
+        self.delete(f"/api/v1/member/follows/{IDS['bob']}")
+        self.post(f"/api/v1/member/follows/{IDS['carol']}", status=202)
+        status = self.get(f"/api/v1/member/follows/{IDS['carol']}/status")
+        self.assertEqual(status['state'], 'request_pending')
+        self.assertIsInstance(status['request_id'], int)
+
+    def test_status_rejects_unknown_members(self):
+        self.login()
+        response = self.client.get('/api/v1/member/follows/99999/status')
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(self.code(response), 'NOT_FOUND')
+
     def test_only_the_recipient_can_decide(self):
         self.login()
         request_id = self.post(f"/api/v1/member/follows/{IDS['carol']}", status=202)['request_id']

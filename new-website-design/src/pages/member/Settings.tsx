@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Accessibility, Bell, Check, KeyRound, LockKeyhole, Palette, RefreshCw, Settings, UserCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -6,8 +6,7 @@ import { PageHeader } from '../../components/app/primitives'
 import { Badge, Button, ButtonLink, Card, CardBody, CardHeader, Segmented, Switch } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import { THEMES, usePreferences, type ThemeId } from '../../features/settings/preferences'
-import { profileOf } from '../../features/social/store'
-import { useSocial, useViewer } from '../../features/social/hooks'
+import { memberApi, type SelfProfile } from '../../lib/memberApi'
 import { ProfilePrivacy } from './ProfilePrivacy'
 import { AppearancePanel } from '../../components/app/AppearancePanel'
 import { cn } from '../../lib/utils'
@@ -25,12 +24,13 @@ const SECTIONS: { id: SectionId; label: string; icon: LucideIcon }[] = [
 ]
 
 export function MemberSettings() {
-  useSocial()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const viewer = useViewer()
-  const profile = profileOf(viewer)
+  const [profile, setProfile] = useState<SelfProfile | null>(null)
+  useEffect(() => {
+    if (user) void memberApi.profile().then(setProfile, () => setProfile(null))
+  }, [user])
   const { preferences, setTheme, update, reset } = usePreferences()
 
   const requested = params.get('section') as SectionId | null
@@ -134,7 +134,7 @@ export function MemberSettings() {
                     <div className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <dt className="text-[0.75rem] text-ink-500">Username</dt>
                       <dd className="font-mono text-[0.8125rem] font-medium text-ink-900">
-                        {profile ? `@${profile.username}` : '—'}
+                        {profile ? profile.full_name : '—'}
                       </dd>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3 py-3 last:pb-0">
@@ -155,7 +155,7 @@ export function MemberSettings() {
                     Edit profile
                   </ButtonLink>
                   {profile ? (
-                    <ButtonLink to={`/member/members/${profile.username}`} size="sm" variant="outline">
+                    <ButtonLink to={`/member/members/${profile.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${profile.id}`} size="sm" variant="outline">
                       Public view
                     </ButtonLink>
                   ) : null}

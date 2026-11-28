@@ -1111,6 +1111,10 @@ def public_search():
     if 'members' in requested:
         for member in (
             _approved_members()
+            .filter(
+                Member.profile_visibility == 'public',
+                Member.discoverable.is_(True),
+            )
             .filter(Member.full_name.ilike(like))
             .order_by(Member.full_name.asc())
             .limit(limit)

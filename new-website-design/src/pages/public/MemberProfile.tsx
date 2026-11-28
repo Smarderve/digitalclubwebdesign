@@ -5,6 +5,7 @@ import { Alert, Avatar, Badge, Card, CardBody, CardHeader, EmptyState } from '..
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
 import { formatDate } from '../../lib/utils'
+import { FollowButton } from '../../features/social/FollowButton'
 
 function ProfileLink({ href, icon, children }: { href: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -18,6 +19,11 @@ function ProfileLink({ href, icon, children }: { href: string; icon: React.React
       {children}
     </a>
   )
+}
+
+function memberIdFromSlug(slug: string) {
+  const match = slug.match(/-(\d+)$/)
+  return match ? Number(match[1]) : null
 }
 
 export function MemberProfilePage({ embedded = false }: { embedded?: boolean } = {}) {
@@ -98,6 +104,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            {memberIdFromSlug(profile.public_slug) ? <FollowButton memberId={memberIdFromSlug(profile.public_slug) as number} displayName={profile.display_name} /> : null}
             <span className="inline-flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 text-[0.75rem] text-ink-500">
               <LockKeyhole className="h-3.5 w-3.5" aria-hidden />
               Contact details are private

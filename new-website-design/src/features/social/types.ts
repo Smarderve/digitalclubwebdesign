@@ -208,7 +208,10 @@ export type LearningSummary = {
 }
 
 export type MemberSearchItem = {
+  memberId?: number
   username: string
+  publicSlug?: string
+  avatarUrl?: string | null
   displayName: string
   tagline: string | null
   skills: string[]

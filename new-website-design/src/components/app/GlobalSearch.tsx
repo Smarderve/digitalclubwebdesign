@@ -3,14 +3,12 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { Avatar, Skeleton } from '../ui/misc'
-import { useSocial, useViewer } from '../../features/social/hooks'
-import { searchMembers } from '../../features/social/store'
+import { publicApi, type PublicSearchResult } from '../../lib/publicApi'
 import type { MemberSearchItem } from '../../features/social/types'
 import { cn } from '../../lib/utils'
 import type { NavSection } from '../app/AppShell'
 import {
   GROUP_ORDER,
-  searchContent,
   searchDestinations,
   type DestinationResult,
   type SearchGroup,
@@ -43,13 +41,13 @@ export function GlobalSearch({
   const [members, setMembers] = useState<MemberSearchItem[]>([])
   const [memberTotal, setMemberTotal] = useState(0)
   const [memberError, setMemberError] = useState<string | null>(null)
+  const [remoteContent, setRemoteContent] = useState<DestinationResult[]>([])
   const [retry, setRetry] = useState(0)
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
+  const requestRef = useRef(0)
   const navigate = useNavigate()
   const location = useLocation()
-  const viewer = useViewer()
-  const social = useSocial()
 
   const trimmed = query.trim()
 
@@ -72,54 +70,51 @@ export function GlobalSearch({
     if (!open) return
     setLoading(Boolean(trimmed))
     const timer = window.setTimeout(() => {
+      const requestId = ++requestRef.current
       setDeferred(trimmed)
       if (!trimmed) {
         setMembers([])
         setMemberTotal(0)
         setMemberError(null)
+        setRemoteContent([])
         setLoading(false)
         return
       }
-      if (!viewer) {
+      void publicApi.search(trimmed, 'news,blogs,events,projects,members', 8).then((body) => {
+        if (requestId !== requestRef.current) return
+        const memberRows = body.results.members ?? []
+        setMembers(memberRows.map(toSearchItem))
+        setMemberTotal(memberRows.length)
+        setRemoteContent((['news', 'blogs', 'events', 'projects'] as const).flatMap((kind) =>
+          (body.results[kind] ?? []).map((item) => toDestination(item)),
+        ))
+        setMemberError(null)
+      }).catch((cause: unknown) => {
+        if (requestId !== requestRef.current) return
         setMembers([])
         setMemberTotal(0)
-        setMemberError(null)
-        setLoading(false)
-        return
-      }
-      const result = searchMembers(viewer, trimmed, { limit: 8 })
-      if (result.ok) {
-        setMembers(result.data.items)
-        setMemberTotal(result.data.total)
-        setMemberError(null)
-      } else {
-        setMembers([])
-        setMemberTotal(0)
-        setMemberError(result.error)
-      }
-      setLoading(false)
+        setRemoteContent([])
+        setMemberError(cause instanceof Error ? cause.message : 'Search is unavailable.')
+      }).finally(() => {
+        if (requestId === requestRef.current) setLoading(false)
+      })
     }, 220)
     return () => window.clearTimeout(timer)
-  }, [open, trimmed, viewer, social.follows, social.requests, social.blocks, retry])
+  }, [open, trimmed, retry])
 
   const destinations = useMemo(
     () => searchDestinations(deferred, nav, settingsTo, areaTone === 'member'),
     [deferred, nav, settingsTo, areaTone],
   )
-  const content = useMemo(
-    () => (areaTone === 'member' ? searchContent(deferred) : []),
-    [deferred, areaTone],
-  )
-
   const grouped = useMemo(() => {
     const map = new Map<SearchGroup, DestinationResult[]>()
-    for (const item of [...destinations, ...content]) {
+    for (const item of [...destinations, ...remoteContent]) {
       const bucket = map.get(item.group) ?? []
       if (!bucket.some((entry) => entry.to === item.to && entry.label === item.label)) bucket.push(item)
       map.set(item.group, bucket)
     }
     return map
-  }, [destinations, content])
+  }, [destinations, remoteContent])
 
   const flat = useMemo<PaletteItem[]>(() => {
     const items: PaletteItem[] = []
@@ -153,7 +148,8 @@ export function GlobalSearch({
   }
 
   function memberHref(member: MemberSearchItem) {
-    return areaTone === 'member' ? `/member/members/${member.username}` : `/members/${member.username}`
+    const slug = member.publicSlug ?? member.username
+    return areaTone === 'member' ? `/member/members/${slug}` : `/members/${slug}`
   }
 
   function onInputKeyDown(event: React.KeyboardEvent) {
@@ -324,7 +320,7 @@ export function GlobalSearch({
                           )
                         })}
                       </ul>
-                    ) : deferred && viewer ? (
+                    ) : deferred ? (
                       <p className="px-3 py-2 text-[0.75rem] text-ink-500">No members match “{deferred}”.</p>
                     ) : null}
                   </section>
@@ -419,6 +415,37 @@ export function GlobalSearch({
       </Dialog.Portal>
     </Dialog.Root>
   )
+}
+
+function toSearchItem(item: PublicSearchResult): MemberSearchItem {
+  const publicSlug = item.url.split('/').filter(Boolean).pop() ?? String(item.id)
+  return {
+    memberId: item.id,
+    username: publicSlug,
+    publicSlug,
+    displayName: item.display_name ?? item.title,
+    tagline: [item.course, item.year].filter(Boolean).join(' · ') || null,
+    skills: [],
+    isPrivate: false,
+    relationship: 'none',
+    countsVisible: true,
+    followers: null,
+    avatarUrl: item.avatar_url ?? null,
+  }
+}
+
+function toDestination(item: PublicSearchResult): DestinationResult {
+  const group: SearchGroup = item.type === 'events' ? 'Activities' : item.type === 'projects' ? 'Learning' : 'Pages'
+  return {
+    id: `remote-${item.type}-${item.id}`,
+    kind: 'content',
+    group,
+    label: item.title,
+    description: `Published ${item.type}`,
+    to: item.url,
+    keywords: item.title,
+    icon: Search,
+  }
 }
 
 function Highlight({ text, query }: { text: string; query: string }) {

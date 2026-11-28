@@ -639,6 +639,10 @@ class SearchEndpoints(Base):
         self.assertNotIn('email', result)
         self.assertNotIn('phone', result)
 
+    def test_member_search_excludes_private_profiles(self):
+        data = self.data('/api/v1/public/search?q=Private&types=members')
+        self.assertEqual(data['results']['members'], [])
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

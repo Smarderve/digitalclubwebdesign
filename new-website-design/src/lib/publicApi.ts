@@ -119,6 +119,23 @@ export type PublicMemberProfile = PublicMember & {
   learning: Record<string, unknown>
 }
 
+export type PublicSearchResult = {
+  type: 'news' | 'blogs' | 'events' | 'projects' | 'members'
+  id: number
+  title: string
+  url: string
+  display_name?: string
+  course?: string | null
+  year?: string | null
+  status?: string | null
+  avatar_url?: string | null
+}
+
+export type PublicSearchResponse = {
+  query: string
+  results: Record<PublicSearchResult['type'], PublicSearchResult[]>
+}
+
 export type PublicElection = {
   id: number
   slug: string
@@ -235,6 +252,10 @@ export const publicApi = {
 
   members: (params?: Query) => withPagination<PublicMember>(() => apiRequest('/public/members' + queryString(params), { envelope: true })),
   memberProfile: (slug: string) => apiRequest<PublicMemberProfile>(`/public/members/${encodeURIComponent(slug)}`),
+  search: (query: string, types = 'news,blogs,events,projects,members', limit = 5) =>
+    apiRequest<PublicSearchResponse>(
+      `/public/search${queryString({ q: query, types, limit })}`,
+    ),
 
   verifyId: (memberNumber: string) =>
     apiRequest<{ valid: boolean; member?: { display_name: string; course: string | null; year: string | null; status: string | null; member_since: string | null; id_valid_until: string | null } }>(

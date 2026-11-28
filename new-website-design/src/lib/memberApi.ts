@@ -87,7 +87,38 @@ export type SelfProfile = {
   joined_at: string | null
   updated_at: string | null
   membership: Membership
+  privacy: PrivacySettings
 }
+
+export type PrivacySection = 'bio' | 'skills' | 'interests' | 'links' | 'projects' | 'achievements'
+
+export type PrivacySettings = {
+  profile_visibility: 'public' | 'private'
+  discoverable: boolean
+  sections: Record<PrivacySection, boolean>
+}
+
+export type SocialMember = {
+  member_id: number
+  display_name: string
+  course: string | null
+  year: string | null
+  avatar_url: string | null
+  followed_at?: string | null
+}
+
+export type FollowRequest = {
+  id: number
+  member: SocialMember
+  created_at: string | null
+}
+
+export type FollowStatus = {
+  state: 'self' | 'following' | 'request_pending' | 'requested_you' | 'blocked' | 'none'
+  request_id?: number
+}
+
+export type MemberSearchResult = SocialMember
 
 export type ProfileUpdateInput = {
   full_name: string
@@ -616,6 +647,35 @@ export const memberApi = {
       body,
     })
   },
+
+  updatePrivacy: (input: {
+    profile_visibility?: PrivacySettings['profile_visibility']
+    discoverable?: boolean
+    sections?: Partial<Record<PrivacySection, boolean>>
+  }) => apiRequest<PrivacySettings>('/member/profile/privacy', { method: 'PUT', body: input }),
+
+  search: (query: string, limit = 10) =>
+    apiRequest<MemberSearchResult[]>(`/member/search${queryString({ q: query, limit })}`),
+  followStatus: (memberId: number) =>
+    apiRequest<FollowStatus>(`/member/follows/${memberId}/status`),
+  follow: (memberId: number) =>
+    apiRequest<{ state: 'following' | 'requested'; request_id?: number }>(`/member/follows/${memberId}`, {
+      method: 'POST',
+      body: {},
+    }),
+  unfollow: (memberId: number) => apiRequest<void>(`/member/follows/${memberId}`, { method: 'DELETE' }),
+  followers: () => apiRequest<SocialMember[]>('/member/follows/followers'),
+  following: () => apiRequest<SocialMember[]>('/member/follows/following'),
+  followRequests: () => apiRequest<FollowRequest[]>('/member/follows/requests'),
+  acceptFollowRequest: (requestId: number) =>
+    apiRequest<{ state: 'following'; request_id: number }>(`/member/follows/requests/${requestId}/accept`, {
+      method: 'POST',
+      body: {},
+    }),
+  declineFollowRequest: (requestId: number) =>
+    apiRequest<void>(`/member/follows/requests/${requestId}/decline`, { method: 'POST', body: {} }),
+  blocks: () => apiRequest<SocialMember[]>('/member/blocks'),
+  unblock: (memberId: number) => apiRequest<void>(`/member/blocks/${memberId}`, { method: 'DELETE' }),
 
   digitalId: () => apiRequest<DigitalId>('/member/digital-id'),
   regenerateDigitalId: () => apiRequest<DigitalId>('/member/digital-id/regenerate', { method: 'POST', body: {} }),

@@ -1,116 +1,91 @@
 import { Check, Clock, LockKeyhole, UserPlus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { cn } from '../../lib/utils'
 import { useToast } from '../../context/ToastContext'
-import { useSocial, useViewer } from './hooks'
-import {
-  cancelFollowRequest,
-  followMember,
-  profileOf,
-  relationshipFor,
-  requestFollow,
-  unfollowMember,
-} from './store'
-import type { SocialResult } from './types'
+import { useAuth } from '../../context/AuthContext'
+import { ApiError } from '../../lib/api'
+import { memberApi, type FollowStatus } from '../../lib/memberApi'
 
 export function FollowButton({
-  username,
+  memberId,
+  displayName,
   size = 'sm',
   className,
 }: {
-  username: string
+  memberId: number
+  displayName: string
   size?: 'xs' | 'sm' | 'md'
   className?: string
 }) {
-  useSocial()
-  const viewer = useViewer()
+  const { user: viewer } = useAuth()
   const { push } = useToast()
-  const profile = profileOf(username)
-  const relationship = relationshipFor(viewer, username)
-  /* Slightly larger tap targets on phones, matching the existing desktop sizing. */
+  const [status, setStatus] = useState<FollowStatus | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const tap = size === 'xs' ? 'h-9 sm:h-7' : size === 'sm' ? 'h-9 sm:h-8' : undefined
+
+  useEffect(() => {
+    let cancelled = false
+    if (!viewer) {
+      setStatus(null)
+      return
+    }
+    memberApi.followStatus(memberId).then(
+      (next) => {
+        if (!cancelled) {
+          setStatus(next)
+          setError(null)
+        }
+      },
+      (cause) => {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Could not load relationship.')
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [memberId, viewer])
 
   if (!viewer) {
     return (
-      <ButtonLink
-        to="/auth/login"
-        size={size}
-        className={cn(tap, className)}
-        iconLeft={<UserPlus className="h-3.5 w-3.5" aria-hidden />}
-      >
+      <ButtonLink to="/auth/login" size={size} className={cn(tap, className)} iconLeft={<UserPlus className="h-3.5 w-3.5" aria-hidden />}>
         Follow
       </ButtonLink>
     )
   }
-  if (!profile || relationship.state === 'self') return null
 
-  const report = (result: SocialResult, success: string) => {
-    if (result.ok) push({ tone: 'success', title: success })
-    else push({ tone: 'error', title: 'Action not completed', description: result.error })
+  if (error) return null
+  if (!status || status.state === 'self') return null
+
+  async function change() {
+    setBusy(true)
+    try {
+      if (status?.state === 'following' || status?.state === 'request_pending') {
+        await memberApi.unfollow(memberId)
+        push({ tone: 'success', title: `You no longer follow ${displayName}.` })
+      } else {
+        const result = await memberApi.follow(memberId)
+        push({ tone: 'success', title: result.state === 'requested' ? 'Follow request sent.' : `You now follow ${displayName}.` })
+      }
+      setStatus(await memberApi.followStatus(memberId))
+    } catch (cause) {
+      const message = cause instanceof ApiError ? cause.message : 'Could not update this relationship.'
+      push({ tone: 'error', title: 'Action not completed', description: message })
+    } finally {
+      setBusy(false)
+    }
   }
 
-  if (relationship.state === 'blocked') {
-    return (
-      <Button size={size} variant="outline" disabled className={cn(tap, className)}>
-        Unavailable
-      </Button>
-    )
+  if (status.state === 'blocked') {
+    return <Button size={size} variant="outline" disabled className={cn(tap, className)}>Unavailable</Button>
+  }
+  if (status.state === 'following') {
+    return <Button size={size} variant="outline" disabled={busy} className={cn('group', tap, className)} iconLeft={<Check className="h-3.5 w-3.5 text-brand-700" aria-hidden />} onClick={change} title="Unfollow">Following</Button>
+  }
+  if (status.state === 'request_pending') {
+    return <Button size={size} variant="outline" disabled={busy} className={cn(tap, className)} iconLeft={<Clock className="h-3.5 w-3.5" aria-hidden />} onClick={change} title="Cancel follow request">Request pending</Button>
   }
 
-  if (relationship.isFollower) {
-    return (
-      <Button
-        size={size}
-        variant="outline"
-        className={cn('group', tap, className)}
-        iconLeft={<Check className="h-3.5 w-3.5 text-brand-700" aria-hidden />}
-        onClick={() => report(unfollowMember(viewer, username), `You no longer follow ${profile.displayName}.`)}
-        title="Unfollow"
-      >
-        Following
-      </Button>
-    )
-  }
-
-  if (relationship.hasPendingRequest && relationship.outgoingRequestId) {
-    return (
-      <Button
-        size={size}
-        variant="outline"
-        className={cn(tap, className)}
-        iconLeft={<Clock className="h-3.5 w-3.5" aria-hidden />}
-        onClick={() => {
-          const result = cancelFollowRequest(viewer, relationship.outgoingRequestId as string)
-          report(result, 'Follow request cancelled.')
-        }}
-        title="Cancel follow request"
-      >
-        Request pending
-      </Button>
-    )
-  }
-
-  if (profile.visibility === 'private') {
-    return (
-      <Button
-        size={size}
-        className={cn(tap, className)}
-        iconLeft={<LockKeyhole className="h-3.5 w-3.5" aria-hidden />}
-        onClick={() => report(requestFollow(viewer, username), 'Follow request sent.')}
-      >
-        Request to follow
-      </Button>
-    )
-  }
-
-  return (
-    <Button
-      size={size}
-      className={cn(tap, className)}
-      iconLeft={<UserPlus className="h-3.5 w-3.5" aria-hidden />}
-      onClick={() => report(followMember(viewer, username), `You now follow ${profile.displayName}.`)}
-    >
-      Follow
-    </Button>
-  )
+  return <Button size={size} disabled={busy} className={cn(tap, className)} iconLeft={status.state === 'requested_you' ? <Check className="h-3.5 w-3.5" aria-hidden /> : <LockKeyhole className="h-3.5 w-3.5" aria-hidden />} onClick={change}>{status.state === 'requested_you' ? 'Follow back' : 'Follow'}</Button>
 }

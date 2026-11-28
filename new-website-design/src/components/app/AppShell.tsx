@@ -21,8 +21,6 @@ import { Avatar } from '../ui/misc'
 import { Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTrigger } from '../ui/dropdown'
 import { useToast } from '../../context/ToastContext'
 import { GlobalSearch } from './GlobalSearch'
-import { useSocial, useSocialSync, useViewer } from '../../features/social/hooks'
-import { unreadSocialCount } from '../../features/social/store'
 import { usePreferences } from '../../features/settings/preferences'
 
 export type NavItem = {
@@ -210,13 +208,10 @@ export function AppShell({
   const location = useLocation()
   const navigate = useNavigate()
   const { push } = useToast()
-  useSocial()
-  useSocialSync()
   /* Re-apply the stored theme on entry, so a visit to the public site cannot
      leave the dashboard in the day/night palette. */
   usePreferences()
-  const viewer = useViewer()
-  const totalUnread = unread + unreadSocialCount(viewer)
+  const totalUnread = unread
   const [mobileOpen, setMobileOpen] = useState(false)
   /* Tablets (768–1023px) keep an icon rail instead of a full sidebar, and the
      drawer is reserved for phones. */

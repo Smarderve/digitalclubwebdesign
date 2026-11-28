@@ -166,6 +166,35 @@ def member_unfollow(member_id):
     raise ApiError('You do not follow this member.', status=409, code='NOT_FOLLOWING')
 
 
+@api_bp.route('/member/follows/<int:member_id>/status', methods=['GET'])
+@json_endpoint
+@rate_limit('member_read')
+@api_login_required
+def member_follow_status(member_id):
+    """Return the session member's relationship to one approved member."""
+    me = _me()
+    target = Member.query.join(User, User.id == Member.user_id).filter(
+        Member.id == member_id,
+        User.is_approved.is_(True),
+        User.is_active_account.is_(True),
+    ).first()
+    if target is None:
+        raise ApiError('The requested member does not exist.', status=404, code='NOT_FOUND')
+    if target.id == me.id:
+        return no_store(success({'state': 'self'}))
+    if _block_exists(me.id, target.id):
+        return no_store(success({'state': 'blocked'}))
+    if MemberFollow.query.filter_by(follower_id=me.id, following_id=target.id).first():
+        return no_store(success({'state': 'following'}))
+    outgoing = _pending_between(me.id, target.id)
+    if outgoing is not None:
+        return no_store(success({'state': 'request_pending', 'request_id': outgoing.id}))
+    incoming = _pending_between(target.id, me.id)
+    if incoming is not None:
+        return no_store(success({'state': 'requested_you', 'request_id': incoming.id}))
+    return no_store(success({'state': 'none'}))
+
+
 # ---------------------------------------------------------------------------
 # Lists and requests
 # ---------------------------------------------------------------------------
