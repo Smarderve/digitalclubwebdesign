@@ -113,7 +113,8 @@ export function Home() {
       </section>
 
       {/* What members do */}
-      <section className="section border-b border-line bg-canvas">
+      <section className="section relative isolate overflow-hidden border-b border-line bg-canvas">
+        <ArtBackdrop scene="community" tone="soft" className="-bottom-16 -right-10 hidden w-[34%] max-w-[420px] lg:block" />
         <div className="container-editorial">
           <SectionHead
             eyebrow="What members do"
@@ -150,7 +151,8 @@ export function Home() {
       </section>
 
       {/* Learning paths */}
-      <section className="section border-b border-line">
+      <section className="section relative isolate overflow-hidden border-b border-line">
+        <ArtBackdrop scene="systems" tone="soft" className="-top-10 -right-8 hidden w-[36%] max-w-[440px] lg:block" />
         <div className="container-editorial">
           <SectionHead
             eyebrow="Learning paths"
@@ -219,7 +221,8 @@ export function Home() {
       </section>
 
       {/* Projects */}
-      <section className="section border-b border-line bg-canvas">
+      <section className="section relative isolate overflow-hidden border-b border-line bg-canvas">
+        <ArtBackdrop scene="workshop" tone="soft" className="-bottom-20 -right-8 hidden w-[30%] max-w-[380px] lg:block" />
         <div className="container-editorial grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <div>
             <SectionHead eyebrow="Projects" title="Built by members" action={{ label: 'All projects', to: '/projects' }} />
@@ -269,7 +272,8 @@ export function Home() {
       </section>
 
       {/* Programme */}
-      <section className="section border-b border-line">
+      <section className="section relative isolate overflow-hidden border-b border-line">
+        <ArtBackdrop scene="community" tone="soft" flip className="-bottom-16 -left-8 hidden w-[34%] max-w-[420px] lg:block" />
         <div className="container-editorial">
           <SectionHead
             eyebrow="Programme"
@@ -374,7 +378,8 @@ export function Home() {
       </section>
 
       {/* Reading */}
-      <section className="section">
+      <section className="section relative isolate overflow-hidden">
+        <ArtBackdrop scene="design" tone="soft" className="-bottom-14 -right-8 hidden w-[30%] max-w-[360px] lg:block" />
         <div className="container-editorial grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <div>
             <SectionHead eyebrow="From the blog" title="Notes from members" action={{ label: 'All articles', to: '/blogs' }} />

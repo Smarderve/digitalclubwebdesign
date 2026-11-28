@@ -44,7 +44,7 @@ export function AuthLayout() {
       <aside className="relative hidden overflow-hidden border-l border-line bg-brand-50/50 lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden className="paper-grid absolute inset-0 opacity-40" />
         <ArtBackdrop
-          scene="study"
+          scene={wide ? 'community' : 'belonging'}
           tone="strong"
           motion
           className="inset-x-[-16%] top-[14%] w-[132%] max-w-none [&_.art-scene]:text-ink-700"

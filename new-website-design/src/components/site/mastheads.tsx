@@ -153,6 +153,7 @@ export function TopicsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
       <div aria-hidden className="dot-grid absolute inset-0 -z-10 opacity-30" />
+      <ArtBackdrop scene="network" tone="soft" className="-bottom-16 -right-8 hidden w-[42%] max-w-[500px] md:block" />
       <div className="container-editorial grid gap-10 py-10 lg:grid-cols-[1fr_420px] lg:items-center lg:py-14">
         <div>
           <Eyebrow>Topics & learning paths</Eyebrow>
@@ -243,6 +244,7 @@ export function LearnMasthead() {
 export function MembersMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
+      <ArtBackdrop scene="community" tone="soft" flip className="-bottom-20 -left-8 hidden w-[36%] max-w-[440px] md:block" />
       <div className="container-editorial pt-10 lg:pt-14">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
@@ -286,6 +288,7 @@ export function MembersMasthead() {
 export function LeadersMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/60">
+      <ArtBackdrop scene="presentation" tone="soft" className="-bottom-16 -right-8 hidden w-[40%] max-w-[460px] md:block" />
       <div className="container-editorial py-10 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[1fr_340px] lg:items-center">
           <div>
@@ -383,6 +386,7 @@ export function NewsMasthead() {
 export function BlogsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
+      <ArtBackdrop scene="design" tone="soft" className="-bottom-24 -right-12 hidden w-[40%] max-w-[500px] lg:block" />
       <div className="container-editorial grid gap-8 py-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:py-14">
         <div>
           <Eyebrow>Field notes</Eyebrow>
@@ -408,6 +412,7 @@ export function BlogsMasthead() {
 export function GalleryMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
+      <ArtBackdrop scene="community" tone="soft" className="-bottom-20 -right-8 hidden w-[36%] max-w-[440px] md:block" />
       <div className="container-editorial py-8 lg:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
