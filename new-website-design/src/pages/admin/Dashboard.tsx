@@ -4,41 +4,23 @@ import { ArrowRight, ClipboardList, Clock, FileText, RefreshCw, Send, UserCheck 
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, EmptyState, Skeleton } from '../../components/ui'
 import { SmallStat, StatStrip } from './_shared'
-import { apiRequest, ApiError } from '../../lib/api'
+import { ApiError } from '../../lib/api'
+import { adminApi, type AdminDashboard } from '../../lib/adminApi'
 import { formatDate } from '../../lib/utils'
-
-type DashboardData = {
-  members: { total: number; approved: number; pending_approval: number; deactivated: number }
-  events: { upcoming: number }
-  newsletter: { active_subscribers: number }
-  activity: { daily_active_users: number | null }
-  finance: {
-    period_id: number
-    period_name: string
-    started_on: string | null
-    revenue: number
-    expenses: number
-    balance: number
-  } | null
-  recent: {
-    news: { id: number; title: string; published_at: string | null }[]
-    signups: { user_id: number; email: string; display_name: string | null; registered_at: string | null }[]
-  }
-}
 
 function money(value: number) {
   return `TZS ${value.toLocaleString('en-US')}`
 }
 
 export function AdminDashboard() {
-  const [data, setData] = useState<DashboardData | null>(null)
+  const [data, setData] = useState<AdminDashboard | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
     setData(null)
     try {
-      setData(await apiRequest<DashboardData>('/admin/dashboard'))
+      setData(await adminApi.dashboard())
     } catch (problem) {
       setError(
         problem instanceof ApiError

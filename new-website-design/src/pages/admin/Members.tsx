@@ -36,34 +36,9 @@ import {
   useAdminList,
 } from './_shared'
 import { useToast } from '../../context/ToastContext'
-import { apiRequest, ApiError } from '../../lib/api'
+import { ApiError } from '../../lib/api'
+import { adminApi, type AdminMember, type AdminMemberDetail } from '../../lib/adminApi'
 import { formatDate } from '../../lib/utils'
-
-type Role = 'student' | 'quizmaster' | 'admin'
-
-type AdminMember = {
-  user_id: number
-  member_id: number | null
-  email: string
-  display_name: string | null
-  course: string | null
-  year: string | null
-  student_status: string | null
-  role: Role
-  is_approved: boolean
-  is_active: boolean
-  is_super_admin: boolean
-  member_number: string | null
-  avatar_url: string | null
-  registered_at: string | null
-}
-
-type AdminMemberDetail = AdminMember & {
-  membership: { state: string; valid_from: string | null; valid_until: string | null } | null
-  points: { total: number; rank: number } | null
-  counts: { projects: number; reward_transactions: number } | null
-  privacy: Record<string, unknown> | null
-}
 
 function errorText(error: unknown) {
   return error instanceof ApiError
@@ -71,14 +46,11 @@ function errorText(error: unknown) {
     : 'The request could not be completed. Check your connection and try again.'
 }
 
-async function patchMember(userId: number, body: Record<string, unknown>) {
-  return apiRequest<AdminMember>(`/admin/members/${userId}`, { method: 'PATCH', body })
-}
-
 export function AdminMembers() {
   const [rows, setRows] = useState<AdminMember[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<'all' | 'student' | 'alumni' | 'inactive'>('all')
+  const [approval, setApproval] = useState<'any' | 'approved' | 'pending'>('any')
   const [pending, setPending] = useState<
     { type: 'role'; row: AdminMember; role: 'student' | 'quizmaster' } | { type: 'access'; row: AdminMember } | null
   >(null)
@@ -90,12 +62,12 @@ export function AdminMembers() {
     setError(null)
     setRows(null)
     try {
-      const data = await apiRequest<AdminMember[]>('/admin/members?per_page=100&role=any')
-      setRows(data.filter((row) => row.role !== 'admin'))
+      const data = await adminApi.members({ per_page: 100, role: 'any', approval })
+      setRows(data.items.filter((row) => row.role !== 'admin'))
     } catch (problem) {
       setError(errorText(problem))
     }
-  }, [])
+  }, [approval])
 
   useEffect(() => {
     void load()
@@ -121,9 +93,9 @@ export function AdminMembers() {
     setSaving(true)
     try {
       const updated =
-        pending.type === 'role'
-          ? await patchMember(pending.row.user_id, { role: pending.role })
-          : await patchMember(pending.row.user_id, {
+          pending.type === 'role'
+          ? await adminApi.updateMember(pending.row.user_id, { role: pending.role })
+          : await adminApi.updateMember(pending.row.user_id, {
               is_active: !pending.row.is_active,
               password,
             })
@@ -226,6 +198,19 @@ export function AdminMembers() {
           count={rows ? `${list.total} members` : 'Loading…'}
         >
           <FilterChips
+            label="Approval"
+            value={approval}
+            onChange={(value) => {
+              setApproval(value as typeof approval)
+              setStatus('all')
+            }}
+            options={[
+              { value: 'any', label: 'All' },
+              { value: 'approved', label: 'Approved' },
+              { value: 'pending', label: 'Pending', count: directory.filter((row) => !row.is_approved).length },
+            ]}
+          />
+          <FilterChips
             label="Member status"
             value={status}
             onChange={setStatus}
@@ -287,6 +272,7 @@ export function AdminMembers() {
                 cell: (row) => (
                   <div className="flex flex-wrap items-center gap-1">
                     <Badge tone={row.student_status === 'alumni' ? 'outline' : 'green'}>{row.student_status ?? 'member'}</Badge>
+                    {!row.is_approved ? <Badge tone="amber">pending approval</Badge> : null}
                     {!row.is_active ? <Badge tone="red">no access</Badge> : null}
                     {row.role === 'quizmaster' ? <Badge tone="outline">quizmaster</Badge> : null}
                   </div>
@@ -383,7 +369,7 @@ export function AdminMemberDetail() {
     setError(null)
     setMember(null)
     try {
-      setMember(await apiRequest<AdminMemberDetail>(`/admin/members/${userId}`))
+      setMember(await adminApi.member(userId))
     } catch (problem) {
       setError(errorText(problem))
     }
@@ -399,8 +385,8 @@ export function AdminMemberDetail() {
     try {
       const updated =
         confirm === 'role'
-          ? await patchMember(member.user_id, { role: member.role === 'quizmaster' ? 'student' : 'quizmaster' })
-          : await patchMember(member.user_id, { is_active: !member.is_active, password })
+          ? await adminApi.updateMember(member.user_id, { role: member.role === 'quizmaster' ? 'student' : 'quizmaster' })
+          : await adminApi.updateMember(member.user_id, { is_active: !member.is_active, password })
       setMember((current) => (current ? { ...current, ...updated } : current))
       push({ tone: 'success', title: 'Member updated', description: 'The change was saved by the server.' })
       setConfirm(null)
