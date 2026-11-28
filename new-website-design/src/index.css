@@ -1557,10 +1557,22 @@ html[data-motion='reduced'] *::after {
     mix-blend-mode: multiply;
   }
 
+  .art-atmosphere {
+    isolation: isolate;
+    -webkit-mask-image: radial-gradient(86% 78% at 58% 48%, #000 18%, rgb(0 0 0 / 0.8) 62%, transparent 100%);
+    mask-image: radial-gradient(86% 78% at 58% 48%, #000 18%, rgb(0 0 0 / 0.8) 62%, transparent 100%);
+  }
+
   html[data-theme='midnight'] .art-asset,
   html[data-theme='forest'] .art-asset,
   html[data-theme='ocean-dark'] .art-asset {
     filter: grayscale(1) contrast(0.8) brightness(1.25);
+    mix-blend-mode: screen;
+  }
+
+  html[data-theme='midnight'] .art-atmosphere,
+  html[data-theme='forest'] .art-atmosphere,
+  html[data-theme='ocean-dark'] .art-atmosphere {
     mix-blend-mode: screen;
   }
 

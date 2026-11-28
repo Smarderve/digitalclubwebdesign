@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { LEARNING_PATHS } from '../../data/site'
-import { ArtBackdrop, SignalDiagram } from './art'
+import { ArtBackdrop } from './art'
 import { ButtonLink } from '../ui/button'
 
 /**
@@ -178,7 +178,6 @@ export function TopicsMasthead() {
           <div className="rounded-xl border border-line bg-surface/85 p-5 backdrop-blur-sm">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <p className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-ink-500">Path map</p>
-              <SignalDiagram className="h-8 w-12 text-brand-600" />
             </div>
             <ol className="relative mt-4 space-y-0">
               {paths.map((path, index) => (
@@ -306,14 +305,11 @@ export function LeadersMasthead() {
               <span>Elections held annually</span>
             </div>
           </div>
-          <div className="relative hidden justify-center lg:flex">
-            <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-brand-200">
-              <div className="absolute inset-4 rounded-full border border-dashed border-brand-300" />
-              <SignalDiagram motion className="h-36 w-36 text-brand-700" />
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-brand-50/60 px-2 font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-brand-800">
-                Elected annually
-              </span>
-            </div>
+          <div className="hidden border-l border-line pl-6 lg:block">
+            <p className="font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-brand-800">Elected annually</p>
+            <p className="mt-3 max-w-[22ch] text-[0.8125rem] leading-6 text-ink-600">
+              Leadership, planning and technical direction stay accountable to the members who elect them.
+            </p>
           </div>
         </div>
       </div>
@@ -400,9 +396,6 @@ export function BlogsMasthead() {
               Pitch an article
             </ButtonLink>
           </div>
-        </div>
-        <div className="relative hidden justify-end lg:flex">
-          <ArtBackdrop scene="design" tone="medium" className="relative w-[440px]" />
         </div>
       </div>
     </header>

@@ -5,6 +5,7 @@ import { SITE } from '../../data/site'
 import { useToast } from '../../context/ToastContext'
 import { Button } from '../ui/button'
 import { Input } from '../ui/field'
+import { ArtBackdrop } from './art'
 
 const columns = [
   {
@@ -42,8 +43,9 @@ export function SiteFooter() {
   const { push } = useToast()
 
   return (
-    <footer className="border-t border-line bg-canvas">
-      <div className="container-editorial pt-14 lg:pt-20">
+    <footer className="relative isolate overflow-hidden border-t border-line bg-canvas">
+      <ArtBackdrop scene="belonging" tone="soft" className="bottom-[-34%] right-[-5%] hidden w-[34%] max-w-[420px] lg:block" />
+      <div className="container-editorial relative z-10 pt-14 lg:pt-20">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           <div>
             <Link to="/" className="inline-flex items-center gap-3">
