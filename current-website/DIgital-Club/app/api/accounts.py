@@ -33,6 +33,7 @@ from app.services.accounts import (
     account_status,
     create_student_account,
     find_user_by_email,
+    find_user_by_identifier,
     login_block,
 )
 
@@ -94,7 +95,12 @@ def _ensure_member_digital_id(user):
 @rate_limit('auth_login')
 def login():
     payload = require_json()
-    email = get_string(payload, 'email', max_length=255)
+    # ``email`` remains accepted for clients built against the earlier contract.
+    identifier = get_string(payload, 'identifier', required=False, max_length=255)
+    if not identifier:
+        identifier = get_string(payload, 'email', required=False, max_length=255)
+    if not identifier:
+        raise ValidationError({'identifier': 'Enter your email or username.'})
     password = get_string(payload, 'password', max_length=1024, strip=False)
     remember = get_bool(payload, 'remember', default=False) or False
 
@@ -102,9 +108,13 @@ def login():
     if blocked is not None:
         return blocked
 
-    user = find_user_by_email(email)
+    user = find_user_by_identifier(identifier)
     if not user or not user.check_password(password):
-        return error('INVALID_CREDENTIALS', 'Invalid email or password.', 401)
+        return error(
+            'INVALID_CREDENTIALS',
+            "We couldn't sign you in. Check your email/username and password, then try again.",
+            401,
+        )
 
     if login_block(user) == 'ACCOUNT_INACTIVE':
         return error(

@@ -19,7 +19,7 @@ from app.api.errors import json_endpoint
 from app.api.ratelimit import rate_limit
 from app.api.responses import no_store, success
 from app.member_requirements import is_allowed_course
-from app.services.accounts import account_status, ensure_member_profile
+from app.services.accounts import account_status, ensure_member_profile, username_for_user
 from app.services.members import member_points_and_rank, membership_summary, tier_state
 
 PROFILE_FIELDS = ('phone', 'course', 'year')
@@ -101,6 +101,7 @@ def build_me_payload(user):
             'id': user.id,
             'full_name': (member.full_name if member else '') or user.email.split('@')[0],
             'email': user.email,
+            'username': username_for_user(user),
             'role': user.role,
             'status': account_status(user),
             'is_super_admin': bool(getattr(user, 'is_super_admin', False)),

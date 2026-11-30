@@ -10,7 +10,7 @@ import { AuthHeading, AuthLogo } from './AuthHeading'
 function messageFor(code: string, fallback: string) {
   switch (code) {
     case 'INVALID_CREDENTIALS':
-      return 'That email and password do not match an account. Check them and try again.'
+      return 'Check your email/username and password, then try again.'
     case 'ACCOUNT_INACTIVE':
       return 'This account has been deactivated. Contact a club administrator.'
     case 'TURNSTILE_FAILED':
@@ -18,10 +18,22 @@ function messageFor(code: string, fallback: string) {
     case 'RATE_LIMITED':
       return 'Too many sign-in attempts. Wait a minute and try again.'
     case 'NETWORK_ERROR':
-      return 'Could not reach the server. Check your connection and try again.'
+      return 'Check your internet connection and try again.'
     default:
       return fallback
   }
+}
+
+function titleFor(code: string) {
+  if (code === 'INVALID_CREDENTIALS') return "We couldn't sign you in"
+  if (code === 'ACCOUNT_INACTIVE') return 'This account is unavailable'
+  if (code === 'RATE_LIMITED') return 'Please wait a moment'
+  return 'We could not sign you in'
+}
+
+function safeDestination(value: string | null) {
+  if (!value || !value.startsWith('/') || value.startsWith('//')) return null
+  return value
 }
 
 export function Login() {
@@ -30,42 +42,51 @@ export function Login() {
   const location = useLocation()
   /* Registration sends the new address here so the student can sign in at once. */
   const registeredEmail = (location.state as { registeredEmail?: string } | null)?.registeredEmail ?? ''
-  const [email, setEmail] = useState(registeredEmail)
+  const next = safeDestination(new URLSearchParams(location.search).get('next'))
+  const [identifier, setIdentifier] = useState(registeredEmail)
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [errorTitle, setErrorTitle] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   async function submit() {
     setError('')
-    if (!email.trim()) {
-      setError('Enter your email address.')
+    setErrorTitle('')
+    if (!identifier.trim()) {
+      setErrorTitle('Sign in details needed')
+      setError('Enter your email or username to continue.')
       return
     }
     if (!password) {
-      setError('Enter your password.')
+      setErrorTitle('Sign in details needed')
+      setError('Enter your password to continue.')
       return
     }
     if (!turnstileToken) {
+      setErrorTitle('Human verification needed')
       setError('Complete the human verification below, then try again.')
       return
     }
 
     setLoading(true)
-    const result = await login(email, password, remember, turnstileToken)
+    const result = await login(identifier, password, remember, turnstileToken)
     setLoading(false)
 
     if (!result.ok) {
       if (result.code === 'VALIDATION_ERROR') {
+        setErrorTitle('Check the details')
         setError(
-          result.fieldErrors?.email ??
+          result.fieldErrors?.identifier ??
+            result.fieldErrors?.email ??
             result.fieldErrors?.password ??
             'Check the details you entered and try again.',
         )
       } else {
+        setErrorTitle(titleFor(result.code))
         setError(messageFor(result.code, result.message))
       }
       /* A Turnstile token is single-use, so a failed attempt needs a new one. */
@@ -74,7 +95,7 @@ export function Login() {
       return
     }
 
-    navigate(homeForRole(result.user?.role ?? 'member'))
+    navigate(next ?? homeForRole(result.user?.role ?? 'member'), { replace: true })
   }
 
   return (
@@ -85,7 +106,7 @@ export function Login() {
         <AuthHeading
           label="Member sign in"
           title="Welcome back"
-          description="Sign in with the email address you registered with the club."
+          description="Sign in with your email address or username."
         />
       </div>
 
@@ -96,7 +117,7 @@ export function Login() {
       ) : null}
 
       {error ? (
-        <Alert tone="danger" className="mt-5" title="Could not sign in">
+        <Alert tone="danger" className="mt-5" title={errorTitle || 'Could not sign in'}>
           {error}
         </Alert>
       ) : null}
@@ -109,14 +130,16 @@ export function Login() {
           void submit()
         }}
       >
-        <Field label="Email address" htmlFor="login-email" required>
+        <Field label="Email or username" htmlFor="login-identifier" required>
           <Input
-            id="login-email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="your.email@kiut.ac.tz"
-            autoComplete="email"
+            id="login-identifier"
+            type="text"
+            value={identifier}
+            onChange={(event) => setIdentifier(event.target.value)}
+            placeholder="Enter your email or username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             aria-invalid={Boolean(error)}
           />
         </Field>
@@ -165,7 +188,7 @@ export function Login() {
         <Turnstile onToken={setTurnstileToken} resetSignal={attempt} />
 
         <Button type="submit" size="lg" className="w-full" loading={loading} disabled={!turnstileToken}>
-          Sign in
+          Sign In
         </Button>
       </form>
 

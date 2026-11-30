@@ -50,6 +50,58 @@ def find_user_by_email(email):
     return User.query.filter(func.lower(User.email) == value.lower()).first()
 
 
+def username_for_user(user):
+    """The account's username: the local part of its email address.
+
+    The schema has no separate username column, and this task must not invent a
+    second identity store. A sign-in username is therefore the part before
+    ``@`` (for example ``demo.admin``), matched case-insensitively by
+    :func:`find_user_by_username`.
+    """
+    if user is None:
+        return ''
+    return (getattr(user, 'email', '') or '').split('@')[0].strip().lower()
+
+
+def _escape_like(value):
+    """Escape LIKE wildcards so a username cannot widen the email query."""
+    return value.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+
+
+def find_user_by_username(username):
+    """Resolve a username to exactly one user, or ``None``.
+
+    A local part is only unique within one domain, so two accounts could share
+    ``alice`` on different domains. Sign-in must never guess: an ambiguous match
+    is refused just like an unknown username, and both produce the same generic
+    credential error.
+    """
+    value = (username or '').strip()
+    if not value or '@' in value:
+        return None
+    pattern = f'{_escape_like(value.lower())}@%'
+    rows = User.query.filter(
+        func.lower(User.email).like(pattern, escape='\\')
+    ).all()
+    matches = [
+        user for user in rows
+        if username_for_user(user) == value.lower()
+    ]
+    if len(matches) != 1:
+        return None
+    return matches[0]
+
+
+def find_user_by_identifier(identifier):
+    """Look up the single login identifier, whether email or username."""
+    value = (identifier or '').strip()
+    if not value:
+        return None
+    if '@' in value:
+        return find_user_by_email(value)
+    return find_user_by_username(value)
+
+
 def login_block(user):
     """Return the reason this user may not sign in, or ``None`` when allowed.
 
@@ -168,6 +220,9 @@ __all__ = [
     'create_student_account',
     'ensure_member_profile',
     'find_user_by_email',
+    'find_user_by_identifier',
+    'find_user_by_username',
     'login_block',
     'normalize_name',
+    'username_for_user',
 ]

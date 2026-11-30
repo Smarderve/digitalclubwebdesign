@@ -11,19 +11,59 @@
  *   failure: { error: { code, message, details }, meta }
  */
 
+import { describeFailure } from './errors'
+import type { ErrorKind } from './errors'
+
 export type FieldErrors = Record<string, string>
 
 export class ApiError extends Error {
   readonly code: string
   readonly status: number
   readonly details: FieldErrors
+  /** Product-level category used by the shared dialog host. */
+  readonly kind: ErrorKind
+  readonly title: string
+  /** The server's own words, kept for diagnostics and never rendered directly. */
+  readonly serverMessage: string
 
-  constructor(message: string, code: string, status: number, details: FieldErrors = {}) {
+  constructor(
+    message: string,
+    code: string,
+    status: number,
+    details: FieldErrors = {},
+    meta: { kind?: ErrorKind; title?: string; serverMessage?: string } = {},
+  ) {
     super(message)
     this.name = 'ApiError'
     this.code = code
     this.status = status
     this.details = details
+    this.kind = meta.kind ?? 'unknown'
+    this.title = meta.title ?? 'That action could not be completed'
+    this.serverMessage = meta.serverMessage ?? message
+  }
+}
+
+function networkError() {
+  const failure = describeFailure({ status: 0, code: 'NETWORK_ERROR' })
+  return new ApiError(failure.message, 'NETWORK_ERROR', 0, {}, failure)
+}
+
+/** Set once the browser has seen a real session, so a later 401 is an expiry. */
+let sessionEstablished = false
+
+export function markSessionEstablished(value: boolean) {
+  sessionEstablished = value
+}
+
+function emitGlobalError(error: ApiError, path: string) {
+  if (typeof window === 'undefined') return
+  if (error.kind === 'premium') {
+    window.dispatchEvent(new CustomEvent('kiut:premium-required'))
+    return
+  }
+  if (error.status === 401 && path !== '/auth/login' && sessionEstablished) {
+    window.dispatchEvent(new CustomEvent('kiut:session-expired'))
   }
 }
 
@@ -40,12 +80,24 @@ let csrfToken: string | null = null
 
 async function readToken(force = false) {
   if (csrfToken && !force) return csrfToken
-  const response = await fetch('/api/v1/auth/csrf', {
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-  })
+  let response: Response
+  try {
+    response = await fetch('/api/v1/auth/csrf', {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    })
+  } catch {
+    throw networkError()
+  }
   if (!response.ok) {
-    throw new ApiError('Could not start a secure session.', 'CSRF_UNAVAILABLE', response.status)
+    const failure = describeFailure({ status: response.status, code: 'CSRF_UNAVAILABLE' })
+    throw new ApiError(
+      failure.message,
+      'CSRF_UNAVAILABLE',
+      response.status,
+      {},
+      failure,
+    )
   }
   const body = await response.json()
   csrfToken = body.data.csrf_token as string
@@ -65,12 +117,17 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'
   if (needsToken) headers['X-CSRF-Token'] = await readToken()
 
-  const response = await fetch(`/api/v1${path}`, {
-    method,
-    credentials: 'same-origin',
-    headers,
-    body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
-  })
+  let response: Response
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      credentials: 'same-origin',
+      headers,
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
+    })
+  } catch {
+    throw networkError()
+  }
 
   if (response.status === 204) return undefined as T
 
@@ -87,12 +144,17 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       await readToken(true)
       return apiRequest<T>(path, { ...options, retryOnCsrfFailure: false })
     }
-    throw new ApiError(
-      payload?.error?.message ?? 'The request failed. Please try again.',
+    const serverMessage = payload?.error?.message ?? ''
+    const failure = describeFailure({ status: response.status, code, message: serverMessage })
+    const error = new ApiError(
+      failure.message,
       code,
       response.status,
       payload?.error?.details ?? {},
+      { ...failure, serverMessage },
     )
+    emitGlobalError(error, path)
+    throw error
   }
 
   if (options.envelope) return payload as T
@@ -104,6 +166,7 @@ export type MeResponse = {
     id: number
     full_name: string
     email: string
+    username: string
     role: 'student' | 'quizmaster' | 'admin'
     status: 'approved' | 'pending' | 'inactive'
     is_super_admin: boolean
@@ -130,11 +193,11 @@ export const api = {
   /** Prepare the admin's private member profile before opening /member. */
   ensureMemberView: () => apiRequest<MeResponse>('/me/member-view', { method: 'POST', body: {} }),
 
-  login: (input: { email: string; password: string; remember: boolean; turnstileToken: string }) =>
+  login: (input: { identifier: string; password: string; remember: boolean; turnstileToken: string }) =>
     apiRequest<LoginResponse>('/auth/login', {
       method: 'POST',
       body: {
-        email: input.email,
+        identifier: input.identifier,
         password: input.password,
         remember: input.remember,
         turnstile_token: input.turnstileToken,

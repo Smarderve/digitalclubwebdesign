@@ -38,7 +38,7 @@ export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: ()
       <div className="flex items-start gap-2.5">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-[0.8125rem] font-semibold text-ink-900">Could not load this page</p>
+          <p className="text-[0.8125rem] font-semibold text-ink-900">We couldn't load this information</p>
           <p className="mt-0.5 text-[0.8125rem] leading-5 text-ink-600">{message}</p>
           {onRetry ? (
             <Button

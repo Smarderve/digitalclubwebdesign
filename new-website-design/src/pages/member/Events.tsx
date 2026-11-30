@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { CalendarDays, MapPin, Ticket } from 'lucide-react'
 import { ApiError } from '../../lib/api'
+import { isPremiumFailure } from '../../lib/errors'
+import { useAppError } from '../../context/AppErrorContext'
 import { memberApi, type MemberEvent } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
@@ -36,6 +38,7 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
   const [target, setTarget] = useState<MemberEvent | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const { push } = useToast()
+  const { showError } = useAppError()
 
   const events = data ?? []
   const now = Date.now()
@@ -80,14 +83,19 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
       setTarget(null)
       reload()
     } catch (catchError) {
-      push({
-        tone: 'error',
-        title: 'RSVP not recorded',
-        description:
-          catchError instanceof ApiError
-            ? catchError.message
-            : 'The request could not be sent. Check your connection and try again.',
-      })
+      setTarget(null)
+      if (isPremiumFailure(catchError)) {
+        showError(catchError)
+      } else {
+        push({
+          tone: 'error',
+          title: 'RSVP not recorded',
+          description:
+            catchError instanceof ApiError
+              ? catchError.message
+              : 'The request could not be sent. Check your connection and try again.',
+        })
+      }
     } finally {
       setSubmitting(false)
     }

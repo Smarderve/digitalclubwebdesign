@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { AuthProvider, useAuth } from './context/AuthContext'
+import { AuthProvider, homeForRole, useAuth } from './context/AuthContext'
+import { AppErrorProvider, useAppError } from './context/AppErrorContext'
 import { usePublicTheme } from './features/settings/preferences'
 import { ToastProvider } from './context/ToastContext'
 import { TooltipProvider } from './components/ui/tooltip'
@@ -260,6 +261,18 @@ function PublicLayout() {
 
 function RequireRole({ roles, children }: { roles: string[]; children: React.ReactNode }) {
   const { user, status } = useAuth()
+  const { showRoleDenied } = useAppError()
+  const location = useLocation()
+  const denied = Boolean(user && !roles.includes(user.role))
+  const scope = roles.includes('admin') ? 'admin' : roles.includes('quizmaster') ? 'quizmaster' : 'general'
+
+  /* A recoverable role mismatch keeps the member's dashboard context: the guard
+     returns to their home dashboard and the shared host opens the explanation
+     dialog, rather than replacing the app with a standalone error page. */
+  useEffect(() => {
+    if (denied) showRoleDenied(scope)
+  }, [denied, scope, showRoleDenied])
+
   /* The session is read from the server on every page load. Until that answer
      arrives, redirecting would bounce a signed-in member to the login page. */
   if (status === 'loading') {
@@ -269,24 +282,11 @@ function RequireRole({ roles, children }: { roles: string[]; children: React.Rea
       </div>
     )
   }
-  if (!user) return <Navigate to="/auth/login" replace />
-  if (!roles.includes(user.role)) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas px-6">
-        <div className="max-w-[480px] rounded-lg border border-line bg-white p-8 text-center">
-          <ShieldCheck className="mx-auto h-6 w-6 text-ink-400" aria-hidden />
-          <h1 className="mt-3 text-h3 text-ink-950">You don't have access to this area</h1>
-          <p className="mt-2 text-[0.8125rem] leading-6 text-ink-500">
-            This section requires a different account role. Sign in as a member or administrator from the
-            login screen.
-          </p>
-          <a href="/member" className="mt-5 inline-flex h-9 items-center rounded-sm bg-brand-700 px-4 text-[0.8125rem] font-medium text-white">
-            Go to member dashboard
-          </a>
-        </div>
-      </div>
-    )
+  if (!user) {
+    const next = `${location.pathname}${location.search}${location.hash}`
+    return <Navigate to={`/auth/login?next=${encodeURIComponent(next)}`} replace />
   }
+  if (denied) return <Navigate to={homeForRole(user.role)} replace />
   return <>{children}</>
 }
 
@@ -401,8 +401,9 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <ToastProvider>
-          <TooltipProvider>
+        <AppErrorProvider>
+          <ToastProvider>
+            <TooltipProvider>
             {/* KIUTBOT is mounted once, globally, exactly like the original
                 widget in the site-wide base template. */}
             <KiutbotProvider>
@@ -557,8 +558,9 @@ export function App() {
             </Routes>
             <KiutbotWidget />
             </KiutbotProvider>
-          </TooltipProvider>
-        </ToastProvider>
+            </TooltipProvider>
+          </ToastProvider>
+        </AppErrorProvider>
       </AuthProvider>
     </BrowserRouter>
   )

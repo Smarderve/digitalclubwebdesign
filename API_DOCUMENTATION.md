@@ -212,21 +212,27 @@ SPA: there is no session copy in browser storage.
 
 Creates the session. Requires the CSRF token from `GET /auth/csrf`.
 
-Request: `{ "email", "password", "remember"?, "turnstile_token" }`
+Request: `{ "identifier", "password", "remember"?, "turnstile_token" }`
+
+`identifier` is either an email address or the account username (the local part
+of the registered email, e.g. `demo.free`). Matching is case-insensitive. The
+older `email` field is still accepted for clients built against the previous
+contract. Duplicate local parts across different domains are rejected as
+ambiguous, so a username never signs in to an unpredictable account.
 
 ```json
 { "data": { "user": { "id": 12, "full_name": "Amina Juma", "email": "member@example.test",
-                       "role": "student", "status": "approved", "is_super_admin": false },
+                       "username": "member", "role": "student", "status": "approved", "is_super_admin": false },
             "csrf_token": "ImJmOTA0ZTZh…" },
   "meta": { "request_id": "…" } }
 ```
 
 | Status | Code | Cause |
 | --- | --- | --- |
-| 401 | `INVALID_CREDENTIALS` | No such account, or wrong password (same message for both) |
+| 401 | `INVALID_CREDENTIALS` | Unknown identifier, ambiguous username, or wrong password (same message for all) |
 | 403 | `ACCOUNT_INACTIVE` | Deactivated account |
 | 400 | `TURNSTILE_FAILED` | Verification failed, or keys are not configured (refused, never allowed) |
-| 422 | `VALIDATION_ERROR` | Missing e-mail or password |
+| 422 | `VALIDATION_ERROR` | Missing identifier/email or password |
 
 On success the session is **replaced** (`session.clear()` before `login_user`), so
 the anonymous session and its CSRF token cannot be reused: the response returns

@@ -9,7 +9,13 @@ from app import db
 from app.id_generator import generate_digital_id
 from app.utils import get_notification_service
 from app.member_requirements import ALLOWED_COURSES, ALLOWED_YEARS, is_allowed_course, is_allowed_year
-from app.services.accounts import AccountError, create_student_account
+from app.services.accounts import (
+    AccountError,
+    create_student_account,
+    find_user_by_email,
+    find_user_by_identifier,
+    login_block,
+)
 from datetime import datetime, timedelta
 import urllib.parse
 import urllib.request
@@ -156,7 +162,7 @@ def login():
         return redirect(url_for('main.index'))
     
     if request.method == 'POST':
-        email = request.form.get('email')
+        identifier = (request.form.get('identifier') or request.form.get('email') or '').strip()
         password = request.form.get('password')
         turnstile_token = (request.form.get('cf-turnstile-response') or '').strip()
 
@@ -168,10 +174,10 @@ def login():
             flash('Please complete the human verification and try again.', 'error')
             return render_template('auth/login.html', turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
         
-        user = User.query.filter_by(email=email).first()
+        user = find_user_by_identifier(identifier)
         
         if user and user.check_password(password):
-            if not user.is_active_account:
+            if login_block(user) == 'ACCOUNT_INACTIVE':
                 flash('Your account has been deactivated. Please contact an administrator.', 'error')
                 return render_template('auth/login.html')
             
@@ -206,7 +212,7 @@ def login():
                 return redirect(url_for('member.profile'))
             return redirect(url_for('member.dashboard'))
         else:
-            flash('Invalid email or password.', 'error')
+            flash("We couldn't sign you in. Check your email/username and password, then try again.", 'error')
     
     return render_template('auth/login.html', turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
 
@@ -231,8 +237,8 @@ def forgot_password():
             flash('Please enter your email address.', 'error')
             return render_template('auth/forgot_password.html')
 
-        user = User.query.filter_by(email=email).first()
-        member : Member = Member.query.filter_by(user_id=user.id).first()
+        user = find_user_by_email(email)
+        member = Member.query.filter_by(user_id=user.id).first() if user else None
 
         # For security, always show the same message even if the email is not registered
         if user:
@@ -250,10 +256,8 @@ def forgot_password():
                     message=html_body,
                     is_html=True
                 )
-                print(member.phone)
-                print(reset_url)
-                print("sending sms")
-                notification_service.send_sms(member.phone, "We received a request to reset your password. Use the link below to set a new one: \n"  + reset_url + " \n \n If you did not request this, please ignore this message")
+                if member and (member.phone or '').strip():
+                    notification_service.send_sms(member.phone, "We received a request to reset your password. Use the link below to set a new one: \n"  + reset_url + " \n \n If you did not request this, please ignore this message")
             except Exception as e:
                 current_app.logger.error(f"Error sending password reset email: {e}")
                 # Still show generic message below

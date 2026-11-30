@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Info, Lock, ShieldCheck, Vote as V
 import { ApiError } from '../../lib/api'
 import { memberApi, type ElectionDetail, type ElectionSummary } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
+import { useAppError } from '../../context/AppErrorContext'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
 import {
@@ -228,6 +229,7 @@ export function MemberElections() {
 export function MemberElectionDetail() {
   const { id } = useParams()
   const electionId = Number(id)
+  const { showPremium } = useAppError()
   const { data: election, loading, error, reload } = useMemberData(() => memberApi.election(electionId), [electionId])
 
   if (loading && !election) {
@@ -287,7 +289,20 @@ export function MemberElectionDetail() {
       />
 
       {election.eligibility_reason ? (
-        <Alert tone={election.can_vote ? 'info' : 'warning'} title="Eligibility">
+        <Alert
+          tone={election.can_vote ? 'info' : 'warning'}
+          title="Eligibility"
+          action={
+            election.requires_paid_membership &&
+            !election.can_apply &&
+            !election.can_vote &&
+            /member/i.test(election.eligibility_reason) ? (
+              <Button variant="outline" size="sm" onClick={showPremium}>
+                View Premium Benefits
+              </Button>
+            ) : undefined
+          }
+        >
           {election.eligibility_reason}
         </Alert>
       ) : null}

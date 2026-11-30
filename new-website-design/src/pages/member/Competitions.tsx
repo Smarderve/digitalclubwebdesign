@@ -13,6 +13,8 @@ import {
   Users,
 } from 'lucide-react'
 import { ApiError } from '../../lib/api'
+import { isPremiumFailure } from '../../lib/errors'
+import { useAppError } from '../../context/AppErrorContext'
 import { memberApi, type CompetitionEntry } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
@@ -235,6 +237,7 @@ export function CompetitionDetail() {
   const { id } = useParams()
   const competitionId = Number(id)
   const { push } = useToast()
+  const { showError, showPremium } = useAppError()
   const { data: competition, loading, error, reload } = useMemberData(
     () => memberApi.competition(competitionId),
     [competitionId],
@@ -283,6 +286,10 @@ export function CompetitionDetail() {
   const enrolled = competition.enrollment !== null
   const canSubmit = enrolled && competition.submission_type === 'link' && competition.status === 'published'
   const open = competition.status === 'published' && new Date(competition.ends_at).getTime() > Date.now()
+  const premiumBlocked =
+    competition.requires_paid_membership &&
+    !competition.eligibility.allowed &&
+    competition.eligibility.reasons.some((reason) => /member/i.test(reason))
 
   async function enrol() {
     if (!competition) return
@@ -293,11 +300,16 @@ export function CompetitionDetail() {
       setEnrolOpen(false)
       reload()
     } catch (catchError) {
-      push({
-        tone: 'error',
-        title: 'Enrolment failed',
-        description: catchError instanceof ApiError ? catchError.message : 'Try again.',
-      })
+      setEnrolOpen(false)
+      if (isPremiumFailure(catchError)) {
+        showError(catchError)
+      } else {
+        push({
+          tone: 'error',
+          title: 'Enrolment failed',
+          description: catchError instanceof ApiError ? catchError.message : 'Try again.',
+        })
+      }
     } finally {
       setBusy(false)
     }
@@ -318,11 +330,16 @@ export function CompetitionDetail() {
       setSubmitOpen(false)
       reload()
     } catch (catchError) {
-      push({
-        tone: 'error',
-        title: 'Submission not recorded',
-        description: catchError instanceof ApiError ? catchError.message : 'Try again.',
-      })
+      setSubmitOpen(false)
+      if (isPremiumFailure(catchError)) {
+        showError(catchError)
+      } else {
+        push({
+          tone: 'error',
+          title: 'Submission not recorded',
+          description: catchError instanceof ApiError ? catchError.message : 'Try again.',
+        })
+      }
     } finally {
       setBusy(false)
     }
@@ -398,6 +415,11 @@ export function CompetitionDetail() {
                 ) : null}
                 {competition.requires_paid_membership ? (
                   <p className="mt-1 text-[0.75rem] text-ink-500">An active paid membership is required.</p>
+                ) : null}
+                {premiumBlocked ? (
+                  <Button variant="outline" size="sm" className="mt-3" onClick={showPremium}>
+                    View Premium Benefits
+                  </Button>
                 ) : null}
               </div>
             </CardBody>

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { api, ApiError, setCsrfToken } from '../lib/api'
+import { api, ApiError, markSessionEstablished, setCsrfToken } from '../lib/api'
 import type { MeResponse } from '../lib/api'
 
 /**
@@ -20,6 +20,7 @@ export type Role = 'member' | 'admin' | 'quizmaster'
 export type AuthUser = {
   name: string
   email: string
+  username: string
   role: Role
   memberId: string
   course: string
@@ -37,7 +38,7 @@ type AuthContextValue = {
   /** `loading` until the first `/me` answer, so guards never flash a redirect. */
   status: 'loading' | 'ready'
   login: (
-    email: string,
+    identifier: string,
     password: string,
     remember: boolean,
     turnstileToken: string,
@@ -69,6 +70,7 @@ function toAuthUser(me: MeResponse): AuthUser {
   return {
     name: me.user.full_name,
     email: me.user.email,
+    username: me.user.username,
     role: toRole(me.user.role),
     memberId: me.member?.member_number ?? String(me.user.id),
     course: me.member?.course ?? '',
@@ -99,11 +101,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadMe = useCallback(async () => {
     try {
       const me = await api.me()
+      markSessionEstablished(true)
       if (!mounted.current) return null
       setUser(toAuthUser(me))
       return me
     } catch (error) {
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        markSessionEstablished(false)
         if (mounted.current) setUser(null)
         return null
       }
@@ -125,17 +129,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [loadMe])
 
+  useEffect(() => {
+    const onExpired = () => {
+      markSessionEstablished(false)
+      setCsrfToken(null)
+      if (mounted.current) setUser(null)
+    }
+    window.addEventListener('kiut:session-expired', onExpired)
+    return () => window.removeEventListener('kiut:session-expired', onExpired)
+  }, [])
+
   const login = useCallback(
-    async (email: string, password: string, remember: boolean, turnstileToken: string) => {
+    async (identifier: string, password: string, remember: boolean, turnstileToken: string) => {
       try {
         const result = await api.login({
-          email: email.trim(),
+          identifier: identifier.trim(),
           password,
           remember,
           turnstileToken,
         })
         setCsrfToken(result.csrf_token)
         const me = await loadMe()
+        markSessionEstablished(Boolean(me))
         return { ok: true as const, user: me ? toAuthUser(me) : null }
       } catch (error) {
         if (error instanceof ApiError) {
@@ -194,6 +209,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* The local session is cleared either way so nobody gets stuck signed in. */
     }
+    markSessionEstablished(false)
     setCsrfToken(null)
     setUser(null)
   }, [])

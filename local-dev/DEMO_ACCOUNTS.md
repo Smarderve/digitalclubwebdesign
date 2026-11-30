@@ -6,11 +6,14 @@ These accounts exist only for local development and browser verification. They a
 
 ## Accounts
 
-| Experience | Email | Password | Role | Membership |
-|---|---|---|---|---|
-| Free member | `demo.free@kiut.ac.tz` | `DemoFree!2026` | Member (`student`) | Free |
-| Premium member | `demo.premium@kiut.ac.tz` | `DemoPremium!2026` | Member (`student`) | Digital Club Premium (verified) |
-| Administrator | `demo.admin@kiut.ac.tz` | `DemoAdmin!2026` | Administrator (`admin`) | Free, with a private member profile for dashboard switching |
+| Experience | Email | Username | Password | Role | Membership |
+|---|---|---|---|---|---|
+| Free member | `demo.free@kiut.ac.tz` | `demo.free` | `DemoFree!2026` | Member (`student`) | Free |
+| Premium member | `demo.premium@kiut.ac.tz` | `demo.premium` | `DemoPremium!2026` | Member (`student`) | Digital Club Premium (verified) |
+| Administrator | `demo.admin@kiut.ac.tz` | `demo.admin` | `DemoAdmin!2026` | Administrator (`admin`) | Free, with a private member profile for dashboard switching |
+
+Either the email address or the username signs in to the same account. Usernames
+are the part of the demo email before `@` and are matched case-insensitively.
 
 The Premium record is verified in the demo database and uses a semester derived from the day the seed runs. The administrator starts at `/admin` after login and can use **Switch to Member Dashboard** in the account popup.
 
