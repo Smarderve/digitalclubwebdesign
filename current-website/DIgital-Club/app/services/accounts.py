@@ -65,6 +65,41 @@ def login_block(user):
     return None
 
 
+def ensure_member_profile(user):
+    """Give an administrator a member profile for the member dashboard view.
+
+    Administrators are not converted into members: ``user.role`` stays
+    ``admin``. The member dashboard, however, is built around a ``Member`` row,
+    so an administrator who wants to use that dashboard needs a private profile
+    that the member API can resolve. This is deliberately idempotent and only
+    available to administrators through the API route that calls it.
+
+    The profile starts private and non-discoverable, so switching dashboards
+    does not add an administrator to the public member directory. A demo seed
+    can replace these sparse fields with realistic sample values.
+    """
+    member = getattr(user, 'member', None)
+    if member is not None:
+        return member
+    if getattr(user, 'role', None) != 'admin':
+        return None
+
+    local_part = (user.email or '').split('@')[0]
+    display_name = normalize_name(local_part.replace('.', ' ').replace('_', ' ').replace('-', ' '))
+    member = Member(
+        user_id=user.id,
+        full_name=display_name or 'Club Administrator',
+        status='student',
+        profile_visibility='private',
+        discoverable=False,
+    )
+    db.session.add(member)
+    db.session.flush()
+    member.generate_member_id()
+    db.session.commit()
+    return member
+
+
 def create_student_account(*, email, password, full_name, phone, course, year):
     """Create a ``User`` + ``Member`` pair and commit.
 
@@ -131,6 +166,7 @@ __all__ = [
     'AccountError',
     'account_status',
     'create_student_account',
+    'ensure_member_profile',
     'find_user_by_email',
     'login_block',
     'normalize_name',

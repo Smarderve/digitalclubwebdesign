@@ -127,6 +127,9 @@ export type LoginResponse = {
 export const api = {
   me: () => apiRequest<MeResponse>('/me'),
 
+  /** Prepare the admin's private member profile before opening /member. */
+  ensureMemberView: () => apiRequest<MeResponse>('/me/member-view', { method: 'POST', body: {} }),
+
   login: (input: { email: string; password: string; remember: boolean; turnstileToken: string }) =>
     apiRequest<LoginResponse>('/auth/login', {
       method: 'POST',

@@ -14,12 +14,12 @@ from flask import current_app
 from flask_login import current_user
 
 from app.api import api_bp
-from app.api.auth import api_login_required
+from app.api.auth import api_login_required, api_role_required
 from app.api.errors import json_endpoint
 from app.api.ratelimit import rate_limit
 from app.api.responses import no_store, success
 from app.member_requirements import is_allowed_course
-from app.services.accounts import account_status
+from app.services.accounts import account_status, ensure_member_profile
 from app.services.members import member_points_and_rank, membership_summary, tier_state
 
 PROFILE_FIELDS = ('phone', 'course', 'year')
@@ -141,6 +141,23 @@ def _unread_notifications(member):
 @api_login_required
 def me():
     member = getattr(current_user, 'member', None)
+    return no_store(
+        success(build_me_payload(current_user), meta={'unread_notifications': _unread_notifications(member)})
+    )
+
+
+@api_bp.route('/me/member-view', methods=['POST'])
+@json_endpoint
+@rate_limit('member_write')
+@api_role_required('admin')
+def prepare_member_view():
+    """Make sure an administrator has the member profile the member view needs.
+
+    This is a dashboard-view preparation, not a role switch: the account remains
+    an administrator and every admin endpoint still enforces that role. Existing
+    member profiles are returned unchanged. Regular members cannot call it.
+    """
+    member = ensure_member_profile(current_user)
     return no_store(
         success(build_me_payload(current_user), meta={'unread_notifications': _unread_notifications(member)})
     )

@@ -6,11 +6,13 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  LayoutDashboard,
   LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  ShieldCheck,
   UserRound,
   X,
 } from 'lucide-react'
@@ -292,7 +294,7 @@ export function AppShell({
   settingsTo?: string
   unread?: number
 }) {
-  const { user, logout } = useAuth()
+  const { user, logout, ensureMemberView } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const { push } = useToast()
@@ -306,6 +308,7 @@ export function AppShell({
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const isSidebarVisible = useMediaQuery('(min-width: 768px)')
   const [quickOpen, setQuickOpen] = useState(false)
+  const [switching, setSwitching] = useState(false)
   const quickPanelRef = useRef<HTMLDivElement | null>(null)
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -365,6 +368,34 @@ export function AppShell({
   }
 
   const settingsActive = location.pathname === settingsTarget || location.pathname.startsWith(`${settingsTarget}/`)
+  const canSwitchDashboards =
+    user?.role === 'admin' && (areaTone === 'admin' || areaTone === 'member')
+
+  /**
+   * Dashboard switching is navigation, not impersonation: the administrator's
+   * session and role stay exactly the same. Only the member view needs a small
+   * preparation call so an admin without a profile has one to render.
+   */
+  async function switchDashboard() {
+    if (switching || !user || user.role !== 'admin') return
+    setSwitching(true)
+    try {
+      if (areaTone === 'admin') {
+        await ensureMemberView()
+        navigate('/member')
+      } else if (areaTone === 'member') {
+        navigate('/admin')
+      }
+    } catch {
+      push({
+        tone: 'error',
+        title: 'Could not switch dashboard',
+        description: 'Your session is unchanged. Please try again.',
+      })
+    } finally {
+      setSwitching(false)
+    }
+  }
 
   const title = useMemo(() => {
     if (settingsActive) return 'Settings'
@@ -568,6 +599,9 @@ export function AppShell({
                 <div className="px-2.5 py-2">
                   <p className="text-[0.8125rem] font-semibold text-ink-900">{user?.name}</p>
                   <p className="truncate text-[0.6875rem] text-ink-500">{user?.email}</p>
+                  <p className="mt-1 text-[0.625rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
+                    {areaLabel}
+                  </p>
                 </div>
                 <DropdownSeparator />
                 <DropdownItem to={profileTo} icon={<UserRound size={15} />}>
@@ -576,6 +610,23 @@ export function AppShell({
                 <DropdownItem icon={<Settings size={15} />} onSelect={() => setQuickOpen(true)}>
                   Settings
                 </DropdownItem>
+                {canSwitchDashboards ? (
+                  <>
+                    <DropdownSeparator />
+                    <DropdownItem
+                      icon={areaTone === 'admin' ? <LayoutDashboard size={15} /> : <ShieldCheck size={15} />}
+                      onSelect={() => {
+                        void switchDashboard()
+                      }}
+                    >
+                      {switching
+                        ? 'Preparing dashboard…'
+                        : areaTone === 'admin'
+                          ? 'Switch to Member Dashboard'
+                          : 'Switch to Admin Dashboard'}
+                    </DropdownItem>
+                  </>
+                ) : null}
                 <DropdownSeparator />
                 <DropdownItem to="/" icon={<ArrowLeft size={15} />}>
                   Back to website

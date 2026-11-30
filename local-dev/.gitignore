@@ -1,0 +1,4 @@
+# Disposable demo-account data; never commit credentials or generated IDs.
+.demo_accounts.sqlite
+.demo_uploads/
+.tmp_demo_dashboard_test.py

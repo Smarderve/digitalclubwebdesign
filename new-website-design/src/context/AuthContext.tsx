@@ -53,6 +53,8 @@ type AuthContextValue = {
   }) => Promise<AuthResult>
   logout: () => Promise<void>
   refresh: () => Promise<MeResponse | null>
+  /** Admin-only: create the private member profile needed by the member view. */
+  ensureMemberView: () => Promise<MeResponse>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -196,6 +198,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }, [])
 
+  const ensureMemberView = useCallback(async () => {
+    const me = await api.ensureMemberView()
+    if (mounted.current) setUser(toAuthUser(me))
+    return me
+  }, [])
+
   const value = useMemo(
     () => ({
       user,
@@ -204,8 +212,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       refresh: loadMe,
+      ensureMemberView,
     }),
-    [user, status, login, register, logout, loadMe],
+    [user, status, login, register, logout, loadMe, ensureMemberView],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
