@@ -682,13 +682,6 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     @apply border-t border-line;
   }
 
-  .surface-grid {
-    background-image:
-      linear-gradient(to right, rgba(18, 26, 22, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(18, 26, 22, 0.045) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--brand-green)) rgb(var(--surface-2));
@@ -839,11 +832,6 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     transform: none;
   }
 
-  .hairline-grid {
-    background-image: linear-gradient(to right, rgba(18, 26, 22, 0.06) 1px, transparent 1px);
-    background-size: 25% 100%;
-  }
-
   /* Continuous image columns, adapted from the Preline digital-agency composition.
      Tracks hold the image set twice, so translateY(-50%) loops without a jump. */
   .rail-mask {
@@ -911,102 +899,6 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     background-size: 100% 1px;
   }
 
-  /* -------------------------------------------------------------------------
-     Home hero — editorial collage.
-     Decorative layers only; none of these rules affect document flow.
-     ------------------------------------------------------------------------- */
-
-  /* Hand-drawn marker stroke behind a word. The inset clip reveals from the
-     left edge and clears from the right edge, so the stroke is drawn and then
-     erased in a single seamless loop. */
-  .hero-mark {
-    position: absolute;
-    left: -0.14em;
-    right: -0.1em;
-    top: 0.12em;
-    bottom: 0.1em;
-    z-index: -1;
-    display: block;
-    background-color: rgb(var(--brand-300) / 0.92);
-    border-radius: 2px;
-    transform: rotate(-0.4deg) skewY(-0.5deg);
-    clip-path: inset(0 100% 0 0);
-    animation: hero-mark-stroke 6.2s cubic-bezier(0.6, 0.02, 0.3, 1) infinite;
-    will-change: clip-path;
-  }
-
-  /* Second, thinner pass so the stroke reads as ink rather than a block. */
-  .hero-mark::after {
-    content: '';
-    position: absolute;
-    left: 0.02em;
-    right: 0.05em;
-    bottom: -0.06em;
-    height: 2px;
-    background-color: rgb(var(--brand-600) / 0.55);
-    border-radius: 2px;
-  }
-
-  /* Each photograph and its backing block are separate elements with their own
-     drift. Inline `--dx`/`--dy` set a pair's travel and `translate` holds its
-     static offset; the keyframes begin at the negated half of the range, so the
-     loop closes smoothly without a reset. Photograph and block are given
-     opposite signs, so the offset opens and closes as they float. */
-  .hero-drift {
-    --drift-scale: 1;
-    animation: hero-drift 3.4s ease-in-out infinite;
-    will-change: transform;
-    backface-visibility: hidden;
-  }
-
-  .hero-backing {
-    background-color: rgb(var(--ink-950));
-  }
-  .hero-backing-green {
-    background-color: rgb(var(--brand-900));
-  }
-  .hero-backing-moss {
-    background-color: rgb(var(--brand-700));
-  }
-  .hero-backing-slate {
-    background-color: rgb(var(--ink-800));
-  }
-
-  /* Dark themes invert the ramps, so the blocks pick deeper accents there. */
-  html[data-theme='forest'] .hero-backing,
-  html[data-theme='midnight'] .hero-backing,
-  html[data-theme='slate'] .hero-backing,
-  html[data-theme='ocean-dark'] .hero-backing {
-    background-color: rgb(var(--ink-200));
-  }
-  html[data-theme='forest'] .hero-backing-green,
-  html[data-theme='midnight'] .hero-backing-green,
-  html[data-theme='slate'] .hero-backing-green,
-  html[data-theme='ocean-dark'] .hero-backing-green {
-    background-color: rgb(var(--brand-200));
-  }
-  html[data-theme='forest'] .hero-backing-moss,
-  html[data-theme='midnight'] .hero-backing-moss,
-  html[data-theme='slate'] .hero-backing-moss,
-  html[data-theme='ocean-dark'] .hero-backing-moss {
-    background-color: rgb(var(--brand-300));
-  }
-  html[data-theme='forest'] .hero-backing-slate,
-  html[data-theme='midnight'] .hero-backing-slate,
-  html[data-theme='slate'] .hero-backing-slate,
-  html[data-theme='ocean-dark'] .hero-backing-slate {
-    background-color: rgb(var(--ink-300));
-  }
-
-  .hero-line {
-    stroke-dasharray: 160;
-    stroke-dashoffset: 160;
-    animation: hero-line-draw 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .hero-line-late {
-    animation-delay: 320ms;
-  }
 }
 
 @keyframes page-enter {
@@ -1055,60 +947,6 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
   }
   to {
     transform: translate3d(calc(-50% - 0.375rem), 0, 0);
-  }
-}
-
-/* Highlight: invisible → drawn left-to-right → held → erased right-to-left. */
-@keyframes hero-mark-stroke {
-  0% {
-    clip-path: inset(0 100% 0 0);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  38% {
-    clip-path: inset(0 0 0 0);
-    animation-timing-function: linear;
-  }
-  62% {
-    clip-path: inset(0 0 0 0);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
-  }
-  100% {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-@keyframes hero-drift {
-  0%,
-  100% {
-    transform: translate3d(
-      calc(var(--dx, 0px) * -1 * var(--drift-scale, 1)),
-      calc(var(--dy, 0px) * -1 * var(--drift-scale, 1)),
-      0
-    );
-  }
-  50% {
-    transform: translate3d(
-      calc(var(--dx, 0px) * var(--drift-scale, 1)),
-      calc(var(--dy, 0px) * var(--drift-scale, 1)),
-      0
-    );
-  }
-}
-
-@keyframes hero-line-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* With motion reduced the stroke stays drawn, so the word keeps its accent. */
-  .hero-mark {
-    animation: none !important;
-    clip-path: inset(0 0 0 0);
-  }
-  .hero-drift {
-    animation: none !important;
   }
 }
 
@@ -1188,83 +1026,6 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
   30% {
     opacity: 1;
     transform: translateY(-2px);
-  }
-}
-
-@layer components {
-  /* Auth pages: a measured white panel between guide lines, sitting on a
-     light architectural grid with large low-contrast orbits. */
-  .auth-card {
-    position: relative;
-    border-radius: 18px;
-    border: 1px solid theme('colors.line');
-    background-color: rgba(255, 255, 255, 0.9);
-    box-shadow:
-      0 1px 2px rgba(18, 26, 22, 0.04),
-      0 30px 70px -46px rgba(18, 26, 22, 0.3);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    padding: 1.5rem;
-    animation: auth-card-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .auth-grid {
-    background-image:
-      linear-gradient(to right, rgba(18, 26, 22, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(18, 26, 22, 0.05) 1px, transparent 1px);
-    background-size: 64px 64px;
-    -webkit-mask-image: radial-gradient(115% 85% at 50% 32%, #000 0%, rgba(0, 0, 0, 0.4) 62%, transparent 96%);
-    mask-image: radial-gradient(115% 85% at 50% 32%, #000 0%, rgba(0, 0, 0, 0.4) 62%, transparent 96%);
-    animation: auth-grid-drift 38s ease-in-out infinite alternate;
-  }
-
-  .auth-orbit {
-    animation: auth-orbit-spin 140s linear infinite;
-    will-change: transform;
-  }
-
-  .auth-orbit-slow {
-    animation-duration: 200s;
-  }
-
-  .auth-orbit-reverse {
-    animation-duration: 260s;
-    animation-direction: reverse;
-  }
-
-  @media (min-width: 640px) {
-    .auth-card {
-      padding: 2rem 1.875rem 1.75rem;
-    }
-  }
-}
-
-@keyframes auth-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.988);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes auth-grid-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-22px, -18px, 0);
-  }
-}
-
-@keyframes auth-orbit-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -1509,24 +1270,8 @@ html[data-motion='reduced'] *::after {
   .hero-media,
   .media-reveal,
   .rail-track,
-  .rail-horizontal,
-  .auth-card,
-  .auth-grid,
-  .auth-orbit {
+  .rail-horizontal {
     animation: none !important;
-  }
-}
-
-/* Small screens keep the same paired drift with a shorter reach. */
-@media (max-width: 1023px) {
-  .hero-drift {
-    --drift-scale: 0.75;
-  }
-}
-
-@media (max-width: 639px) {
-  .hero-drift {
-    --drift-scale: 0.55;
   }
 }
 
@@ -1540,69 +1285,11 @@ html[data-motion='reduced'] *::after {
 }
 
 /* ---------------------------------------------------------------------------
-   Public redesign additions: illustration layer, masthead furniture, and
-   form-control fixes that both themes share.
+   Public redesign additions: masthead furniture and form-control fixes that
+   both themes share.
    ------------------------------------------------------------------------- */
 
 @layer utilities {
-  /* Illustration scenes. Colour comes from the ink scale so the line art
-     follows every theme; only the accent stays brand green. */
-  .art-scene {
-    color: rgb(var(--ink-500));
-  }
-
-  .art-scene .art-strong {
-    color: rgb(var(--ink-800));
-  }
-
-  .art-scene .art-accent {
-    color: rgb(var(--brand-600));
-  }
-
-  .art-scene .art-screen {
-    fill: rgb(var(--brand-500) / 0.08);
-  }
-
-  .art-scene .art-dash {
-    stroke-dasharray: 3 7;
-    opacity: 0.75;
-  }
-
-  .art-drift {
-    animation: art-float 18s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-  }
-
-  .art-sway {
-    animation: art-sway 22s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-    transform-origin: 50% 85%;
-  }
-
-  .art-draw :is(path, circle, rect, ellipse, line) {
-    stroke-dasharray: 1400;
-    stroke-dashoffset: 1400;
-    animation: art-draw 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  /* Fine paper grid used by mastheads. Kept separate from surface-grid so it
-     can be stronger in one composition without affecting cards elsewhere. */
-  .paper-grid {
-    background-image:
-      linear-gradient(to right, rgb(var(--ink-900) / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--ink-900) / 0.05) 1px, transparent 1px);
-    background-size: 34px 34px;
-  }
-
-  .dot-grid {
-    background-image: radial-gradient(rgb(var(--ink-900) / 0.14) 1px, transparent 1px);
-    background-size: 22px 22px;
-  }
-
-  /* Outlined display type for a single word in a masthead. */
-  .outline-word {
-    color: transparent;
-    -webkit-text-stroke: 1px rgb(var(--ink-400) / 0.55);
-  }
-
   /* Hairline rules stronger than `border-line`, for editorial headers. */
   .rule-strong {
     border-color: rgb(var(--ink-900) / 0.2);
@@ -1617,21 +1304,6 @@ html[data-motion='reduced'] *::after {
   .scene-mask {
     -webkit-mask-image: radial-gradient(70% 70% at 55% 45%, #000 20%, transparent 100%);
     mask-image: radial-gradient(70% 70% at 50% 50%, #000 25%, transparent 100%);
-  }
-
-  /* Legacy white-auth panel hard-coded light values; resolve through tokens. */
-  .auth-card {
-    background-color: rgb(var(--surface) / 0.92);
-    border-color: rgb(var(--line));
-    box-shadow:
-      0 1px 2px rgb(var(--panel-shadow) / 0.06),
-      0 30px 70px -46px rgb(var(--panel-shadow) / 0.4);
-  }
-
-  .auth-grid {
-    background-image:
-      linear-gradient(to right, rgb(var(--ink-900) / 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--ink-900) / 0.055) 1px, transparent 1px);
   }
 
   /* Form controls in both themes: autofill, dropdown options, checkboxes. */
@@ -1668,38 +1340,5 @@ html[data-motion='reduced'] *::after {
   input[type='time'],
   input[type='datetime-local'] {
     color-scheme: inherit;
-  }
-}
-
-@keyframes art-float {
-  from {
-    transform: translate3d(0, 6px, 0) rotate(-0.4deg);
-  }
-  to {
-    transform: translate3d(0, -10px, 0) rotate(0.5deg);
-  }
-}
-
-@keyframes art-sway {
-  from {
-    transform: rotate(-1.6deg);
-  }
-  to {
-    transform: rotate(1.6deg);
-  }
-}
-
-@keyframes art-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .art-drift,
-  .art-sway,
-  .art-draw :is(path, circle, rect, ellipse, line) {
-    animation: none !important;
-    stroke-dashoffset: 0 !important;
   }
 }

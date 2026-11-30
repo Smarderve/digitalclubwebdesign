@@ -8,7 +8,6 @@ import { ArticleCard } from '../../components/site/cards'
 import { JoinBand, LinkArrow, SectionHead } from '../../components/site/primitives'
 import { EditorialFigure, clubMedia, media } from '../../components/site/hero'
 import { HomeHero } from '../../components/site/HomeHero'
-import { ArtBackdrop, SignalDiagram } from '../../components/site/art'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi, type PublicBlog, type PublicEvent } from '../../lib/publicApi'
@@ -68,11 +67,6 @@ export function Home() {
 
       {/* The club */}
       <section className="section relative isolate overflow-hidden border-b border-line">
-        <ArtBackdrop
-          scene="coding"
-          tone="soft"
-          className="right-[-6%] top-10 hidden w-[420px] lg:block"
-        />
         <div className="container-editorial">
           <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
             <h2 className="max-w-[16ch] text-display-lg text-ink-950" data-reveal>
@@ -191,7 +185,6 @@ export function Home() {
             </div>
 
             <div key={path.slug} className="page-enter relative" role="tabpanel" aria-label={path.title}>
-              <SignalDiagram motion className="absolute -right-2 -top-10 hidden h-20 w-28 text-brand-600/70 sm:block" />
               <EditorialFigure
                 media={sessionImage}
                 ratio="aspect-[16/10]"
@@ -331,12 +324,6 @@ export function Home() {
 
       {/* Community */}
       <section className="section relative isolate overflow-hidden border-b border-line bg-canvas/60">
-        <ArtBackdrop
-          scene="study"
-          tone="soft"
-          flip
-          className="bottom-[-10%] left-[-4%] hidden w-[380px] lg:block"
-        />
         <div className="container-editorial">
           <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
             <div data-reveal>

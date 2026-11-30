@@ -106,9 +106,8 @@ export function EventRsvp() {
         <div className="mt-4 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <div className="lg:sticky lg:top-24">
             <div className="overflow-hidden rounded-lg border border-line bg-surface">
-              <div className="relative bg-mint p-6">
-                <div aria-hidden className="absolute inset-0 opacity-40 hairline-grid" />
-                <div className="relative">
+              <div className="bg-mint p-6">
+                <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border border-brand-200 bg-surface/70 px-2 py-0.5 text-[0.625rem] font-medium text-brand-800">
                       {event.category.replace(/_/g, ' ')}

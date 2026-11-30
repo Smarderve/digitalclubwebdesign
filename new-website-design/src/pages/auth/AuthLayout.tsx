@@ -1,14 +1,13 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { ArtBackdrop } from '../../components/site/art'
 
 /**
- * Authentication shell: one column for the task, one for artwork.
+ * Authentication shell: one column for the task, one plain membership summary.
  *
- * The form is not wrapped in a floating card. It sits directly on the page
+ * The form is not wrapped in a floating card and sits directly on the page
  * surface, separated by rules, so the fields are the only strong elements on
- * screen. The illustration panel carries the club's visual identity without
- * adding copy the student has to read before signing in.
+ * screen. The wide-screen panel carries useful account context in type only:
+ * no illustration, grid or decorative shape.
  */
 export function AuthLayout() {
   const { pathname } = useLocation()
@@ -41,25 +40,25 @@ export function AuthLayout() {
         </footer>
       </div>
 
-      <aside className="relative hidden overflow-hidden border-l border-line bg-brand-50/50 lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden className="paper-grid absolute inset-0 opacity-40" />
-        <ArtBackdrop
-          scene="study"
-          tone="strong"
-          motion
-          className="inset-x-[-16%] top-[14%] w-[132%] max-w-none [&_.art-scene]:text-ink-700"
-        />
-
-        <div className="relative z-10 flex items-center gap-2.5 p-8">
+      <aside className="relative hidden border-l border-line bg-brand-50/50 lg:flex lg:flex-col lg:justify-between">
+        <div className="flex items-center gap-2.5 p-8">
           <span className="flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface p-1.5">
             <img src="/brand/digital-club-logo.svg" alt="" className="h-full w-full object-contain" />
           </span>
-          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-ink-700">
-            Digital Club
-          </span>
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-ink-700">Digital Club</span>
         </div>
 
-        <div className="relative z-10 p-8">
+        <div className="p-8">
+          <p className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-ink-500">Member access</p>
+          <p className="mt-3 max-w-[24ch] text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink-950">
+            Learn the craft, together.
+          </p>
+          <p className="mt-3 max-w-[34ch] text-[0.8125rem] leading-6 text-ink-600">
+            One account for the Learning Hub, projects, competitions and your Digital ID.
+          </p>
+        </div>
+
+        <div className="p-8">
           <p className="font-mono text-[0.5625rem] uppercase tracking-[0.2em] text-ink-500">
             Student technology community
           </p>

@@ -311,7 +311,6 @@ export function Students() {
   return (
     <>
       <DirectoryMasthead
-        scene="study"
         eyebrow="Student directory"
         title="Our students"
         description="Current KIUT students across web, mobile, AI, data and cybersecurity interests. Profiles appear when a member completes their details and the club publishes them."
@@ -330,7 +329,6 @@ export function Alumni() {
   return (
     <>
       <DirectoryMasthead
-        scene="campus"
         eyebrow="Alumni network"
         title="Our alumni"
         description="Graduates who remain part of the Digital Club community — mentoring members, reviewing projects and sharing what they learned in the industry."

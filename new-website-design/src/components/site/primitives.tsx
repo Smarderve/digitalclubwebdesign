@@ -158,7 +158,6 @@ export function TypeCover({
         className,
       )}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.18] surface-grid" />
       <div className="relative flex items-start justify-between gap-4">
         <span
           className={cn(

@@ -119,7 +119,6 @@ export function PageHero({
           className,
         )}
       >
-        <div aria-hidden className="absolute inset-0 -z-10 hairline-grid opacity-[0.5]" />
         <div className="container-editorial pb-12 pt-24 sm:pb-16 lg:pb-20">
           <p className="animate-fade-up text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-brand-700">
             {eyebrow}

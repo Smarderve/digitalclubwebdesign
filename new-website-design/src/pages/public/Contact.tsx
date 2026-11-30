@@ -247,18 +247,15 @@ export function Contact() {
               </ButtonLink>
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-lg border border-line bg-surface">
-            <div aria-hidden className="h-[240px] surface-grid bg-brand-50/40" />
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-200 bg-surface text-brand-700">
-                <MapPin className="h-4 w-4" aria-hidden />
-              </span>
-              <p className="mt-3 text-[0.875rem] font-semibold text-ink-950">Kampala International University in Tanzania</p>
-              <p className="mt-1 max-w-[34ch] text-[0.75rem] leading-5 text-ink-500">
-                Kampala Road No. 2, Off Nyerere Road, Gongo la Mboto, Dar es Salaam
-              </p>
-              <p className="mt-3 text-[0.625rem] text-ink-400">Interactive map link opens Google Maps — no map key is stored.</p>
-            </div>
+          <div className="flex min-h-[240px] flex-col items-center justify-center rounded-lg border border-line bg-surface p-6 text-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-200 bg-surface text-brand-700">
+              <MapPin className="h-4 w-4" aria-hidden />
+            </span>
+            <p className="mt-3 text-[0.875rem] font-semibold text-ink-950">Kampala International University in Tanzania</p>
+            <p className="mt-1 max-w-[34ch] text-[0.75rem] leading-5 text-ink-500">
+              Kampala Road No. 2, Off Nyerere Road, Gongo la Mboto, Dar es Salaam
+            </p>
+            <p className="mt-3 text-[0.625rem] text-ink-400">Interactive map link opens Google Maps — no map key is stored.</p>
           </div>
         </div>
       </section>

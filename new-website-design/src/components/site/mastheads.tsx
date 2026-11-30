@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { LEARNING_PATHS } from '../../data/site'
-import { ArtBackdrop, SignalDiagram } from './art'
 import { ButtonLink } from '../ui/button'
 
 /**
@@ -67,12 +66,6 @@ function CalendarStrip() {
 export function EventsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
-      <div aria-hidden className="paper-grid absolute inset-0 -z-10 opacity-40" />
-      <ArtBackdrop
-        scene="hackathon"
-        tone="medium"
-        className="bottom-[-14%] right-[-2%] hidden w-[42%] max-w-[520px] md:block"
-      />
       <div className="container-editorial py-10 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
           <div className="max-w-[720px]">
@@ -108,7 +101,7 @@ export function ProjectsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
       <div className="container-editorial pt-10 lg:pt-14">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <div>
           <div>
             <div className="flex items-baseline justify-between gap-4 border-b rule-strong pb-3">
               <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-ink-500">Project index</p>
@@ -117,15 +110,12 @@ export function ProjectsMasthead() {
             <h1 className="relative mt-6 text-display-lg text-ink-950">
               Built by members,
               <br />
-              <span className="outline-word">published</span> with proof.
+              published with proof.
             </h1>
             <p className="mt-4 max-w-[54ch] text-lead text-ink-600">
               Student work with its stack, team context and outcomes recorded. Only projects published by the club appear
               in the catalogue.
             </p>
-          </div>
-          <div className="relative hidden min-h-[220px] lg:block">
-            <ArtBackdrop scene="coding" tone="strong" className="-right-6 bottom-[-30px] w-[112%] max-w-[480px]" />
           </div>
         </div>
 
@@ -152,7 +142,6 @@ export function TopicsMasthead() {
   const paths = LEARNING_PATHS.slice(0, 4)
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
-      <div aria-hidden className="dot-grid absolute inset-0 -z-10 opacity-30" />
       <div className="container-editorial grid gap-10 py-10 lg:grid-cols-[1fr_420px] lg:items-center lg:py-14">
         <div>
           <Eyebrow>Topics & learning paths</Eyebrow>
@@ -177,7 +166,6 @@ export function TopicsMasthead() {
           <div className="rounded-xl border border-line bg-surface/85 p-5 backdrop-blur-sm">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <p className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-ink-500">Path map</p>
-              <SignalDiagram className="h-8 w-12 text-brand-600" />
             </div>
             <ol className="relative mt-4 space-y-0">
               {paths.map((path, index) => (
@@ -208,12 +196,6 @@ export function TopicsMasthead() {
 export function LearnMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <ArtBackdrop
-        scene="study"
-        tone="soft"
-        flip
-        className="-left-[6%] bottom-[-18%] hidden w-[44%] max-w-[520px] md:block"
-      />
       <div className="container-editorial py-10 lg:py-14">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="max-w-[640px]">
@@ -287,30 +269,19 @@ export function LeadersMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/60">
       <div className="container-editorial py-10 lg:py-14">
-        <div className="grid gap-10 lg:grid-cols-[1fr_340px] lg:items-center">
-          <div>
-            <Eyebrow>Leadership</Eyebrow>
-            <h1 className="mt-3 max-w-[18ch] text-display-lg text-ink-950">
-              Elected by members. Accountable to members.
-            </h1>
-            <p className="mt-4 max-w-[56ch] text-lead text-ink-600">
-              The executive board, technical leads and department heads who run the club for the current term. Every
-              position is elected annually through a published process.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-[0.75rem] text-ink-500">
-              <span>Roles published by the club</span>
-              <span aria-hidden className="hidden h-3 w-px bg-ink-200 sm:block" />
-              <span>Elections held annually</span>
-            </div>
-          </div>
-          <div className="relative hidden justify-center lg:flex">
-            <div className="relative flex h-56 w-56 items-center justify-center rounded-full border border-brand-200">
-              <div className="absolute inset-4 rounded-full border border-dashed border-brand-300" />
-              <SignalDiagram motion className="h-36 w-36 text-brand-700" />
-              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-brand-50/60 px-2 font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-brand-800">
-                Elected annually
-              </span>
-            </div>
+        <div>
+          <Eyebrow>Leadership</Eyebrow>
+          <h1 className="mt-3 max-w-[18ch] text-display-lg text-ink-950">
+            Elected by members. Accountable to members.
+          </h1>
+          <p className="mt-4 max-w-[56ch] text-lead text-ink-600">
+            The executive board, technical leads and department heads who run the club for the current term. Every
+            position is elected annually through a published process.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-[0.75rem] text-ink-500">
+            <span>Roles published by the club</span>
+            <span aria-hidden className="hidden h-3 w-px bg-ink-200 sm:block" />
+            <span>Elections held annually</span>
           </div>
         </div>
       </div>
@@ -321,11 +292,6 @@ export function LeadersMasthead() {
 export function AboutMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <ArtBackdrop
-        scene="campus"
-        tone="soft"
-        className="bottom-[-16%] right-[-4%] hidden w-[46%] max-w-[540px] md:block"
-      />
       <div className="container-editorial grid gap-10 py-12 lg:grid-cols-[260px_1fr] lg:py-16">
         <div className="flex flex-col justify-between border-t rule-strong pt-3">
           <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-ink-500">The club / KIUT</p>
@@ -356,11 +322,6 @@ export function NewsMasthead() {
   const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <ArtBackdrop
-        scene="security"
-        tone="soft"
-        className="-right-4 bottom-[-22%] hidden w-[38%] max-w-[440px] lg:block"
-      />
       <div className="container-editorial py-9 lg:py-12">
         <div className="border-y-2 border-ink-900/70 py-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -383,7 +344,7 @@ export function NewsMasthead() {
 export function BlogsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
-      <div className="container-editorial grid gap-8 py-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:py-14">
+      <div className="container-editorial py-10 lg:py-14">
         <div>
           <Eyebrow>Field notes</Eyebrow>
           <h1 className="mt-3 max-w-[16ch] text-display-lg text-ink-950">Writing from members who build.</h1>
@@ -396,9 +357,6 @@ export function BlogsMasthead() {
               Pitch an article
             </ButtonLink>
           </div>
-        </div>
-        <div className="relative hidden justify-end lg:flex">
-          <ArtBackdrop scene="design" tone="medium" className="relative w-[440px]" />
         </div>
       </div>
     </header>
@@ -444,7 +402,6 @@ export function GalleryMasthead() {
 export function ContactMasthead({ email, phone }: { email: string; phone: string }) {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
-      <div aria-hidden className="paper-grid absolute inset-0 -z-10 opacity-30" />
       <div className="container-editorial grid gap-10 py-10 lg:grid-cols-[1fr_380px] lg:items-center lg:py-14">
         <div>
           <Eyebrow>Contact</Eyebrow>
@@ -469,7 +426,6 @@ export function ContactMasthead({ email, phone }: { email: string; phone: string
               <dd className="text-right text-[0.8125rem] text-ink-700">Gongo la Mboto, Dar es Salaam</dd>
             </div>
           </dl>
-          <ArtBackdrop scene="coding" tone="soft" className="-bottom-10 -right-8 w-56" />
         </div>
       </div>
     </header>
@@ -479,13 +435,8 @@ export function ContactMasthead({ email, phone }: { email: string; phone: string
 export function ElectionsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <ArtBackdrop
-        scene="presentation"
-        tone="soft"
-        className="-right-2 bottom-[-12%] hidden w-[40%] max-w-[480px] md:block"
-      />
       <div className="container-editorial py-10 lg:py-14">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+        <div>
           <div>
             <Eyebrow>Club elections</Eyebrow>
             <h1 className="mt-3 max-w-[16ch] text-display-lg text-ink-950">Leadership chosen by the members.</h1>
@@ -518,17 +469,14 @@ export function DirectoryMasthead({
   title,
   description,
   aside,
-  scene,
 }: {
   eyebrow: string
   title: string
   description: string
   aside?: ReactNode
-  scene: 'study' | 'campus'
 }) {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
-      <ArtBackdrop scene={scene} tone="soft" className="-bottom-16 right-0 hidden w-[40%] max-w-[460px] md:block" />
       <div className="container-editorial grid gap-8 py-10 lg:grid-cols-[1fr_320px] lg:items-end lg:py-12">
         <div>
           <Eyebrow>{eyebrow}</Eyebrow>
