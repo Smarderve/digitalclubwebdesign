@@ -199,18 +199,28 @@ class Member(db.Model):
         return [mt.trophy for mt in self.member_trophies.join(Trophy).order_by(Trophy.display_order.asc()).all()]
     
     def has_valid_membership(self):
-        """Check if any active payment covers today"""
+        """Check if a verified payment covers today.
+
+        A pending or rejected submission is history, not entitlement: only a
+        payment whose status is ``verified`` can grant Premium.
+        """
         today = datetime.utcnow().date()
         valid_payment = MembershipPayment.query.filter(
             MembershipPayment.member_id == self.id,
+            MembershipPayment.status == 'verified',
             MembershipPayment.start_date <= today,
             MembershipPayment.end_date >= today
         ).first()
         return valid_payment is not None
     
     def get_membership_status(self):
-        """Return membership status: 'valid', 'expired', or 'none'"""
-        if not self.membership_payments.first():
+        """Return membership status: 'valid', 'expired', or 'none'
+
+        Pending submissions do not create a membership, so an account with only
+        a pending payment still reads ``none`` (Free).
+        """
+        verified = self.membership_payments.filter_by(status='verified').first()
+        if not verified:
             return 'none'
         
         if self.has_valid_membership():
@@ -219,8 +229,16 @@ class Member(db.Model):
         return 'expired'
     
     def get_latest_payment(self):
-        """Get the most recent payment"""
-        return self.membership_payments.order_by(MembershipPayment.end_date.desc()).first()
+        """Get the most recent verified payment."""
+        return self.membership_payments.filter_by(status='verified').order_by(
+            MembershipPayment.end_date.desc()
+        ).first()
+
+    def get_pending_payment(self):
+        """Return the member's open payment submission, if one exists."""
+        return self.membership_payments.filter_by(status='pending').order_by(
+            MembershipPayment.created_at.desc()
+        ).first()
     
     def get_days_since_expiration(self):
         """Get number of days since membership expired (0 if valid or no payments)"""
@@ -677,14 +695,38 @@ class MembershipPayment(db.Model):
     notes = db.Column(db.Text)  # Additional notes about the payment
     recorded_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)  # Admin who recorded payment
     financial_period_id = db.Column(db.Integer, db.ForeignKey('financial_period.id'), nullable=True)  # Link to financial period
+    # Subscription lifecycle. Admin-recorded payments are verified immediately;
+    # member submissions start pending and only grant Premium once an
+    # administrator verifies them.
+    status = db.Column(
+        db.String(20), nullable=False, default='verified', server_default='verified'
+    )  # pending, verified, rejected
+    plan = db.Column(
+        db.String(20), nullable=False, default='premium', server_default='premium'
+    )
+    semester = db.Column(db.String(80))
+    reference = db.Column(db.String(80))
+    proof_path = db.Column(db.String(255))
+    source = db.Column(
+        db.String(20), nullable=False, default='admin', server_default='admin'
+    )  # admin or member
+    verified_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    verified_at = db.Column(db.DateTime, nullable=True)
+    rejection_reason = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     # Relationships
-    recorder = db.relationship('User', backref='recorded_payments')
+    recorder = db.relationship('User', foreign_keys=[recorded_by], backref='recorded_payments')
+    verifier = db.relationship('User', foreign_keys=[verified_by])
     
+    def is_verified(self):
+        return self.status == 'verified'
+
     def is_active(self):
-        """Check if payment period is currently active"""
+        """Check if a verified payment period is currently active"""
+        if not self.is_verified():
+            return False
         today = datetime.utcnow().date()
         return self.start_date <= today <= self.end_date
     

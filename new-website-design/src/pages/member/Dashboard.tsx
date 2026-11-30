@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BookOpenCheck, CalendarDays, Flame, Medal, Trophy, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpenCheck, CalendarDays, Crown, Flame, Medal, Trophy, Users } from 'lucide-react'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
@@ -364,21 +364,35 @@ export function MemberDashboard() {
 
           <Card>
             <CardBody className="space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-[0.8125rem] font-semibold text-ink-900">Membership</p>
-                <StatusBadge status={membershipActive ? 'approved' : 'pending'} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-ink-900">
+                  <Crown className={membershipActive ? 'h-3.5 w-3.5 text-brand-700' : 'h-3.5 w-3.5 text-ink-400'} aria-hidden />
+                  Membership
+                </p>
+                <Badge tone={membershipActive ? 'green' : 'outline'} dot>
+                  {membershipActive ? 'Premium' : 'Free'}
+                </Badge>
               </div>
-              <p className="text-[0.75rem] leading-5 text-ink-500">
-                {dashboard.membership.valid_until
-                  ? `Valid through ${formatDate(dashboard.membership.valid_until)}.`
-                  : 'No membership payment has been recorded yet.'}
-              </p>
-              <div className="flex gap-2">
-                <ButtonLink to="/member/digital-id" variant="outline" size="sm" className="flex-1">
-                  Digital ID
+              {membershipActive ? (
+                <p className="text-[0.75rem] leading-5 text-ink-500">
+                  Digital Club Premium is active
+                  {dashboard.membership.valid_until ? ` through ${formatDate(dashboard.membership.valid_until)}` : ''}.
+                </p>
+              ) : (
+                <p className="text-[0.75rem] leading-5 text-ink-500">
+                  You are on Free membership. Premium adds the full Learning Hub, premium workshops, guided projects
+                  and advanced analytics for TSh 10,000 per semester.
+                </p>
+              )}
+              {dashboard.membership.payment_pending ? (
+                <p className="text-[0.6875rem] font-medium text-warning">A payment is waiting for club verification.</p>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <ButtonLink to="/member/membership" variant={membershipActive ? 'outline' : 'primary'} size="sm" className="flex-1">
+                  {membershipActive ? 'Manage membership' : 'Compare plans'}
                 </ButtonLink>
-                <ButtonLink to="/member/membership" variant="ghost" size="sm" className="flex-1">
-                  Details
+                <ButtonLink to="/member/digital-id" variant="ghost" size="sm" className="flex-1">
+                  Digital ID
                 </ButtonLink>
               </div>
             </CardBody>

@@ -140,9 +140,6 @@ export function DigitalId({ embedded = false }: { embedded?: boolean } = {}) {
           {/* Card front */}
           <div className="mx-auto w-full max-w-[640px]">
             <div className="relative aspect-[1.586] overflow-hidden rounded-lg bg-ink-950 text-white shadow-lg">
-              <div aria-hidden className="absolute inset-0 opacity-[0.15] surface-grid" />
-              <div aria-hidden className="absolute -right-20 -top-24 h-[300px] w-[300px] rounded-full border border-brand-500/30" />
-              <div aria-hidden className="absolute -right-8 top-10 h-[170px] w-[170px] rounded-full border border-brand-500/20" />
               <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-2.5">

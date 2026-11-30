@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Accessibility, Bell, Check, KeyRound, LockKeyhole, Palette, RefreshCw, Settings, UserCircle } from 'lucide-react'
+import { Accessibility, Bell, Check, Crown, KeyRound, LockKeyhole, Palette, RefreshCw, Settings, UserCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PageHeader } from '../../components/app/primitives'
 import { Badge, Button, ButtonLink, Card, CardBody, CardHeader, Segmented, Switch } from '../../components/ui'
@@ -11,7 +11,7 @@ import { ProfilePrivacy } from './ProfilePrivacy'
 import { AppearancePanel } from '../../components/app/AppearancePanel'
 import { cn } from '../../lib/utils'
 
-type SectionId = 'general' | 'appearance' | 'account' | 'privacy' | 'notifications' | 'security' | 'accessibility'
+type SectionId = 'general' | 'appearance' | 'account' | 'privacy' | 'notifications' | 'security' | 'membership' | 'accessibility'
 
 const SECTIONS: { id: SectionId; label: string; icon: LucideIcon }[] = [
   { id: 'general', label: 'General', icon: Settings },
@@ -20,6 +20,7 @@ const SECTIONS: { id: SectionId; label: string; icon: LucideIcon }[] = [
   { id: 'privacy', label: 'Privacy', icon: LockKeyhole },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'security', label: 'Security', icon: KeyRound },
+  { id: 'membership', label: 'Membership', icon: Crown },
   { id: 'accessibility', label: 'Accessibility', icon: Accessibility },
 ]
 
@@ -247,6 +248,23 @@ export function MemberSettings() {
                   >
                     Sign out
                   </Button>
+                </CardBody>
+              </Card>
+            </div>
+          ) : null}
+
+          {section === 'membership' ? (
+            <div className="space-y-5">
+              <Card>
+                <CardHeader title="Membership plan" />
+                <CardBody className="space-y-3">
+                  <p className="text-[0.8125rem] leading-6 text-ink-600">
+                    Compare Free and Digital Club Premium, submit a Premium payment and review your payment history
+                    on the Membership page. Your plan is confirmed by the club from verified payments.
+                  </p>
+                  <ButtonLink to="/member/membership" size="sm">
+                    Open Membership
+                  </ButtonLink>
                 </CardBody>
               </Card>
             </div>

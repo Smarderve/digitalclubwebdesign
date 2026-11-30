@@ -10,7 +10,9 @@ database. Nothing here estimates, samples or fills a gap with a plausible value;
 a metric the schema cannot answer is returned as ``null``.
 """
 
-from flask import request
+import os
+
+from flask import current_app, request, send_file
 from flask_login import current_user
 from sqlalchemy import func, or_
 
@@ -21,19 +23,20 @@ from app.api.errors import ApiError, json_endpoint
 from app.api.ratelimit import rate_limit
 from app.api.responses import no_store, success
 from app.api.serializers import iso, media_url, pagination_meta
-from app.api.validation import ValidationError, get_optional_json, get_pagination
+from app.api.validation import ValidationError, get_optional_json, get_pagination, get_string
 from app.models import (
     DailyActiveUser,
     Event,
     FinancialPeriod,
     Member,
+    MembershipPayment,
     Newsletter,
     News,
     Project,
     User,
 )
 from app.services.members import member_points_and_rank, membership_summary
-from app.time_utils import app_now_naive
+from app.time_utils import app_now_naive, utc_now
 
 ADMIN_ONLY = api_role_required('admin')
 # Roles an administrator can assign from the member directory. Administrator
@@ -351,3 +354,104 @@ def admin_approvals():
             meta={'pagination': pagination_meta(paging, total)},
         )
     )
+
+
+# ---------------------------------------------------------------------------
+# Membership payment verification
+# ---------------------------------------------------------------------------
+
+def _membership_payment_admin_payload(payment):
+    member = payment.member
+    return {
+        'id': payment.id,
+        'member': {
+            'id': member.id if member else None,
+            'display_name': member.full_name if member else None,
+            'email': member.user.email if member and member.user else None,
+        },
+        'amount': payment.amount,
+        'method': payment.payment_method,
+        'plan': payment.plan,
+        'semester': payment.semester,
+        'reference': payment.reference,
+        'status': payment.status,
+        'source': payment.source,
+        'proof_available': bool(payment.proof_path),
+        'period': {
+            'start': iso(payment.start_date),
+            'end': iso(payment.end_date),
+        },
+        'submitted_at': iso(payment.created_at),
+        'verified_at': iso(payment.verified_at),
+        'rejection_reason': payment.rejection_reason,
+    }
+
+
+@api_bp.route('/admin/membership/payments', methods=['GET'])
+@json_endpoint
+@rate_limit('admin_read')
+@ADMIN_ONLY
+def admin_membership_payments():
+    """Member-submitted membership payments, newest first."""
+    wanted = (request.args.get('status') or 'pending').strip().lower()
+    if wanted not in ('pending', 'verified', 'rejected', 'all'):
+        raise ValidationError({'status': 'Choose pending, verified, rejected or all.'})
+    query = MembershipPayment.query.filter(MembershipPayment.source == 'member')
+    if wanted != 'all':
+        query = query.filter(MembershipPayment.status == wanted)
+    payments = query.order_by(MembershipPayment.created_at.desc()).limit(200).all()
+    return no_store(
+        success([_membership_payment_admin_payload(payment) for payment in payments])
+    )
+
+
+@api_bp.route('/admin/membership/payments/<int:payment_id>/verify', methods=['POST'])
+@json_endpoint
+@rate_limit('admin_write')
+@ADMIN_ONLY
+def admin_verify_membership_payment(payment_id):
+    """Approve or reject one pending payment. Entitlement is never client-driven."""
+    payment = MembershipPayment.query.get(payment_id)
+    if payment is None:
+        raise ApiError('That payment does not exist.', status=404, code='NOT_FOUND')
+    if payment.status != 'pending':
+        raise ApiError(
+            'This payment has already been reviewed.',
+            status=409,
+            code='PAYMENT_ALREADY_REVIEWED',
+        )
+    payload = get_optional_json()
+    action = get_string(payload, 'action', max_length=20)
+    if action not in ('approve', 'reject'):
+        raise ValidationError({'action': 'Choose approve or reject.'})
+
+    if action == 'approve':
+        payment.status = 'verified'
+        payment.verified_by = current_user.id
+        payment.verified_at = utc_now()
+        payment.rejection_reason = None
+    else:
+        reason = get_string(payload, 'reason', max_length=500)
+        payment.status = 'rejected'
+        payment.verified_by = current_user.id
+        payment.verified_at = utc_now()
+        payment.rejection_reason = reason
+    db.session.commit()
+    return no_store(success(_membership_payment_admin_payload(payment)))
+
+
+@api_bp.route('/admin/membership/payments/<int:payment_id>/proof', methods=['GET'])
+@json_endpoint
+@rate_limit('admin_read')
+@ADMIN_ONLY
+def admin_membership_payment_proof(payment_id):
+    """Serve a submitted proof file to an administrator only."""
+    payment = MembershipPayment.query.get(payment_id)
+    if payment is None or not payment.proof_path:
+        raise ApiError('That proof is not available.', status=404, code='NOT_FOUND')
+    directory = os.path.join(current_app.config['UPLOAD_FOLDER'], 'membership_proofs')
+    path = os.path.join(directory, os.path.basename(payment.proof_path))
+    if not os.path.exists(path):
+        raise ApiError('That proof is not available.', status=404, code='NOT_FOUND')
+    response = send_file(path, as_attachment=False)
+    return no_store(response)

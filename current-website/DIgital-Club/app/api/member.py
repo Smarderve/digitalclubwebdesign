@@ -109,6 +109,12 @@ from app.services.members import (
     points_totals_subquery as _points_totals_subquery,
     tier_state as _tier_for,
 )
+from app.services.subscriptions import (
+    PAYMENT_METHOD_IDS,
+    current_semester,
+    payment_config,
+    premium_price,
+)
 from app.time_utils import app_now_naive, utc_now, utc_to_app_naive
 
 
@@ -580,11 +586,16 @@ def member_digital_id_image():
 def member_membership():
     member = _require_member()
     latest = member.get_latest_payment()
-    payments = member.membership_payments.order_by(MembershipPayment.payment_date.desc()).all()
+    pending = member.get_pending_payment()
+    payments = member.membership_payments.order_by(
+        MembershipPayment.created_at.desc(), MembershipPayment.id.desc()
+    ).all()
     data = _membership_payload(member)
     data['days_expired'] = member.get_days_since_expiration()
     data['latest_payment'] = None if latest is None else _payment_payload(latest)
+    data['pending_payment'] = None if pending is None else _payment_payload(pending)
     data['payments'] = [_payment_payload(p) for p in payments]
+    data['config'] = payment_config()
     return no_store(success(data))
 
 
@@ -593,11 +604,107 @@ def _payment_payload(payment):
         'id': payment.id,
         'amount': payment.amount,
         'method': payment.payment_method,
+        'plan': payment.plan,
+        'semester': payment.semester,
+        'reference': payment.reference,
+        'status': payment.status,
+        'source': payment.source,
+        'proof_uploaded': bool(payment.proof_path),
         'period': {'start': _iso(payment.start_date), 'end': _iso(payment.end_date)},
         'recorded_at': _iso(payment.created_at),
+        'verified_at': _iso(payment.verified_at),
+        'rejection_reason': payment.rejection_reason,
         'active': payment.is_active(),
         'days_remaining': payment.days_remaining(),
     }
+
+
+PROOF_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'pdf'}
+PROOF_MAX_BYTES = 5 * 1024 * 1024
+
+
+def _save_payment_proof(member, file):
+    """Store an optional proof image/PDF, returning its relative path."""
+    filename = secure_filename(file.filename or '')
+    extension = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
+    if extension not in PROOF_EXTENSIONS:
+        raise ValidationError({'proof': 'Upload a PNG, JPG, WebP or PDF file.'})
+    file.stream.seek(0, os.SEEK_END)
+    size = file.stream.tell()
+    file.stream.seek(0)
+    if size <= 0:
+        raise ValidationError({'proof': 'The uploaded file is empty.'})
+    if size > PROOF_MAX_BYTES:
+        raise ValidationError({'proof': 'The file must be 5 MB or smaller.'})
+    directory = os.path.join(current_app.config['UPLOAD_FOLDER'], 'membership_proofs')
+    os.makedirs(directory, exist_ok=True)
+    stored = f'member-{member.id}-{int(time.time())}.{extension}'
+    file.save(os.path.join(directory, stored))
+    return stored
+
+
+@api_bp.route('/member/membership/payments', methods=['POST'])
+@json_endpoint
+@rate_limit('member_write')
+@api_login_required
+def member_submit_membership_payment():
+    """Submit a Premium payment claim. It stays pending until an admin verifies it."""
+    member = _require_member()
+    if member.get_pending_payment() is not None:
+        raise ApiError(
+            'You already have a payment waiting for verification.',
+            status=409,
+            code='PAYMENT_PENDING',
+        )
+
+    payload = request.form.to_dict() if request.form else get_optional_json()
+    method = get_string(payload, 'method', max_length=30)
+    if method not in PAYMENT_METHOD_IDS:
+        raise ValidationError({'method': 'Choose mobile money or manual payment.'})
+    reference = get_string(payload, 'reference', max_length=80)
+    if len(reference) < 4:
+        raise ValidationError({'reference': 'Enter the transaction reference from your payment.'})
+    if get_bool(payload, 'confirmed') is not True:
+        raise ValidationError({'confirmed': 'Confirm that you have made the payment.'})
+
+    config = payment_config()
+    file = request.files.get('proof')
+    if config['proof_required'] and file is None:
+        raise ValidationError({'proof': 'Proof of payment is required.'})
+    proof_path = _save_payment_proof(member, file) if file is not None else None
+
+    semester = current_semester()
+    payment = MembershipPayment(
+        member_id=member.id,
+        amount=premium_price(),
+        payment_date=app_now_naive().date(),
+        start_date=datetime.strptime(semester['start'], '%Y-%m-%d').date(),
+        end_date=datetime.strptime(semester['end'], '%Y-%m-%d').date(),
+        payment_method=method,
+        notes='Submitted by the member for verification.',
+        recorded_by=current_user.id,
+        status='pending',
+        plan='premium',
+        semester=semester['label'],
+        reference=reference,
+        proof_path=proof_path,
+        source='member',
+    )
+    db.session.add(payment)
+    db.session.commit()
+
+    data = _membership_payload(member)
+    data['days_expired'] = member.get_days_since_expiration()
+    data['latest_payment'] = None if member.get_latest_payment() is None else _payment_payload(member.get_latest_payment())
+    data['pending_payment'] = _payment_payload(payment)
+    data['payments'] = [
+        _payment_payload(row)
+        for row in member.membership_payments.order_by(
+            MembershipPayment.created_at.desc(), MembershipPayment.id.desc()
+        ).all()
+    ]
+    data['config'] = config
+    return no_store(success(data, status=201))
 
 
 # ---------------------------------------------------------------------------

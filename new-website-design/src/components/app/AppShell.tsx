@@ -21,7 +21,8 @@ import { Avatar } from '../ui/misc'
 import { Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTrigger } from '../ui/dropdown'
 import { useToast } from '../../context/ToastContext'
 import { GlobalSearch } from './GlobalSearch'
-import { usePreferences } from '../../features/settings/preferences'
+import { THEMES, usePreferences } from '../../features/settings/preferences'
+import { Switch } from '../ui/field'
 
 export type NavItem = {
   label: string
@@ -185,6 +186,93 @@ function NavRail({
   )
 }
 
+/**
+ * The compact panel opened from the sidebar Settings icon. It changes the real
+ * theme (the same preference store the full Settings page uses) and links to
+ * the complete page only through its final Settings destination.
+ */
+function QuickSettingsPanel({ settingsTarget, onNavigate }: { settingsTarget: string; onNavigate: () => void }) {
+  const { preferences, setTheme, update } = usePreferences()
+  const dark = THEMES.find((theme) => theme.id === preferences.theme)?.dark ?? false
+
+  return (
+    <div
+      role="dialog"
+      aria-label="Quick settings"
+      data-quick-settings
+      className="rounded-xl border border-line bg-surface p-3 shadow-float"
+    >
+      <p className="px-1 text-[0.8125rem] font-semibold text-ink-950">Quick settings</p>
+
+      <div className="mt-2.5 rounded-lg border border-line p-2">
+        <p className="px-1 pb-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Appearance</p>
+        <div role="group" aria-label="Appearance" className="grid grid-cols-2 gap-1">
+          {(['light', 'dark'] as const).map((mode) => {
+            const active = dark === (mode === 'dark')
+            return (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTheme(mode === 'dark' ? 'midnight' : 'fresh')}
+                className={cn(
+                  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md border text-[0.75rem] font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700',
+                  active
+                    ? 'border-brand-300 bg-brand-50 text-brand-900'
+                    : 'border-transparent text-ink-600 hover:bg-nav-hover hover:text-ink-950',
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-brand-600' : 'bg-ink-300')}
+                />
+                {mode}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="mt-2 rounded-lg border border-line p-2.5">
+        <Switch
+          checked={preferences.motion === 'reduced'}
+          onCheckedChange={(checked) => update({ motion: checked ? 'reduced' : 'system' })}
+          label="Reduce motion"
+        />
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-line pt-2.5">
+          <span className="flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-800">
+            <Bell className="h-3.5 w-3.5 text-ink-400" aria-hidden />
+            Notifications
+          </span>
+          <Link
+            to={`${settingsTarget}?section=notifications`}
+            onClick={onNavigate}
+            className="text-[0.6875rem] font-semibold text-brand-800 hover:underline"
+          >
+            Review
+          </Link>
+        </div>
+      </div>
+
+      <Link
+        to={settingsTarget}
+        data-quick-settings
+        onClick={onNavigate}
+        className="mt-2 flex items-center gap-2.5 rounded-lg border border-line px-2.5 py-2.5 transition-colors hover:border-ink-300 hover:bg-nav-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
+      >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-ink-50 text-ink-600">
+          <Settings className="h-4 w-4" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.8125rem] font-semibold text-ink-900">Settings</span>
+          <span className="block truncate text-[0.6875rem] text-ink-500">Manage your account and preferences.</span>
+        </span>
+        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
+      </Link>
+    </div>
+  )
+}
+
 export function AppShell({
   nav,
   areaLabel,
@@ -216,6 +304,9 @@ export function AppShell({
   /* Tablets (768–1023px) keep an icon rail instead of a full sidebar, and the
      drawer is reserved for phones. */
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const isSidebarVisible = useMediaQuery('(min-width: 768px)')
+  const [quickOpen, setQuickOpen] = useState(false)
+  const quickPanelRef = useRef<HTMLDivElement | null>(null)
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(`kiut-nav-${areaTone}`) === 'collapsed'
@@ -231,7 +322,32 @@ export function AppShell({
 
   useEffect(() => {
     setMobileOpen(false)
+    setQuickOpen(false)
   }, [location.pathname])
+
+  /* Outside click and Escape close the panel; focus moves into it when it opens
+     so the controls are reachable from the keyboard. */
+  useEffect(() => {
+    if (!quickOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null
+      if (target?.closest('[data-quick-settings], [data-quick-settings-trigger]')) return
+      setQuickOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setQuickOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    const focusTimer = window.setTimeout(() => {
+      quickPanelRef.current?.querySelector<HTMLElement>('button, a')?.focus()
+    }, 0)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+      window.clearTimeout(focusTimer)
+    }
+  }, [quickOpen])
 
   useEffect(() => {
     try {
@@ -337,23 +453,40 @@ export function AppShell({
           </div>
         </div>
 
-        {/* Settings, anchored at the bottom in its own block. */}
-        <div className={cn('rail-block shrink-0', railCollapsed ? 'rounded-full p-1.5' : 'rounded-2xl p-2')}>
-          <NavLink
-            to={settingsTarget}
+        {/* Settings, anchored at the bottom in its own block. It opens quick
+            settings; the full page is reached from inside the panel. */}
+        <div className={cn('rail-block relative shrink-0', railCollapsed ? 'rounded-full p-1.5' : 'rounded-2xl p-2')}>
+          <button
+            type="button"
+            data-quick-settings-trigger
+            onClick={() => setQuickOpen((open) => !open)}
             title={railCollapsed ? 'Settings' : undefined}
             aria-label={railCollapsed ? 'Settings' : undefined}
+            aria-haspopup="dialog"
+            aria-expanded={quickOpen}
+            aria-controls="quick-settings-panel"
             className={cn(
-              'flex items-center font-medium transition-colors',
+              'flex items-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700',
               railCollapsed
                 ? 'mx-auto h-12 w-12 justify-center rounded-full'
                 : 'h-11 w-full gap-3 rounded-[11px] px-3 text-[0.8125rem]',
-              settingsActive ? 'bg-nav-active text-nav-active-text' : 'text-ink-600 hover:bg-nav-hover hover:text-ink-950',
+              settingsActive || quickOpen
+                ? 'bg-nav-active text-nav-active-text'
+                : 'text-ink-600 hover:bg-nav-hover hover:text-ink-950',
             )}
           >
             <Settings size={22} className="shrink-0" aria-hidden />
-            {!railCollapsed ? <span>Settings</span> : null}
-          </NavLink>
+            {!railCollapsed ? <span className="flex-1 text-left">Settings</span> : null}
+          </button>
+          {quickOpen && isSidebarVisible ? (
+            <div
+              id="quick-settings-panel"
+              ref={quickPanelRef}
+              className="absolute bottom-0 left-full z-50 ml-3 w-[300px] max-w-[calc(100vw-2rem)]"
+            >
+              <QuickSettingsPanel settingsTarget={settingsTarget} onNavigate={() => setQuickOpen(false)} />
+            </div>
+          ) : null}
         </div>
       </aside>
 
@@ -440,7 +573,7 @@ export function AppShell({
                 <DropdownItem to={profileTo} icon={<UserRound size={15} />}>
                   Profile
                 </DropdownItem>
-                <DropdownItem to={settingsTarget} icon={<Settings size={15} />}>
+                <DropdownItem icon={<Settings size={15} />} onSelect={() => setQuickOpen(true)}>
                   Settings
                 </DropdownItem>
                 <DropdownSeparator />
@@ -495,21 +628,43 @@ export function AppShell({
               <NavRail nav={nav} activeItem={isItemActive} compact onNavigate={() => setMobileOpen(false)} />
             </div>
             <div className="rail-block shrink-0 rounded-2xl p-2">
-              <NavLink
-                to={settingsTarget}
-                onClick={() => setMobileOpen(false)}
+              <button
+                type="button"
+                data-quick-settings-trigger
+                aria-haspopup="dialog"
+                aria-expanded={quickOpen}
+                aria-controls="quick-settings-panel"
+                onClick={() => {
+                  setMobileOpen(false)
+                  setQuickOpen(true)
+                }}
                 className={cn(
-                  'flex h-11 items-center gap-3 rounded-[11px] px-3 text-[0.875rem] font-medium',
+                  'flex h-11 w-full items-center gap-3 rounded-[11px] px-3 text-left text-[0.875rem] font-medium',
                   settingsActive ? 'bg-nav-active text-nav-active-text' : 'text-ink-600 hover:bg-nav-hover hover:text-ink-950',
                 )}
               >
                 <Settings size={22} className="shrink-0" aria-hidden />
                 Settings
-              </NavLink>
+              </button>
             </div>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
+
+      {/* Phones and the collapsed tablet rail: the quick panel becomes a
+          bottom sheet so it never covers the navigation trigger itself. */}
+      {quickOpen && !isSidebarVisible ? (
+        <>
+          <div aria-hidden className="fixed inset-0 z-[75] bg-ink-950/30 md:hidden" />
+          <div
+            id="quick-settings-panel"
+            ref={quickPanelRef}
+            className="fixed inset-x-3 bottom-3 z-[80] max-h-[calc(100dvh-1.5rem)] overflow-y-auto scrollbar-thin md:hidden"
+          >
+            <QuickSettingsPanel settingsTarget={settingsTarget} onNavigate={() => setQuickOpen(false)} />
+          </div>
+        </>
+      ) : null}
     </div>
   )
 }

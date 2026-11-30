@@ -2490,6 +2490,13 @@ def settings():
         membership_fee = request.form.get('membership_fee')
         membership_duration = request.form.get('membership_duration_months')
         default_event_points = request.form.get('default_event_points')
+        premium_fee = request.form.get('premium_fee')
+        premium_semester_label = (request.form.get('premium_semester_label') or '').strip()
+        premium_semester_start = (request.form.get('premium_semester_start') or '').strip()
+        premium_semester_end = (request.form.get('premium_semester_end') or '').strip()
+        premium_mobile_instructions = (request.form.get('premium_mobile_money_instructions') or '').strip()
+        premium_manual_instructions = (request.form.get('premium_manual_instructions') or '').strip()
+        premium_proof_required = '1' if request.form.get('premium_proof_required') else '0'
         
         if membership_fee:
             SystemSettings.set_setting('membership_fee', membership_fee, 
@@ -2502,6 +2509,22 @@ def settings():
         if default_event_points:
             SystemSettings.set_setting('default_event_points', default_event_points,
                                       'Default points for event attendance', current_user.id)
+
+        if premium_fee:
+            SystemSettings.set_setting('premium_fee', premium_fee,
+                                       'Digital Club Premium price per semester', current_user.id)
+        SystemSettings.set_setting('premium_semester_label', premium_semester_label,
+                                   'Semester shown on the Premium payment page', current_user.id)
+        SystemSettings.set_setting('premium_semester_start', premium_semester_start,
+                                   'Premium semester start date (YYYY-MM-DD)', current_user.id)
+        SystemSettings.set_setting('premium_semester_end', premium_semester_end,
+                                   'Premium semester end date (YYYY-MM-DD)', current_user.id)
+        SystemSettings.set_setting('premium_mobile_money_instructions', premium_mobile_instructions,
+                                   'Mobile money payment instructions', current_user.id)
+        SystemSettings.set_setting('premium_manual_instructions', premium_manual_instructions,
+                                   'Manual payment instructions', current_user.id)
+        SystemSettings.set_setting('premium_proof_required', premium_proof_required,
+                                   'Require proof when a member submits a Premium payment', current_user.id)
         
         db.session.commit()
         
@@ -2512,11 +2535,25 @@ def settings():
     membership_fee = SystemSettings.get_setting('membership_fee', '50.00')
     membership_duration = SystemSettings.get_setting('membership_duration_months', '12')
     default_event_points = SystemSettings.get_setting('default_event_points', '100')
+    premium_fee = SystemSettings.get_setting('premium_fee', '10000')
+    premium_semester_label = SystemSettings.get_setting('premium_semester_label', '')
+    premium_semester_start = SystemSettings.get_setting('premium_semester_start', '')
+    premium_semester_end = SystemSettings.get_setting('premium_semester_end', '')
+    premium_mobile_instructions = SystemSettings.get_setting('premium_mobile_money_instructions', '')
+    premium_manual_instructions = SystemSettings.get_setting('premium_manual_instructions', '')
+    premium_proof_required = SystemSettings.get_setting('premium_proof_required', '0')
     
     return render_template('admin/settings.html',
                          membership_fee=membership_fee,
                          membership_duration=membership_duration,
-                         default_event_points=default_event_points)
+                         default_event_points=default_event_points,
+                         premium_fee=premium_fee,
+                         premium_semester_label=premium_semester_label,
+                         premium_semester_start=premium_semester_start,
+                         premium_semester_end=premium_semester_end,
+                         premium_mobile_instructions=premium_mobile_instructions,
+                         premium_manual_instructions=premium_manual_instructions,
+                         premium_proof_required=premium_proof_required)
 
 
 # ============================================================================

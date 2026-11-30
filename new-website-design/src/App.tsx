@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { usePublicTheme } from './features/settings/preferences'
@@ -16,6 +16,7 @@ import {
   BookOpenCheck,
   CalendarDays,
   ClipboardList,
+  Crown,
   FileBarChart2,
   FileText,
   FolderGit2,
@@ -138,6 +139,12 @@ const memberNav: NavSection[] = [
         to: '/member/competitions',
         icon: Trophy,
         match: ['/member/competitions'],
+      },
+      {
+        label: 'Membership',
+        to: '/member/membership',
+        icon: Crown,
+        match: ['/member/membership'],
       },
       {
         label: 'Rankings',
@@ -320,9 +327,35 @@ function useUnreadNotifications() {
 
 function MemberLayout() {
   const unread = useUnreadNotifications()
+  /* The server decides the plan; the sidebar only labels the destination. */
+  const [plan, setPlan] = useState<'free' | 'premium'>('free')
+  useEffect(() => {
+    let active = true
+    memberApi
+      .membership()
+      .then((membership) => {
+        if (active) setPlan(membership.plan?.tier === 'premium' ? 'premium' : 'free')
+      })
+      .catch(() => {
+        if (active) setPlan('free')
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+  const nav = useMemo(
+    () =>
+      memberNav.map((section) => ({
+        ...section,
+        items: section.items.map((item) =>
+          item.to === '/member/membership' ? { ...item, badge: plan === 'premium' ? 'Premium' : 'Free' } : item,
+        ),
+      })),
+    [plan],
+  )
   return (
     <AppShell
-      nav={memberNav}
+      nav={nav}
       areaLabel="Member dashboard"
       areaTone="member"
       homeTo="/member"

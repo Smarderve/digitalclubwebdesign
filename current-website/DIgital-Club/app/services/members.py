@@ -69,11 +69,16 @@ def tier_state(points):
 
 
 def membership_summary(member):
-    """Membership state and the covering period, from the latest payment."""
+    """Membership state and the covering period, from the latest verified payment."""
+    from app.services.subscriptions import plan_for_member
+
     latest = member.get_latest_payment()
+    pending = member.get_pending_payment()
     return {
         'state': member.get_membership_status(),
+        'plan': plan_for_member(member),
         'valid_from': latest.start_date.isoformat() if latest else None,
         'valid_until': latest.end_date.isoformat() if latest else None,
         'days_remaining': latest.days_remaining() if latest else None,
+        'payment_pending': pending is not None,
     }

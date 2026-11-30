@@ -19,11 +19,20 @@ export type PaginationMeta = {
   pages: number
 }
 
+export type MembershipPlan = {
+  id: 'free' | 'premium'
+  name: string
+  tier: 'free' | 'premium'
+  active: boolean
+}
+
 export type Membership = {
   state: 'valid' | 'expired' | 'none'
+  plan: MembershipPlan
   valid_from: string | null
   valid_until: string | null
   days_remaining: number | null
+  payment_pending?: boolean
 }
 
 export type Tier = { name: string; points_required: number }
@@ -151,20 +160,55 @@ export type DigitalId = {
 
 /* -------------------------------------------------------------- MD9 */
 
+export type MembershipPaymentStatus = 'pending' | 'verified' | 'rejected'
+
 export type MembershipPayment = {
   id: number
   amount: number
   method: string
+  plan: string
+  semester: string | null
+  reference: string | null
+  status: MembershipPaymentStatus
+  source: 'admin' | 'member'
+  proof_uploaded: boolean
   period: { start: string | null; end: string | null }
   recorded_at: string | null
+  verified_at: string | null
+  rejection_reason: string | null
   active: boolean
   days_remaining: number | null
+}
+
+export type MembershipPaymentMethod = {
+  id: 'mobile_money' | 'manual'
+  label: string
+  instructions: string
+  configured: boolean
+}
+
+export type MembershipConfig = {
+  plan: {
+    id: 'premium'
+    name: string
+    price: number
+    currency: string
+    billing_period: 'semester'
+    renewal: 'manual'
+  }
+  semester: { label: string; start: string; end: string; configured: boolean }
+  methods: MembershipPaymentMethod[]
+  proof_required: boolean
+  contact_email: string
+  contact_phone: string
 }
 
 export type MembershipData = Membership & {
   days_expired: number
   latest_payment: MembershipPayment | null
+  pending_payment: MembershipPayment | null
   payments: MembershipPayment[]
+  config: MembershipConfig
 }
 
 /* -------------------------------------------------------- MD10 / MD11 */
@@ -681,6 +725,19 @@ export const memberApi = {
   regenerateDigitalId: () => apiRequest<DigitalId>('/member/digital-id/regenerate', { method: 'POST', body: {} }),
 
   membership: () => apiRequest<MembershipData>('/member/membership'),
+  submitMembershipPayment: (input: {
+    method: 'mobile_money' | 'manual'
+    reference: string
+    confirmed: boolean
+    proof?: File | null
+  }) => {
+    const form = new FormData()
+    form.append('method', input.method)
+    form.append('reference', input.reference)
+    form.append('confirmed', input.confirmed ? 'true' : 'false')
+    if (input.proof) form.append('proof', input.proof)
+    return apiRequest<MembershipData>('/member/membership/payments', { method: 'POST', body: form })
+  },
 
   rewards: () => apiRequest<RewardsData>('/member/rewards'),
   rewardsHistory: (params?: Query) =>

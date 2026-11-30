@@ -47,6 +47,78 @@
 
                     <hr class="my-4">
 
+                    <h6 class="mb-3"><i class="fas fa-crown"></i> Digital Club Premium</h6>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Premium price per semester</label>
+                            <div class="input-group">
+                                <span class="input-group-text">Tsh </span>
+                                <input type="number"
+                                       name="premium_fee"
+                                       step="1"
+                                       min="0"
+                                       class="form-control"
+                                       value="{{ premium_fee }}"
+                                       required>
+                            </div>
+                            <small >The approved Premium price is TSh 10,000 per semester.</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Semester label</label>
+                            <input type="text"
+                                   name="premium_semester_label"
+                                   class="form-control"
+                                   value="{{ premium_semester_label }}"
+                                   placeholder="e.g. Semester 1 · 2026/27">
+                            <small >Shown to members with the payment summary.</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Semester starts</label>
+                            <input type="date"
+                                   name="premium_semester_start"
+                                   class="form-control"
+                                   value="{{ premium_semester_start }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Semester ends</label>
+                            <input type="date"
+                                   name="premium_semester_end"
+                                   class="form-control"
+                                   value="{{ premium_semester_end }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mobile money instructions</label>
+                        <textarea name="premium_mobile_money_instructions"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Account name, provider number and the reference members should use">{{ premium_mobile_money_instructions }}</textarea>
+                        <small >Leave blank until the club's provider details are confirmed. Members are told instructions are not configured, not shown placeholder details.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Manual payment instructions</label>
+                        <textarea name="premium_manual_instructions"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Where and when to pay in person">{{ premium_manual_instructions }}</textarea>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="premium_proof_required"
+                               id="premium_proof_required"
+                               {% if premium_proof_required in ['1', 'true', 'True'] %}checked{% endif %}>
+                        <label class="form-check-label" for="premium_proof_required">
+                            Require a proof image or PDF with each member payment submission
+                        </label>
+                    </div>
+
+                    <hr class="my-4">
+
                     <h6 class="mb-3"><i class="fas fa-trophy"></i> Rewards Settings</h6>
                     
                     <div class="mb-3">
