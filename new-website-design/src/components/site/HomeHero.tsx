@@ -9,10 +9,9 @@ import { cn } from '../../lib/utils'
  * Home hero — editorial photographic collage.
  *
  * The headline and copy sit on the left and are centred against the image
- * composition on wide screens. The photographs are real club records and drift
- * independently at different speeds, slowly enough to keep the copy readable.
- * Each photograph carries a solid dark backing block, offset behind it, and the
- * pair share one drift wrapper so the block always travels with its photograph.
+ * composition on wide screens. Each photograph has its own solid backing block
+ * and the two elements drift independently in opposite directions, slowly
+ * enough to keep the copy readable.
  */
 
 /* Club photography: students at the DevFest and API Conference 2026 events. */
@@ -52,11 +51,12 @@ const backingClass = {
 } as const
 
 /**
- * A photograph and its backing block that drift as one unit. The wrapper owns
- * the animation and the block is offset with a static `translate` inside it, so
- * the two move in the same direction at the same speed and the visible lip
- * never changes. The inline `--dx`/`--dy` pair sets the travel and the keyframes
- * begin at the negated half of the range, so the loop closes without a reset.
+ * A photograph with its own backing block. The photograph and the block are
+ * separate elements, each with its own animation, moving in opposite
+ * directions so the offset opens and closes as they float. The block is offset
+ * by a static `translate` and the inline `--dx`/`--dy` pair sets each layer's
+ * travel; the keyframes begin at the negated half of the range, so the loop
+ * closes without a reset.
  */
 function HeroImageFrame({
   image,
@@ -66,6 +66,7 @@ function HeroImageFrame({
   backing,
   offset,
   photo,
+  block,
   duration,
   delay,
   radius = 'rounded-[3px]',
@@ -82,9 +83,11 @@ function HeroImageFrame({
   backing: keyof typeof backingClass
   /** Static displacement of the block behind the photograph. */
   offset: { x: number; y: number }
-  /** The shared travel of the photograph and its backing. */
+  /** The photograph's travel. */
   photo: Movement
-  /** Shared cycle: the block and its photograph use one duration and delay. */
+  /** The backing block's travel, mirrored so the two always counter-move. */
+  block: Movement
+  /** Shared cycle: identical timing keeps the directions opposed throughout. */
   duration: number
   delay: number
   radius?: string
@@ -92,23 +95,24 @@ function HeroImageFrame({
 }) {
   return (
     <div className={cn('relative', fill && 'h-full min-h-0', className)}>
-      <div className={cn('hero-drift relative', fill && 'h-full')} style={driftStyle(photo, duration, delay)}>
-        <span
-          aria-hidden
-          className={cn('hero-backing absolute inset-0', backingClass[backing])}
-          style={{ translate: `${offset.x}px ${offset.y}px` }}
+      <span
+        aria-hidden
+        className={cn('hero-drift absolute inset-0', backingClass[backing])}
+        style={{ ...driftStyle(block, duration, delay), translate: `${offset.x}px ${offset.y}px` }}
+      />
+      <div
+        className={cn('hero-drift media-zoom relative overflow-hidden bg-ink-100', radius, fill && 'h-full')}
+        style={driftStyle(photo, duration, delay)}
+      >
+        <img
+          src={image.src}
+          srcSet={image.srcSet}
+          sizes={sizes}
+          alt={image.alt}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
+          className={cn('block w-full object-cover', fill ? 'h-full' : ratio)}
         />
-        <div className={cn('media-zoom relative overflow-hidden bg-ink-100', radius, fill && 'h-full')}>
-          <img
-            src={image.src}
-            srcSet={image.srcSet}
-            sizes={sizes}
-            alt={image.alt}
-            loading={priority ? 'eager' : 'lazy'}
-            decoding={priority ? 'sync' : 'async'}
-            className={cn('block w-full object-cover', fill ? 'h-full' : ratio)}
-          />
-        </div>
       </div>
     </div>
   )
@@ -133,6 +137,7 @@ function HeroStackedCollage() {
         backing="moss"
         offset={{ x: 6, y: 5 }}
         photo={{ dx: 2, dy: -5 }}
+        block={{ dx: -2, dy: 4 }}
         duration={6.8}
         delay={-2.7}
       />
@@ -145,6 +150,7 @@ function HeroStackedCollage() {
           backing="charcoal"
           offset={{ x: 6, y: 6 }}
           photo={{ dx: -4, dy: 2 }}
+          block={{ dx: 4, dy: -2 }}
           duration={5.4}
           delay={-0.6}
         />
@@ -156,6 +162,7 @@ function HeroStackedCollage() {
             backing="green"
             offset={{ x: -6, y: 5 }}
             photo={{ dx: 4, dy: 2 }}
+            block={{ dx: -4, dy: -2 }}
             duration={6.1}
             delay={-1.8}
           />
@@ -166,6 +173,7 @@ function HeroStackedCollage() {
             backing="green"
             offset={{ x: 6, y: -5 }}
             photo={{ dx: 5, dy: -3 }}
+            block={{ dx: -4, dy: 3 }}
             duration={5.8}
             delay={-3.2}
           />
@@ -195,6 +203,7 @@ function HeroImageCollage() {
           backing="charcoal"
           offset={{ x: 12, y: 11 }}
           photo={{ dx: -8, dy: 3 }}
+          block={{ dx: 7, dy: -3 }}
         />
       </div>
 
@@ -209,6 +218,7 @@ function HeroImageCollage() {
           backing="green"
           offset={{ x: -11, y: 10 }}
           photo={{ dx: 7, dy: 4 }}
+          block={{ dx: -8, dy: -2 }}
         />
       </div>
 
@@ -225,6 +235,7 @@ function HeroImageCollage() {
           backing="moss"
           offset={{ x: 12, y: -10 }}
           photo={{ dx: 2, dy: -7 }}
+          block={{ dx: -2, dy: 6 }}
         />
       </div>
 
@@ -239,6 +250,7 @@ function HeroImageCollage() {
           backing="slate"
           offset={{ x: -12, y: 8 }}
           photo={{ dx: -7, dy: 6 }}
+          block={{ dx: 8, dy: -4 }}
         />
       </div>
 
@@ -253,6 +265,7 @@ function HeroImageCollage() {
           backing="green"
           offset={{ x: 10, y: -9 }}
           photo={{ dx: 9, dy: -5 }}
+          block={{ dx: -7, dy: 5 }}
         />
       </div>
     </div>

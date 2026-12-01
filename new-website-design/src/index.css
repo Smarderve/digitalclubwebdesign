@@ -856,9 +856,11 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     border-radius: 2px;
   }
 
-  /* Each photograph drifts on its own cycle. Inline `--dx`/`--dy` set its
-     travel; the keyframes begin at the negated half of the range, so the loop
-     closes smoothly without a reset. */
+  /* Each photograph and its backing block are separate elements with their own
+     drift. Inline `--dx`/`--dy` set a pair's travel and `translate` holds its
+     static offset; the keyframes begin at the negated half of the range, so the
+     loop closes smoothly without a reset. Photograph and block are given
+     opposite signs, so the offset opens and closes as they float. */
   .hero-drift {
     --drift-scale: 1;
     animation: hero-drift 3.4s ease-in-out infinite;
@@ -866,9 +868,9 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     backface-visibility: hidden;
   }
 
-  /* Solid backing block behind a floating photograph. It sits inside the same
-     drift wrapper as the photograph, offset by a static `translate`, so the
-     visible lip stays constant while the pair travels. */
+  /* Solid backing block behind a floating photograph. It is its own drift
+     layer, animated against the photograph, and offset by a static `translate`
+     so the two never sit exactly on top of each other. */
   .hero-backing {
     background-color: rgb(var(--ink-950));
   }
