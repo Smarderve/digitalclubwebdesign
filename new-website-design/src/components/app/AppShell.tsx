@@ -144,12 +144,14 @@ function NavRail({
   activeItem,
   compact,
   onNavigate,
+  className,
 }: {
   nav: NavSection[]
   collapsed?: boolean
   activeItem: (item: NavItem) => boolean
   compact?: boolean
   onNavigate?: () => void
+  className?: string
 }) {
   return (
     <nav
@@ -157,6 +159,7 @@ function NavRail({
       className={cn(
         'rail-block flex min-h-0 flex-col gap-0.5 overflow-y-auto scrollbar-thin',
         collapsed ? 'rounded-2xl p-1.5' : 'rounded-2xl p-2',
+        className,
       )}
     >
       {nav.map((section, sectionIndex) => (
@@ -477,10 +480,12 @@ export function AppShell({
           </div>
         )}
 
-        {/* One shared navigation block, centred vertically in the rail. */}
+        {/* One shared navigation block, centred vertically in the rail. The
+            column has a definite height, so the rail is capped to it and
+            scrolls internally once the destinations no longer fit. */}
         <div className="flex min-h-0 flex-1 items-center">
-          <div className="max-h-full w-full">
-            <NavRail nav={nav} collapsed={railCollapsed} activeItem={isItemActive} />
+          <div className="flex h-full min-h-0 w-full flex-col justify-center">
+            <NavRail nav={nav} collapsed={railCollapsed} activeItem={isItemActive} className="max-h-full" />
           </div>
         </div>
 
