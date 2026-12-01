@@ -770,6 +770,14 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     animation-delay: 300ms;
   }
 
+  /* Floating message composer: separated from the transcript by its own
+     rounded edge and a restrained lift, not a full-width footer bar. */
+  .kb-composer {
+    box-shadow:
+      0 1px 2px rgb(var(--panel-shadow) / 0.06),
+      0 10px 26px -16px rgb(var(--panel-shadow) / 0.35);
+  }
+
   .kb-scroll {
     scrollbar-width: thin;
     scrollbar-color: theme('colors.ink.200') transparent;
@@ -810,6 +818,52 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
   /* Photographs settle into place instead of popping in */
   .hero-media {
     animation: hero-settle 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* -------------------------------------------------------------------------
+     Home hero — editorial collage.
+     Decorative layers only; none of these rules affect document flow.
+     ------------------------------------------------------------------------- */
+
+  /* Hand-drawn marker stroke behind a word. The inset clip reveals from the
+     left edge and clears from the right edge, so the stroke is drawn and then
+     erased in a single seamless loop. */
+  .hero-mark {
+    position: absolute;
+    left: -0.14em;
+    right: -0.1em;
+    top: 0.12em;
+    bottom: 0.1em;
+    z-index: -1;
+    display: block;
+    background-color: rgb(var(--brand-300) / 0.92);
+    border-radius: 2px;
+    transform: rotate(-0.4deg) skewY(-0.5deg);
+    clip-path: inset(0 100% 0 0);
+    animation: hero-mark-stroke 6.2s cubic-bezier(0.6, 0.02, 0.3, 1) infinite;
+    will-change: clip-path;
+  }
+
+  /* Second, thinner pass so the stroke reads as ink rather than a block. */
+  .hero-mark::after {
+    content: '';
+    position: absolute;
+    left: 0.02em;
+    right: 0.05em;
+    bottom: -0.06em;
+    height: 2px;
+    background-color: rgb(var(--brand-600) / 0.55);
+    border-radius: 2px;
+  }
+
+  /* Each photograph drifts on its own cycle. Inline `--dx`/`--dy` set its
+     travel; the keyframes begin at the negated half of the range, so the loop
+     closes smoothly without a reset. */
+  .hero-drift {
+    --drift-scale: 1;
+    animation: hero-drift 3.4s ease-in-out infinite;
+    will-change: transform;
+    backface-visibility: hidden;
   }
 
   /* Scroll reveal, driven by the observer in the public layout */
@@ -1037,6 +1091,43 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Highlight: invisible → drawn left-to-right → held → erased right-to-left. */
+@keyframes hero-mark-stroke {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  38% {
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: linear;
+  }
+  62% {
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  100% {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes hero-drift {
+  0%,
+  100% {
+    transform: translate3d(
+      calc(var(--dx, 0px) * -1 * var(--drift-scale, 1)),
+      calc(var(--dy, 0px) * -1 * var(--drift-scale, 1)),
+      0
+    );
+  }
+  50% {
+    transform: translate3d(
+      calc(var(--dx, 0px) * var(--drift-scale, 1)),
+      calc(var(--dy, 0px) * var(--drift-scale, 1)),
+      0
+    );
   }
 }
 
@@ -1272,6 +1363,29 @@ html[data-motion='reduced'] *::after {
   .rail-track,
   .rail-horizontal {
     animation: none !important;
+  }
+
+  /* With motion reduced the stroke stays drawn, so the word keeps its accent. */
+  .hero-mark {
+    animation: none !important;
+    clip-path: inset(0 0 0 0);
+  }
+
+  .hero-drift {
+    animation: none !important;
+  }
+}
+
+/* Small screens keep the same drift with a shorter reach. */
+@media (max-width: 1023px) {
+  .hero-drift {
+    --drift-scale: 0.75;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero-drift {
+    --drift-scale: 0.55;
   }
 }
 

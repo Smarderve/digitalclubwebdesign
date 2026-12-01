@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Send } from 'lucide-react'
 import { cn } from '../../../lib/utils'
+import { ArrowUp } from '../../../components/ui/icons'
 import { KIUTBOT } from '../config'
 import { useKiutbot } from '../context'
 
 const MAX_HEIGHT = 128
 
 /**
- * Composer docked to the bottom of the panel. Grows with the message, scrolls
- * internally past 128px, and never covers the conversation (flex layout).
+ * Floating message composer, inset from the panel edges like a chat app's
+ * composer. Grows with the message, scrolls internally past 128px, and never
+ * covers the conversation (flex layout, so the transcript scrolls above it).
  */
 export function KiutbotComposer() {
   const { send, canSend, connection, typing } = useKiutbot()
@@ -34,11 +35,11 @@ export function KiutbotComposer() {
   const offline = connection !== 'connected'
 
   return (
-    <div className="shrink-0 border-t border-line bg-white px-3 pb-2.5 pt-2">
+    <div className="shrink-0 bg-transparent px-3 pb-3 pt-1.5">
       <div
         className={cn(
-          'flex items-end gap-1.5 rounded-[16px] border border-line bg-white py-1 pl-3 pr-1 transition-colors',
-          'focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-100',
+          'kb-composer flex items-end gap-1.5 rounded-[22px] border border-line bg-white py-1.5 pl-4 pr-1.5',
+          'transition-colors focus-within:border-brand-300',
           offline && 'bg-ink-50/60',
         )}
       >
@@ -62,7 +63,7 @@ export function KiutbotComposer() {
             event.preventDefault()
             submit()
           }}
-          className="kb-scroll max-h-[128px] min-h-[26px] flex-1 resize-none bg-transparent py-[5px] text-[0.8125rem] leading-5 text-ink-900 outline-none placeholder:text-ink-400"
+          className="kb-scroll max-h-[128px] min-h-[30px] flex-1 resize-none bg-transparent py-[7px] text-[0.8125rem] leading-5 text-ink-900 outline-none placeholder:text-ink-400"
         />
         <button
           type="button"
@@ -70,18 +71,18 @@ export function KiutbotComposer() {
           disabled={disabled || value.trim().length === 0}
           aria-label="Send message"
           className={cn(
-            'mb-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-smooth md:h-8 md:w-8',
+            'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-smooth',
             'focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1',
             value.trim().length > 0 && !disabled
               ? 'bg-brand-600 text-white hover:bg-brand-700 active:scale-95'
               : 'bg-ink-100 text-ink-400',
           )}
         >
-          <Send size={15} aria-hidden />
+          <ArrowUp size={18} aria-hidden />
         </button>
       </div>
 
-      <div className="mt-1 flex items-center justify-between gap-2 px-1">
+      <div className="mt-1.5 flex items-center justify-between gap-2 px-2">
         <p className="text-[0.625rem] text-ink-400" role="status">
           {offline ? 'Reconnecting to KIUTBOT…' : typing ? 'KIUTBOT is replying…' : '\u00a0'}
         </p>
