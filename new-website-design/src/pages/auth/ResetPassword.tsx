@@ -20,9 +20,8 @@ export function ResetPassword() {
     return (
       <>
         <AuthLogo />
-        <div className="mt-7">
+        <div className="mt-6">
           <AuthHeading
-            align="left"
             label="Account recovery"
             title="Reset link is invalid"
             description="This password reset link is missing a token. Request a new link to continue."
@@ -41,16 +40,19 @@ export function ResetPassword() {
     return (
       <>
         <AuthLogo />
-        <div className="mt-7">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700">
-            <CheckCircle2 className="h-5 w-5" aria-hidden />
-          </span>
-          <AuthHeading
-            align="left"
-            label="Account recovery"
-            title="Password updated"
-            description="Your password has been updated. Sign in with your new password."
-          />
+        <div className="mt-6">
+          <div className="flex justify-center">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700">
+              <CheckCircle2 className="h-5 w-5" aria-hidden />
+            </span>
+          </div>
+          <div className="mt-4">
+            <AuthHeading
+              label="Account recovery"
+              title="Password updated"
+              description="Your password has been updated. Sign in with your new password."
+            />
+          </div>
           <div className="mt-6">
             <ButtonLink to="/auth/login" className="w-full">
               Return to sign in
@@ -65,7 +67,7 @@ export function ResetPassword() {
     <>
       <AuthLogo />
 
-      <div className="mt-7">
+      <div className="mt-6">
         <AuthHeading
           label="Account recovery"
           title="Set a new password"

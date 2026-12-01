@@ -63,19 +63,10 @@ export function Register() {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <AuthLogo align="left" />
-        <Link
-          to="/auth/login"
-          className="text-[0.75rem] font-medium text-ink-500 underline-offset-4 transition-colors hover:text-brand-800 hover:underline"
-        >
-          Sign in
-        </Link>
-      </div>
+      <AuthLogo />
 
-      <div className="mt-7">
+      <div className="mt-6">
         <AuthHeading
-          align="left"
           label="Registration"
           title="Create your account"
           description="Use the email address you want to sign in with."

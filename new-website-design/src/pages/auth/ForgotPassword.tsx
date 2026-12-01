@@ -54,23 +54,26 @@ export function ForgotPassword() {
     <>
       <AuthLogo />
 
-      <div className="mt-7">
+      <div className="mt-6">
         {sent ? (
           <>
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700">
-              <MailCheck className="h-5 w-5" aria-hidden />
-            </span>
-            <AuthHeading
-              align="left"
-              label="Account recovery"
-              title="Check your email"
-              description={
-                <>
-                  If an account exists for <strong className="font-medium text-ink-800">{email}</strong>, we have sent a
-                  password reset link to that address. The link expires after 24 hours.
-                </>
-              }
-            />
+            <div className="flex justify-center">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700">
+                <MailCheck className="h-5 w-5" aria-hidden />
+              </span>
+            </div>
+            <div className="mt-4">
+              <AuthHeading
+                label="Account recovery"
+                title="Check your email"
+                description={
+                  <>
+                    If an account exists for <strong className="font-medium text-ink-800">{email}</strong>, we have sent a
+                    password reset link to that address. The link expires after 24 hours.
+                  </>
+                }
+              />
+            </div>
             <div className="mt-6 grid gap-2">
               <Button variant="outline" onClick={() => setSent(false)}>
                 Use a different email
@@ -129,7 +132,7 @@ export function ForgotPassword() {
 
       <Link
         to="/auth/login"
-        className="mt-7 inline-flex items-center gap-1.5 border-t border-line pt-5 text-[0.75rem] text-ink-500 transition-colors hover:text-brand-800"
+        className="mt-6 inline-flex items-center gap-1.5 text-[0.75rem] text-ink-500 transition-colors hover:text-brand-800"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
         Back to sign in

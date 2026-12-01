@@ -102,7 +102,7 @@ export function Login() {
     <>
       <AuthLogo />
 
-      <div className="mt-7">
+      <div className="mt-6">
         <AuthHeading
           label="Member sign in"
           title="Welcome back"
