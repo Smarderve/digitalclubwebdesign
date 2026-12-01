@@ -6,6 +6,7 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  Eye,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -287,6 +288,7 @@ export function AppShell({
   notificationsTo,
   settingsTo,
   unread = 0,
+  preview,
 }: {
   nav: NavSection[]
   areaLabel: string
@@ -296,6 +298,8 @@ export function AppShell({
   notificationsTo: string
   settingsTo?: string
   unread?: number
+  /** Present only on the public demo routes. It is a label, never a session. */
+  preview?: { role: 'member' | 'admin'; name: string; email: string }
 }) {
   const { user, logout, ensureMemberView } = useAuth()
   const location = useLocation()
@@ -597,13 +601,13 @@ export function AppShell({
                   className="rail-block flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-1 transition-shadow hover:ring-2 hover:ring-brand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:h-14 sm:w-14 sm:p-1.5"
                   aria-label="Account menu"
                 >
-                  <Avatar name={user?.name ?? 'Member'} size="sm" />
+                  <Avatar name={preview?.name ?? user?.name ?? 'Member'} size="sm" />
                 </button>
               </DropdownTrigger>
               <DropdownContent>
                 <div className="px-2.5 py-2">
-                  <p className="text-[0.8125rem] font-semibold text-ink-900">{user?.name}</p>
-                  <p className="truncate text-[0.6875rem] text-ink-500">{user?.email}</p>
+                  <p className="text-[0.8125rem] font-semibold text-ink-900">{preview?.name ?? user?.name}</p>
+                  <p className="truncate text-[0.6875rem] text-ink-500">{preview?.email ?? user?.email}</p>
                   <p className="mt-1 text-[0.625rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
                     {areaLabel}
                   </p>
@@ -633,20 +637,30 @@ export function AppShell({
                   </>
                 ) : null}
                 <DropdownSeparator />
+                {preview ? (
+                  <DropdownItem
+                    to={preview.role === 'member' ? '/preview/admin' : '/preview/member'}
+                    icon={<LayoutDashboard size={15} />}
+                  >
+                    {preview.role === 'member' ? 'Admin dashboard preview' : 'Member dashboard preview'}
+                  </DropdownItem>
+                ) : null}
                 <DropdownItem to="/" icon={<ArrowLeft size={15} />}>
-                  Back to website
+                  {preview ? 'Exit preview' : 'Back to website'}
                 </DropdownItem>
-                <DropdownItem
-                  destructive
-                  icon={<LogOut size={15} />}
-                  onSelect={() => {
-                    logout()
-                    push({ tone: 'info', title: 'Signed out' })
-                    navigate('/')
-                  }}
-                >
-                  Sign out
-                </DropdownItem>
+                {preview ? null : (
+                  <DropdownItem
+                    destructive
+                    icon={<LogOut size={15} />}
+                    onSelect={() => {
+                      logout()
+                      push({ tone: 'info', title: 'Signed out' })
+                      navigate('/')
+                    }}
+                  >
+                    Sign out
+                  </DropdownItem>
+                )}
               </DropdownContent>
             </Dropdown>
           </header>
@@ -655,6 +669,28 @@ export function AppShell({
         {/* Extra bottom padding on phones keeps the floating chat launcher from
             sitting on top of the last controls of the page. */}
         <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 sm:pb-10 lg:px-5 lg:pb-7 lg:pt-7">
+          {preview ? (
+            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-warning/30 bg-warning/5 px-3.5 py-2.5">
+              <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-warning">
+                <Eye className="h-3.5 w-3.5" aria-hidden />
+                Demo preview
+              </span>
+              <p className="text-[0.75rem] leading-5 text-ink-600">
+                Sample records only. Nothing is saved and every action is disabled.
+              </p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.75rem] font-medium sm:ml-auto">
+                <Link to="/preview/member" className="text-brand-800 underline-offset-4 hover:underline">
+                  Member preview
+                </Link>
+                <Link to="/preview/admin" className="text-brand-800 underline-offset-4 hover:underline">
+                  Admin preview
+                </Link>
+                <Link to="/" className="text-ink-500 underline-offset-4 hover:underline">
+                  Exit preview
+                </Link>
+              </div>
+            </div>
+          ) : null}
           <Outlet />
         </main>
       </div>

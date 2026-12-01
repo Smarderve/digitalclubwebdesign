@@ -13,6 +13,12 @@
 
 import { describeFailure } from './errors'
 import type { ErrorKind } from './errors'
+import {
+  isPreviewPath,
+  PREVIEW_BLOCKED_MESSAGE,
+  PREVIEW_MISSING_MESSAGE,
+  servePreview,
+} from './previewData'
 
 export type FieldErrors = Record<string, string>
 
@@ -109,7 +115,43 @@ export function setCsrfToken(token: string | null) {
   csrfToken = token
 }
 
+/**
+ * Public dashboard previews answer from local sample records.
+ *
+ * The preview never talks to the server: reads are served from `previewData`,
+ * writes are refused with a plain explanation, and the one identity question
+ * (`/me`) reports "no session" so nothing looks signed in.
+ */
+function previewRequest<T>(path: string, options: RequestOptions): T {
+  const method = options.method ?? 'GET'
+  const result = servePreview(path, method, options.envelope === true)
+  if (result.ok) return result.value as T
+
+  if (result.reason === 'unauthenticated') {
+    throw new ApiError('You are browsing a demonstration preview.', 'UNAUTHENTICATED', 401, {}, {
+      kind: 'auth-required',
+      title: 'No session in the preview',
+    })
+  }
+
+  const message = result.reason === 'blocked' ? PREVIEW_BLOCKED_MESSAGE : PREVIEW_MISSING_MESSAGE
+  const error = new ApiError(message, 'DEMO_PREVIEW', 403, {}, {
+    kind: 'unknown',
+    title:
+      result.reason === 'blocked'
+        ? 'Not available in the demo preview'
+        : 'Not part of the demo data',
+    serverMessage: message,
+  })
+  if (result.reason === 'blocked' && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('kiut:demo-blocked', { detail: message }))
+  }
+  throw error
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (isPreviewPath()) return previewRequest<T>(path, options)
+
   const { method = 'GET', body, retryOnCsrfFailure = true } = options
   const needsToken = method !== 'GET'
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData

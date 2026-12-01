@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
+import { ArrowUpRight, Eye, EyeOff } from 'lucide-react'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { Alert, Button, Field, Input } from '../../components/ui'
 import { Turnstile } from '../../components/auth/Turnstile'
@@ -191,6 +191,33 @@ export function Login() {
           Sign In
         </Button>
       </form>
+
+      {/* Secondary to the form: the dashboards can be explored without an
+          account. The previews are separate public routes, not a sign-in. */}
+      <div className="mt-6 border-t border-line pt-4">
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
+          Just looking around?
+        </p>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <Link
+            to="/preview/member"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-3 text-[0.75rem] font-medium text-ink-700 transition-colors hover:bg-ink-50"
+          >
+            Explore Member Dashboard
+            <ArrowUpRight className="h-3.5 w-3.5 text-ink-400" aria-hidden />
+          </Link>
+          <Link
+            to="/preview/admin"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-3 text-[0.75rem] font-medium text-ink-700 transition-colors hover:bg-ink-50"
+          >
+            Explore Admin Dashboard
+            <ArrowUpRight className="h-3.5 w-3.5 text-ink-400" aria-hidden />
+          </Link>
+        </div>
+        <p className="mt-2 text-[0.6875rem] leading-5 text-ink-400">
+          Demonstration previews with sample records. No account needed, nothing is saved.
+        </p>
+      </div>
 
       <p className="mt-5 text-center text-[0.8125rem] text-ink-500">
         New to the club?{' '}

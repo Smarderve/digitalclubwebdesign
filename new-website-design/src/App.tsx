@@ -8,6 +8,17 @@ import { TooltipProvider } from './components/ui/tooltip'
 import { SiteHeader } from './components/site/SiteHeader'
 import { SiteFooter } from './components/site/SiteFooter'
 import { AppShell, type NavSection } from './components/app/AppShell'
+import { PreviewShell } from './components/app/PreviewShell'
+import {
+  ADMIN_PREVIEW_IDENTITY,
+  dashboardRoleFor,
+  MEMBER_PREVIEW_IDENTITY,
+  PREVIEW_PREFIX,
+  previewRoleFor,
+  previewSessionRole,
+  previewTwin,
+  type PreviewRole,
+} from './lib/previewData'
 import { memberApi } from './lib/memberApi'
 import {
   Activity,
@@ -283,6 +294,18 @@ function RequireRole({ roles, children }: { roles: string[]; children: React.Rea
     )
   }
   if (!user) {
+    /* A signed-out visitor exploring the demo keeps every dashboard link inside
+       the demo. This is a redirect to the public preview, never access: no
+       session is created and the record data stays local to the browser. */
+    const demo = previewSessionRole()
+    if (demo && dashboardRoleFor(location.pathname) === demo) {
+      return (
+        <Navigate
+          to={`${previewTwin(location.pathname, demo)}${location.search}${location.hash}`}
+          replace
+        />
+      )
+    }
     const next = `${location.pathname}${location.search}${location.hash}`
     return <Navigate to={`/auth/login?next=${encodeURIComponent(next)}`} replace />
   }
@@ -397,6 +420,130 @@ function QuizmasterLayout() {
   )
 }
 
+/* The dashboard route table is shared by the authenticated dashboard and its
+   public preview, so the preview can never drift from the real pages. */
+type AppRoute = { index?: boolean; path?: string; element: React.ReactNode }
+
+const memberRoutes: AppRoute[] = [
+  { index: true, element: <MemberDashboard /> },
+  { path: 'settings', element: <MemberSettings /> },
+  { path: 'members/:username', element: <MemberProfilePage embedded /> },
+  { path: 'learning', element: <LearningHub /> },
+  { path: 'activities', element: <ActivitiesHub /> },
+  { path: 'profile', element: <MemberProfile /> },
+  { path: 'edit-profile', element: <EditProfile /> },
+  { path: 'change-password', element: <ChangePassword /> },
+  { path: 'projects', element: <MyProjects /> },
+  { path: 'projects/add', element: <ProjectForm /> },
+  { path: 'projects/edit/:id', element: <ProjectForm /> },
+  { path: 'digital-id', element: <DigitalId /> },
+  { path: 'rewards', element: <Rewards /> },
+  { path: 'membership', element: <Membership /> },
+  { path: 'teams', element: <Teams /> },
+  { path: 'competitions', element: <CompetitionsHub /> },
+  { path: 'competitions/weekly', element: <CompetitionsHub /> },
+  { path: 'competitions/monthly', element: <CompetitionsHub /> },
+  { path: 'competitions/:id', element: <CompetitionDetail /> },
+  { path: 'competitions/:id/leaderboard', element: <CompetitionLeaderboard /> },
+  { path: 'rankings', element: <RankingsHub /> },
+  { path: 'rankings/points-transactions', element: <PointsTransactions /> },
+  { path: 'notifications', element: <MemberNotifications /> },
+  { path: 'notifications/:id', element: <MemberNotificationDetail /> },
+  { path: 'events', element: <MemberEvents /> },
+  { path: 'sessions/timetable', element: <SessionsTimetable /> },
+  { path: 'sessions/instructors', element: <SessionInstructors /> },
+  { path: 'sessions/:id/report', element: <SessionReport /> },
+  { path: 'quizzes', element: <Warmups /> },
+  { path: 'quizzes/:id', element: <WarmupDetail /> },
+  { path: 'quizzes/:id/take', element: <WarmupTake /> },
+  { path: 'quizzes/:id/result', element: <WarmupResult /> },
+  { path: 'quizzes/:id/leaderboard', element: <WarmupLeaderboard /> },
+  { path: 'elections', element: <MemberElections /> },
+  { path: 'elections/:id', element: <MemberElectionDetail /> },
+  { path: 'elections/:id/apply/:positionId', element: <ElectionApply /> },
+  { path: 'elections/:id/vote', element: <ElectionVote /> },
+  { path: 'elections/:id/results', element: <ElectionResults /> },
+]
+
+const adminRoutes: AppRoute[] = [
+  { index: true, element: <AdminDashboard /> },
+  { path: 'members', element: <AdminMembers /> },
+  { path: 'members/:id', element: <AdminMemberDetail /> },
+  { path: 'member-ids', element: <AdminMemberIds /> },
+  { path: 'scan-id', element: <AdminScanId /> },
+  { path: 'reports', element: <AdminReports /> },
+  { path: 'payments', element: <AdminPayments /> },
+  { path: 'financial', element: <AdminFinance /> },
+  { path: 'financial/categories', element: <AdminFinancialCategories /> },
+  { path: 'financial/reports', element: <AdminFinancialReports /> },
+  { path: 'financial/:periodId', element: <AdminFinancialPeriod /> },
+  { path: 'rewards/history', element: <AdminRewards /> },
+  { path: 'rewards/trophies', element: <AdminTrophies /> },
+  { path: 'news', element: <AdminNews /> },
+  { path: 'blogs', element: <AdminBlogs /> },
+  { path: 'leaders', element: <AdminLeaders /> },
+  { path: 'gallery', element: <AdminGallery /> },
+  { path: 'events', element: <AdminEvents /> },
+  { path: 'events/:eventId/checkin', element: <AdminEventCheckin /> },
+  { path: 'rsvps', element: <AdminRsvps /> },
+  { path: 'sessions', element: <AdminSessions /> },
+  { path: 'sessions/reports', element: <AdminSessionReports /> },
+  { path: 'elections', element: <AdminElections /> },
+  { path: 'elections/positions', element: <AdminPositions /> },
+  { path: 'elections/:id', element: <AdminElectionDetail /> },
+  { path: 'competitions', element: <AdminCompetitions /> },
+  { path: 'competitions/:id', element: <AdminCompetitionDetail /> },
+  { path: 'quizzes', element: <AdminQuizzes /> },
+  { path: 'quizzes/analytics', element: <AdminQuizAnalytics /> },
+  { path: 'quizzes/settings', element: <AdminQuizSettings /> },
+  { path: 'quizzes/:id', element: <AdminQuizDetail /> },
+  { path: 'projects', element: <AdminProjects /> },
+  { path: 'technologies', element: <AdminTechnologies /> },
+  { path: 'teams', element: <AdminTeams /> },
+  { path: 'teams/:id', element: <AdminTeamDetail /> },
+  { path: 'messages', element: <AdminMessages /> },
+  { path: 'messages/:batchId', element: <AdminMessageDetail /> },
+  { path: 'newsletter', element: <AdminNewsletter /> },
+  { path: 'settings', element: <AdminSettings /> },
+  { path: 'profile', element: <AdminProfile /> },
+]
+
+function renderAppRoute(route: AppRoute, position: number) {
+  return (
+    <Route
+      key={route.path ?? `index-${position}`}
+      index={route.index}
+      path={route.path}
+      element={route.element}
+    />
+  )
+}
+
+/** The same navigation, pointed at the preview copy of each destination. */
+function previewNav(nav: NavSection[], role: PreviewRole, badge?: string): NavSection[] {
+  const base = PREVIEW_PREFIX[role]
+  const original = role === 'member' ? '/member' : '/admin'
+  return nav.map((section) => ({
+    ...section,
+    items: section.items.map((item) => ({
+      ...item,
+      to: item.to === original ? base : `${base}${item.to.slice(original.length)}`,
+      ...(badge && item.to === `${original}/membership` ? { badge } : {}),
+    })),
+  }))
+}
+
+const previewMemberNav = previewNav(memberNav, 'member', MEMBER_PREVIEW_IDENTITY.plan)
+const previewAdminNav = previewNav(adminNav, 'admin')
+
+/** The chat assistant talks to its own backend, so the demo previews leave it
+    asleep rather than opening a connection a visitor cannot use. */
+function AssistWidget() {
+  const { pathname } = useLocation()
+  if (previewRoleFor(pathname)) return null
+  return <KiutbotWidget />
+}
+
 export function App() {
   return (
     <BrowserRouter>
@@ -451,44 +598,28 @@ export function App() {
                   </RequireRole>
                 }
               >
-                <Route index element={<MemberDashboard />} />
-                <Route path="settings" element={<MemberSettings />} />
-                <Route path="members/:username" element={<MemberProfilePage embedded />} />
-                <Route path="learning" element={<LearningHub />} />
-                <Route path="activities" element={<ActivitiesHub />} />
-                <Route path="profile" element={<MemberProfile />} />
-                <Route path="edit-profile" element={<EditProfile />} />
-                <Route path="change-password" element={<ChangePassword />} />
-                <Route path="projects" element={<MyProjects />} />
-                <Route path="projects/add" element={<ProjectForm />} />
-                <Route path="projects/edit/:id" element={<ProjectForm />} />
-                <Route path="digital-id" element={<DigitalId />} />
-                <Route path="rewards" element={<Rewards />} />
-                <Route path="membership" element={<Membership />} />
-                <Route path="teams" element={<Teams />} />
-                <Route path="competitions" element={<CompetitionsHub />} />
-                <Route path="competitions/weekly" element={<CompetitionsHub />} />
-                <Route path="competitions/monthly" element={<CompetitionsHub />} />
-                <Route path="competitions/:id" element={<CompetitionDetail />} />
-                <Route path="competitions/:id/leaderboard" element={<CompetitionLeaderboard />} />
-                <Route path="rankings" element={<RankingsHub />} />
-                <Route path="rankings/points-transactions" element={<PointsTransactions />} />
-                <Route path="notifications" element={<MemberNotifications />} />
-                <Route path="notifications/:id" element={<MemberNotificationDetail />} />
-                <Route path="events" element={<MemberEvents />} />
-                <Route path="sessions/timetable" element={<SessionsTimetable />} />
-                <Route path="sessions/instructors" element={<SessionInstructors />} />
-                <Route path="sessions/:id/report" element={<SessionReport />} />
-                <Route path="quizzes" element={<Warmups />} />
-                <Route path="quizzes/:id" element={<WarmupDetail />} />
-                <Route path="quizzes/:id/take" element={<WarmupTake />} />
-                <Route path="quizzes/:id/result" element={<WarmupResult />} />
-                <Route path="quizzes/:id/leaderboard" element={<WarmupLeaderboard />} />
-                <Route path="elections" element={<MemberElections />} />
-                <Route path="elections/:id" element={<MemberElectionDetail />} />
-                <Route path="elections/:id/apply/:positionId" element={<ElectionApply />} />
-                <Route path="elections/:id/vote" element={<ElectionVote />} />
-                <Route path="elections/:id/results" element={<ElectionResults />} />
+                {memberRoutes.map(renderAppRoute)}
+              </Route>
+
+              {/* Public member dashboard preview: the same pages, opened without
+                  a session and fed by local sample records. */}
+              <Route
+                path="/preview/member"
+                element={
+                  <PreviewShell
+                    role="member"
+                    nav={previewMemberNav}
+                    areaLabel="Member dashboard preview"
+                    homeTo="/preview/member"
+                    profileTo="/preview/member/profile"
+                    notificationsTo="/preview/member/notifications"
+                    settingsTo="/preview/member/settings"
+                    unread={2}
+                    identity={MEMBER_PREVIEW_IDENTITY}
+                  />
+                }
+              >
+                {memberRoutes.map(renderAppRoute)}
               </Route>
 
               <Route
@@ -499,46 +630,28 @@ export function App() {
                   </RequireRole>
                 }
               >
-                <Route index element={<AdminDashboard />} />
-                <Route path="members" element={<AdminMembers />} />
-                <Route path="members/:id" element={<AdminMemberDetail />} />
-                <Route path="member-ids" element={<AdminMemberIds />} />
-                <Route path="scan-id" element={<AdminScanId />} />
-                <Route path="reports" element={<AdminReports />} />
-                <Route path="payments" element={<AdminPayments />} />
-                <Route path="financial" element={<AdminFinance />} />
-                <Route path="financial/categories" element={<AdminFinancialCategories />} />
-                <Route path="financial/reports" element={<AdminFinancialReports />} />
-                <Route path="financial/:periodId" element={<AdminFinancialPeriod />} />
-                <Route path="rewards/history" element={<AdminRewards />} />
-                <Route path="rewards/trophies" element={<AdminTrophies />} />
-                <Route path="news" element={<AdminNews />} />
-                <Route path="blogs" element={<AdminBlogs />} />
-                <Route path="leaders" element={<AdminLeaders />} />
-                <Route path="gallery" element={<AdminGallery />} />
-                <Route path="events" element={<AdminEvents />} />
-                <Route path="events/:eventId/checkin" element={<AdminEventCheckin />} />
-                <Route path="rsvps" element={<AdminRsvps />} />
-                <Route path="sessions" element={<AdminSessions />} />
-                <Route path="sessions/reports" element={<AdminSessionReports />} />
-                <Route path="elections" element={<AdminElections />} />
-                <Route path="elections/positions" element={<AdminPositions />} />
-                <Route path="elections/:id" element={<AdminElectionDetail />} />
-                <Route path="competitions" element={<AdminCompetitions />} />
-                <Route path="competitions/:id" element={<AdminCompetitionDetail />} />
-                <Route path="quizzes" element={<AdminQuizzes />} />
-                <Route path="quizzes/analytics" element={<AdminQuizAnalytics />} />
-                <Route path="quizzes/settings" element={<AdminQuizSettings />} />
-                <Route path="quizzes/:id" element={<AdminQuizDetail />} />
-                <Route path="projects" element={<AdminProjects />} />
-                <Route path="technologies" element={<AdminTechnologies />} />
-                <Route path="teams" element={<AdminTeams />} />
-                <Route path="teams/:id" element={<AdminTeamDetail />} />
-                <Route path="messages" element={<AdminMessages />} />
-                <Route path="messages/:batchId" element={<AdminMessageDetail />} />
-                <Route path="newsletter" element={<AdminNewsletter />} />
-                <Route path="settings" element={<AdminSettings />} />
-                <Route path="profile" element={<AdminProfile />} />
+                {adminRoutes.map(renderAppRoute)}
+              </Route>
+
+              {/* Public admin dashboard preview: the same console screens, with
+                  synthetic statistics only and no administrative session. */}
+              <Route
+                path="/preview/admin"
+                element={
+                  <PreviewShell
+                    role="admin"
+                    nav={previewAdminNav}
+                    areaLabel="Admin dashboard preview"
+                    homeTo="/preview/admin"
+                    profileTo="/preview/admin/profile"
+                    notificationsTo="/preview/admin/messages"
+                    settingsTo="/preview/admin/settings"
+                    unread={4}
+                    identity={ADMIN_PREVIEW_IDENTITY}
+                  />
+                }
+              >
+                {adminRoutes.map(renderAppRoute)}
               </Route>
 
               <Route
@@ -556,7 +669,7 @@ export function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
-            <KiutbotWidget />
+            <AssistWidget />
             </KiutbotProvider>
             </TooltipProvider>
           </ToastProvider>
