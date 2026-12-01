@@ -11,6 +11,8 @@ import { cn } from '../../lib/utils'
  * The headline and copy sit on the left and are centred against the image
  * composition on wide screens. The photographs are real club records and drift
  * independently at different speeds, slowly enough to keep the copy readable.
+ * Each photograph carries a solid dark backing block, offset behind it, and the
+ * pair share one drift wrapper so the block always travels with its photograph.
  */
 
 /* Club photography: students at the DevFest and API Conference 2026 events. */
@@ -41,16 +43,28 @@ function driftStyle({ dx, dy }: Movement, duration: number, delay: number): Drif
   }
 }
 
+/* Literal class names so Tailwind keeps the backing utilities in the build. */
+const backingClass = {
+  charcoal: 'hero-backing',
+  green: 'hero-backing-green',
+  moss: 'hero-backing-moss',
+  slate: 'hero-backing-slate',
+} as const
+
 /**
- * A photograph that drifts on its own cycle. The inline `--dx`/`--dy` pair sets
- * its travel and the keyframes begin at the negated half of the range, so the
- * loop closes without a reset.
+ * A photograph and its backing block that drift as one unit. The wrapper owns
+ * the animation and the block is offset with a static `translate` inside it, so
+ * the two move in the same direction at the same speed and the visible lip
+ * never changes. The inline `--dx`/`--dy` pair sets the travel and the keyframes
+ * begin at the negated half of the range, so the loop closes without a reset.
  */
 function HeroImageFrame({
   image,
   sizes,
   ratio,
   priority,
+  backing,
+  offset,
   photo,
   duration,
   delay,
@@ -65,9 +79,12 @@ function HeroImageFrame({
   /** Fill the parent cell instead of using an aspect ratio. */
   fill?: boolean
   priority?: boolean
-  /** The photograph's travel. */
+  backing: keyof typeof backingClass
+  /** Static displacement of the block behind the photograph. */
+  offset: { x: number; y: number }
+  /** The shared travel of the photograph and its backing. */
   photo: Movement
-  /** Shared cycle: identical timing keeps the directions opposed throughout. */
+  /** Shared cycle: the block and its photograph use one duration and delay. */
   duration: number
   delay: number
   radius?: string
@@ -75,19 +92,23 @@ function HeroImageFrame({
 }) {
   return (
     <div className={cn('relative', fill && 'h-full min-h-0', className)}>
-      <div
-        className={cn('hero-drift media-zoom relative overflow-hidden bg-ink-100', radius, fill && 'h-full')}
-        style={driftStyle(photo, duration, delay)}
-      >
-        <img
-          src={image.src}
-          srcSet={image.srcSet}
-          sizes={sizes}
-          alt={image.alt}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding={priority ? 'sync' : 'async'}
-          className={cn('block w-full object-cover', fill ? 'h-full' : ratio)}
+      <div className={cn('hero-drift relative', fill && 'h-full')} style={driftStyle(photo, duration, delay)}>
+        <span
+          aria-hidden
+          className={cn('hero-backing absolute inset-0', backingClass[backing])}
+          style={{ translate: `${offset.x}px ${offset.y}px` }}
         />
+        <div className={cn('media-zoom relative overflow-hidden bg-ink-100', radius, fill && 'h-full')}>
+          <img
+            src={image.src}
+            srcSet={image.srcSet}
+            sizes={sizes}
+            alt={image.alt}
+            loading={priority ? 'eager' : 'lazy'}
+            decoding={priority ? 'sync' : 'async'}
+            className={cn('block w-full object-cover', fill ? 'h-full' : ratio)}
+          />
+        </div>
       </div>
     </div>
   )
@@ -109,6 +130,8 @@ function HeroStackedCollage() {
         ratio="aspect-[16/10]"
         priority
         radius="rounded-[3px]"
+        backing="moss"
+        offset={{ x: 6, y: 5 }}
         photo={{ dx: 2, dy: -5 }}
         duration={6.8}
         delay={-2.7}
@@ -119,6 +142,8 @@ function HeroStackedCollage() {
           image={portraitLead}
           sizes="45vw"
           priority
+          backing="charcoal"
+          offset={{ x: 6, y: 6 }}
           photo={{ dx: -4, dy: 2 }}
           duration={5.4}
           delay={-0.6}
@@ -128,6 +153,8 @@ function HeroStackedCollage() {
             fill
             image={codeDetail}
             sizes="45vw"
+            backing="green"
+            offset={{ x: -6, y: 5 }}
             photo={{ dx: 4, dy: 2 }}
             duration={6.1}
             delay={-1.8}
@@ -136,6 +163,8 @@ function HeroStackedCollage() {
             fill
             image={hardwareDetail}
             sizes="45vw"
+            backing="green"
+            offset={{ x: 6, y: -5 }}
             photo={{ dx: 5, dy: -3 }}
             duration={5.8}
             delay={-3.2}
@@ -163,6 +192,8 @@ function HeroImageCollage() {
           priority
           duration={5.4}
           delay={-0.6}
+          backing="charcoal"
+          offset={{ x: 12, y: 11 }}
           photo={{ dx: -8, dy: 3 }}
         />
       </div>
@@ -175,6 +206,8 @@ function HeroImageCollage() {
           ratio="aspect-[4/3]"
           duration={6.1}
           delay={-1.8}
+          backing="green"
+          offset={{ x: -11, y: 10 }}
           photo={{ dx: 7, dy: 4 }}
         />
       </div>
@@ -189,6 +222,8 @@ function HeroImageCollage() {
           radius="rounded-none"
           duration={6.8}
           delay={-2.7}
+          backing="moss"
+          offset={{ x: 12, y: -10 }}
           photo={{ dx: 2, dy: -7 }}
         />
       </div>
@@ -201,6 +236,8 @@ function HeroImageCollage() {
           ratio="aspect-[3/4]"
           duration={5.0}
           delay={-1.1}
+          backing="slate"
+          offset={{ x: -12, y: 8 }}
           photo={{ dx: -7, dy: 6 }}
         />
       </div>
@@ -213,6 +250,8 @@ function HeroImageCollage() {
           ratio="aspect-[5/4]"
           duration={5.8}
           delay={-3.2}
+          backing="green"
+          offset={{ x: 10, y: -9 }}
           photo={{ dx: 9, dy: -5 }}
         />
       </div>

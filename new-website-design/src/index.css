@@ -866,6 +866,48 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     backface-visibility: hidden;
   }
 
+  /* Solid backing block behind a floating photograph. It sits inside the same
+     drift wrapper as the photograph, offset by a static `translate`, so the
+     visible lip stays constant while the pair travels. */
+  .hero-backing {
+    background-color: rgb(var(--ink-950));
+  }
+  .hero-backing-green {
+    background-color: rgb(var(--brand-900));
+  }
+  .hero-backing-moss {
+    background-color: rgb(var(--brand-700));
+  }
+  .hero-backing-slate {
+    background-color: rgb(var(--ink-800));
+  }
+
+  /* Dark themes invert the ramps, so the blocks pick deeper accents there. */
+  html[data-theme='forest'] .hero-backing,
+  html[data-theme='midnight'] .hero-backing,
+  html[data-theme='slate'] .hero-backing,
+  html[data-theme='ocean-dark'] .hero-backing {
+    background-color: rgb(var(--ink-200));
+  }
+  html[data-theme='forest'] .hero-backing-green,
+  html[data-theme='midnight'] .hero-backing-green,
+  html[data-theme='slate'] .hero-backing-green,
+  html[data-theme='ocean-dark'] .hero-backing-green {
+    background-color: rgb(var(--brand-200));
+  }
+  html[data-theme='forest'] .hero-backing-moss,
+  html[data-theme='midnight'] .hero-backing-moss,
+  html[data-theme='slate'] .hero-backing-moss,
+  html[data-theme='ocean-dark'] .hero-backing-moss {
+    background-color: rgb(var(--brand-300));
+  }
+  html[data-theme='forest'] .hero-backing-slate,
+  html[data-theme='midnight'] .hero-backing-slate,
+  html[data-theme='slate'] .hero-backing-slate,
+  html[data-theme='ocean-dark'] .hero-backing-slate {
+    background-color: rgb(var(--ink-300));
+  }
+
   /* Scroll reveal, driven by the observer in the public layout */
   [data-reveal] {
     opacity: 0;
