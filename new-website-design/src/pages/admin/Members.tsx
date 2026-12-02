@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Download, Eye, RefreshCw, ShieldCheck, ShieldOff, UserMinus, UserRound } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
+import { ProfileSkeleton, TableSkeleton } from '../../components/app/LoadingStates'
 import {
   Alert,
   Badge,
@@ -224,7 +225,14 @@ export function AdminMembers() {
           />
         </AdminToolbar>
         {rows === null && !error ? (
-          <div className="px-4 py-10 text-center text-[0.8125rem] text-ink-500">Loading members from the club database…</div>
+          <div className="p-4">
+            <TableSkeleton
+              label="Loading members"
+              columns={6}
+              rows={8}
+              widths={['2fr', '1.2fr', '1fr', '1fr', '0.9fr', '0.6fr']}
+            />
+          </div>
         ) : (
           <AdminTable
             rows={list.visible}
@@ -425,7 +433,9 @@ export function AdminMemberDetail() {
       <>
         <PageHeader title="Member record" breadcrumbs={[{ label: 'Admin', to: '/admin' }, { label: 'Members', to: '/admin/members' }]} />
         <Card>
-          <div className="px-4 py-10 text-center text-[0.8125rem] text-ink-500">Loading the member record…</div>
+          <div className="p-5">
+            <ProfileSkeleton label="Loading the member record" />
+          </div>
         </Card>
       </>
     )

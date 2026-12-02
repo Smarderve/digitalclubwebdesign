@@ -10,6 +10,7 @@ import {
 } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
+import { QuizSkeleton } from '../../components/app/LoadingStates'
 import { PageHeader } from '../../components/app/primitives'
 import {
   Alert,
@@ -489,7 +490,7 @@ export function WarmupTake() {
     return (
       <>
         <PageHeader title="Warmup attempt" breadcrumbs={[{ label: 'Member', to: '/member' }, { label: 'Warmups', to: '/member/quizzes' }]} />
-        <LoadingBlock rows={3} label="Preparing your attempt…" />
+        <QuizSkeleton />
       </>
     )
   }

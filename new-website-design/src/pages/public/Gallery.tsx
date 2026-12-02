@@ -5,6 +5,7 @@ import { GalleryMasthead } from '../../components/site/mastheads'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
+import { GalleryGridSkeleton } from '../../components/app/LoadingStates'
 import { publicApi } from '../../lib/publicApi'
 import { cn, formatDate } from '../../lib/utils'
 
@@ -54,9 +55,7 @@ export function Gallery() {
                 {error}
               </Alert>
             ) : loading ? (
-              <p role="status" className="py-10 text-center text-[0.8125rem] text-ink-400">
-                Loading media…
-              </p>
+              <GalleryGridSkeleton />
             ) : shown.length ? (
               <div className="columns-1 gap-3 sm:columns-2 sm:gap-4 lg:columns-3 [&>*]:mb-3 sm:[&>*]:mb-4">
                 {shown.map((item, index) => (

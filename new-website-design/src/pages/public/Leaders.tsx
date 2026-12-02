@@ -8,6 +8,7 @@ import { Input } from '../../components/ui/field'
 import { Button } from '../../components/ui/button'
 import { LeaderCard } from '../../components/site/cards'
 import { usePublicData } from '../../lib/usePublicData'
+import { ProfileGridSkeleton } from '../../components/app/LoadingStates'
 import { publicApi } from '../../lib/publicApi'
 import { cn } from '../../lib/utils'
 
@@ -138,10 +139,12 @@ export function Leaders() {
                 />
               ))}
             </div>
+          ) : loading ? (
+            <ProfileGridSkeleton />
           ) : (
             <EmptyState
               className="mt-6"
-              title={loading ? 'Loading profiles…' : 'No leaders match that search'}
+              title="No leaders match that search"
               description="Try a different name or clear the role filter."
               action={
                 <Button

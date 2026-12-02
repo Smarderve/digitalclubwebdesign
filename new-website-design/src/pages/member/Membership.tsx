@@ -12,7 +12,8 @@ import {
 import { memberApi, type MembershipConfig, type MembershipPayment, type MembershipPaymentMethod } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ApiError } from '../../lib/api'
-import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
+import { ErrorBlock } from '../../components/app/DataState'
+import { DashboardSkeleton } from '../../components/app/LoadingStates'
 import { PageHeader } from '../../components/app/primitives'
 import {
   Alert,
@@ -150,7 +151,7 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
     return (
       <>
         {header}
-        <LoadingBlock rows={5} />
+        <DashboardSkeleton label="Loading your membership" />
       </>
     )
   }

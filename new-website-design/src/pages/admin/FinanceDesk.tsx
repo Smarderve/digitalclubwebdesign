@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, RefreshCw, Wallet } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
+import { SkeletonLine, StatStripSkeleton, TableSkeleton } from '../../components/app/LoadingStates'
 import {
   Alert,
   Button,
@@ -158,11 +159,17 @@ export function AdminFinanceDesk() {
       ) : null}
 
       {loading && !overview ? (
-        <Card>
-          <CardBody>
-            <p role="status" className="py-8 text-center text-[0.8125rem] text-ink-400">Loading finance…</p>
-          </CardBody>
-        </Card>
+        <div className="space-y-5" role="status" aria-busy="true">
+          <span className="sr-only">Loading finance</span>
+          <StatStripSkeleton />
+          <div className="rounded-lg border border-line bg-surface p-4">
+            <SkeletonLine className="h-3.5 w-40" />
+            <div className="mt-4">
+              <TableSkeleton label="Loading the transaction register" columns={5} rows={4} />
+            </div>
+          </div>
+          <TableSkeleton label="Loading payment claims" columns={6} rows={4} />
+        </div>
       ) : overview ? (
         <div className="space-y-5">
           <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">

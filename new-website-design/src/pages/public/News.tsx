@@ -4,6 +4,7 @@ import { PageNotFoundInline, SectionHead } from '../../components/site/primitive
 import { NewsMasthead } from '../../components/site/mastheads'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'
+import { ArticleSkeleton, EditorialSkeleton } from '../../components/app/LoadingStates'
 import { publicApi } from '../../lib/publicApi'
 import { formatDate } from '../../lib/utils'
 
@@ -25,9 +26,7 @@ export function News() {
                 {error}
               </Alert>
             ) : loading ? (
-              <p role="status" className="py-10 text-center text-[0.8125rem] text-ink-400">
-                Loading news…
-              </p>
+              <EditorialSkeleton label="Loading news" />
             ) : items.length ? (
               <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
                 <article className="border-t-2 border-ink-900/70 pt-5">
@@ -93,8 +92,8 @@ export function NewsDetail() {
 
   if (loading) {
     return (
-      <div className="container-editorial py-12 text-center text-[0.8125rem] text-ink-400" role="status">
-        Loading notice…
+      <div className="container-editorial py-12">
+        <ArticleSkeleton label="Loading notice" />
       </div>
     )
   }

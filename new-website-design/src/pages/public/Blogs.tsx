@@ -10,6 +10,7 @@ import { Button, ButtonLink } from '../../components/ui/button'
 import { Input } from '../../components/ui/field'
 import { ArticleCard } from '../../components/site/cards'
 import { usePublicData } from '../../lib/usePublicData'
+import { ArticleListSkeleton, ArticleSkeleton } from '../../components/app/LoadingStates'
 import { publicApi, type PublicBlog } from '../../lib/publicApi'
 import { cn, formatDate } from '../../lib/utils'
 
@@ -138,11 +139,15 @@ export function Blogs() {
                   <ArticleCard key={article.slug} article={article} index={(currentPage - 1) * PER_PAGE + index} />
                 ))
               ) : (
-                <EmptyState
-                  title={loading ? 'Loading articles…' : 'No articles found'}
-                  description="Try a different search term. All published articles are listed by date."
-                  className="mt-4"
-                />
+                loading ? (
+                  <ArticleListSkeleton />
+                ) : (
+                  <EmptyState
+                    title="No articles found"
+                    description="Try a different search term. All published articles are listed by date."
+                    className="mt-4"
+                  />
+                )
               )}
             </div>
 
@@ -199,8 +204,8 @@ export function BlogPost() {
 
   if (loading) {
     return (
-      <div className="container-editorial py-12 text-center text-[0.8125rem] text-ink-400" role="status">
-        Loading article…
+      <div className="container-editorial py-12">
+        <ArticleSkeleton />
       </div>
     )
   }

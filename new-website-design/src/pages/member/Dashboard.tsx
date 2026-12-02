@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, BookOpenCheck, CalendarDays, Crown, Flame, Medal, Trophy, Users } from '../../components/ui/icons'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
-import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
+import { ErrorBlock } from '../../components/app/DataState'
+import { DashboardSkeleton } from '../../components/app/LoadingStates'
 import { PageHeader } from '../../components/app/primitives'
 import { Card, CardBody, Progress, StatusBadge } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
@@ -21,7 +22,7 @@ export function MemberDashboard() {
     return (
       <>
         <PageHeader title="Dashboard" description="Your club activity at a glance." />
-        <LoadingBlock rows={5} />
+        <DashboardSkeleton />
       </>
     )
   }

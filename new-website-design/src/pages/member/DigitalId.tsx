@@ -5,7 +5,8 @@ import { SITE } from '../../data/site'
 import { ApiError } from '../../lib/api'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
-import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
+import { ErrorBlock } from '../../components/app/DataState'
+import { DocumentSkeleton } from '../../components/app/LoadingStates'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Avatar, Badge, ConfirmDialog, StatusText } from '../../components/ui'
 import { Button } from '../../components/ui/button'
@@ -111,7 +112,7 @@ export function DigitalId({ embedded = false }: { embedded?: boolean } = {}) {
     return (
       <>
         {header}
-        <LoadingBlock rows={4} />
+        <DocumentSkeleton />
       </>
     )
   }
