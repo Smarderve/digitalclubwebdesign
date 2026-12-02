@@ -170,6 +170,10 @@ export type MembershipPayment = {
   semester: string | null
   reference: string | null
   status: MembershipPaymentStatus
+  status_label?: string
+  provider?: string | null
+  claim_type?: string | null
+  matched_transaction?: number | null
   source: 'admin' | 'member'
   proof_uploaded: boolean
   period: { start: string | null; end: string | null }
@@ -198,6 +202,8 @@ export type MembershipConfig = {
   }
   semester: { label: string; start: string; end: string; configured: boolean }
   methods: MembershipPaymentMethod[]
+  lipa?: { number: string; name: string; configured: boolean }
+  providers?: { id: string; label: string }[]
   proof_required: boolean
   contact_email: string
   contact_phone: string
@@ -729,12 +735,16 @@ export const memberApi = {
     method: 'mobile_money' | 'manual'
     reference: string
     confirmed: boolean
+    provider?: string
+    claimType?: 'transaction_id' | 'screenshot' | 'receipt'
     proof?: File | null
   }) => {
     const form = new FormData()
     form.append('method', input.method)
     form.append('reference', input.reference)
     form.append('confirmed', input.confirmed ? 'true' : 'false')
+    if (input.provider) form.append('provider', input.provider)
+    if (input.claimType) form.append('claim_type', input.claimType)
     if (input.proof) form.append('proof', input.proof)
     return apiRequest<MembershipData>('/member/membership/payments', { method: 'POST', body: form })
   },

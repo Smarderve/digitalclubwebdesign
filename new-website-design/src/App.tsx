@@ -121,6 +121,7 @@ import { AdminReports } from './pages/admin/Reports'
 import { AdminMembers, AdminMemberDetail } from './pages/admin/Members'
 import { AdminMemberIds, AdminScanId } from './pages/admin/MemberIds'
 import { AdminPayments } from './pages/admin/Payments'
+import { AdminFinanceDesk } from './pages/admin/FinanceDesk'
 import { AdminFinance, AdminFinancialPeriod, AdminFinancialCategories, AdminFinancialReports } from './pages/admin/Finance'
 import { AdminRewards, AdminTrophies } from './pages/admin/Rewards'
 import { AdminNews } from './pages/admin/News'
@@ -223,6 +224,7 @@ const adminNav: NavSection[] = [
     label: 'Operations',
     items: [
       { label: 'Payments', to: '/admin/payments', icon: Wallet },
+      { label: 'Finance & membership', to: '/admin/finance-desk', icon: FileBarChart2 },
       { label: 'Finance', to: '/admin/financial', icon: FileBarChart2 },
       { label: 'Rewards', to: '/admin/rewards/history', icon: Award },
       { label: 'Messages', to: '/admin/messages', icon: MessageSquare },
@@ -473,6 +475,7 @@ const adminRoutes: AppRoute[] = [
   { path: 'scan-id', element: <AdminScanId /> },
   { path: 'reports', element: <AdminReports /> },
   { path: 'payments', element: <AdminPayments /> },
+  { path: 'finance-desk', element: <AdminFinanceDesk /> },
   { path: 'financial', element: <AdminFinance /> },
   { path: 'financial/categories', element: <AdminFinancialCategories /> },
   { path: 'financial/reports', element: <AdminFinancialReports /> },

@@ -27,6 +27,7 @@ import {
   FileInput,
   Input,
   RadioCard,
+  Select,
   StatusText,
   TableWrap,
   TBody,
@@ -75,6 +76,8 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
   const { data, loading, error, reload } = useMemberData(() => memberApi.membership(), [])
   const [dialogOpen, setDialogOpen] = useState(false)
   const [method, setMethod] = useState<MembershipPaymentMethod['id']>('mobile_money')
+  const [provider, setProvider] = useState('')
+  const [evidenceKind, setEvidenceKind] = useState<'screenshot' | 'receipt'>('screenshot')
   const [reference, setReference] = useState('')
   const [proof, setProof] = useState<File | null>(null)
   const [confirmed, setConfirmed] = useState(false)
@@ -101,6 +104,8 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
       config?.methods.find((entry) => entry.configured) ??
       config?.methods[0]
     setMethod(preferred?.id ?? 'mobile_money')
+    setProvider(config?.providers?.[0]?.id ?? '')
+    setEvidenceKind('screenshot')
     setReference('')
     setProof(null)
     setConfirmed(false)
@@ -119,7 +124,14 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
     setSubmitError(null)
     setFieldErrors({})
     try {
-      await memberApi.submitMembershipPayment({ method, reference: reference.trim(), confirmed, proof })
+      await memberApi.submitMembershipPayment({
+        method,
+        reference: reference.trim(),
+        confirmed,
+        provider: method === 'mobile_money' ? provider : undefined,
+        claimType: proof ? evidenceKind : 'transaction_id',
+        proof,
+      })
       setDialogOpen(false)
       reload()
     } catch (err) {
@@ -452,7 +464,12 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
                 type="submit"
                 form="membership-payment-form"
                 loading={submitting}
-                disabled={!selectedMethod?.configured || !reference.trim() || !confirmed}
+                disabled={
+                  !selectedMethod?.configured ||
+                  !reference.trim() ||
+                  !confirmed ||
+                  (method === 'mobile_money' && !provider)
+                }
               >
                 Submit for verification
               </Button>
@@ -510,6 +527,41 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
               </div>
             </div>
 
+            {method === 'mobile_money' ? (
+              <div className="space-y-3 rounded-md border border-line px-3.5 py-3">
+                <div>
+                  <p className="text-[0.75rem] font-semibold text-ink-900">Official club Lipa Number</p>
+                  {config.lipa?.configured ? (
+                    <p className="mt-1 font-mono text-[0.9375rem] font-semibold text-ink-950">
+                      {config.lipa.number}
+                      {config.lipa.name ? (
+                        <span className="ml-2 font-sans text-[0.75rem] font-normal text-ink-500">{config.lipa.name}</span>
+                      ) : null}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-[0.75rem] leading-5 text-ink-500">
+                      The club has not published its Lipa Number yet. Ask the Treasurer before sending money.
+                    </p>
+                  )}
+                </div>
+                <Field label="Payment channel" htmlFor="membership-provider" required error={fieldErrors.provider}>
+                  <Select
+                    id="membership-provider"
+                    value={provider}
+                    onChange={(event) => setProvider(event.target.value)}
+                  >
+                    <option value="">Choose the channel you used</option>
+                    {(config.providers ?? []).map((entry) => (
+                      <option key={entry.id} value={entry.id}>{entry.label}</option>
+                    ))}
+                  </Select>
+                </Field>
+                <p className="text-[0.6875rem] leading-5 text-ink-500">
+                  Check the recipient name and the amount before paying. The club never asks for your mobile-money PIN.
+                </p>
+              </div>
+            ) : null}
+
             {selectedMethod ? (
               selectedMethod.instructions ? (
                 <div className="whitespace-pre-line rounded-md border border-brand-200 bg-brand-50/60 px-3.5 py-3 text-[0.8125rem] leading-6 text-ink-800">
@@ -559,6 +611,19 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
                 hint="PNG, JPG, WebP or PDF up to 5 MB"
               />
             </Field>
+
+            {proof ? (
+              <Field label="What does the upload show?" htmlFor="membership-evidence-kind">
+                <Select
+                  id="membership-evidence-kind"
+                  value={evidenceKind}
+                  onChange={(event) => setEvidenceKind(event.target.value as 'screenshot' | 'receipt')}
+                >
+                  <option value="screenshot">Mobile-money confirmation screenshot</option>
+                  <option value="receipt">Agent receipt</option>
+                </Select>
+              </Field>
+            ) : null}
 
             <Checkbox
               checked={confirmed}
