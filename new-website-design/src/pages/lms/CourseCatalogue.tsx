@@ -1,36 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { SearchX } from 'lucide-react'
+import { SearchX } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
 import { Button } from '../../components/ui/button'
 import { EmptyState } from '../../components/ui/misc'
+import { Select } from '../../components/ui/field'
 import { Segmented } from '../../components/ui/tabs'
-import { cn } from '../../lib/utils'
 import { CourseCard, LmsNav, useLmsLearner } from '../../features/lms/components'
 import { courseProgress, enrollmentFor, useLms } from '../../features/lms/store'
 import type { AccessKind, Difficulty } from '../../features/lms/types'
 
 const DIFFICULTIES: Array<Difficulty | 'all'> = ['all', 'Beginner', 'Intermediate', 'Advanced']
 const ACCESS: Array<AccessKind | 'all'> = ['all', 'free', 'partial', 'premium', 'cert-restricted']
-
-function Chip({ active, onClick, children, count }: { active: boolean; onClick: () => void; children: string; count?: number }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[0.75rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700',
-        active ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-surface text-ink-600 hover:bg-ink-50',
-      )}
-    >
-      {children}
-      {typeof count === 'number' ? (
-        <span className={cn('tabular text-[0.6875rem]', active ? 'text-white/70' : 'text-ink-400')}>{count}</span>
-      ) : null}
-    </button>
-  )
-}
 
 export function CourseCatalogue() {
   const learner = useLmsLearner()
@@ -100,31 +81,53 @@ export function CourseCatalogue() {
           </p>
         </div>
 
-        <div className="space-y-3 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Chip active={category === 'all'} onClick={() => setCategory('all')}>
-              All
-            </Chip>
-            {categories.map((entry) => (
-              <Chip key={entry} active={category === entry} onClick={() => setCategory(entry)} count={published.filter((course) => course.category === entry).length}>
-                {entry}
-              </Chip>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {DIFFICULTIES.map((entry) => (
-              <Chip key={entry} active={difficulty === entry} onClick={() => setDifficulty(entry)}>
-                {entry === 'all' ? 'All levels' : entry}
-              </Chip>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {ACCESS.map((entry) => (
-              <Chip key={entry} active={access === entry} onClick={() => setAccess(entry)}>
-                {entry === 'all' ? 'Any access' : entry === 'cert-restricted' ? 'Premium certificate' : entry}
-              </Chip>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-end gap-3 border-t border-line px-4 py-3">
+          <label className="text-[0.75rem] font-medium text-ink-600">
+            Category
+            <Select
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+              aria-label="Filter by category"
+              className="mt-1 h-8 min-w-[150px] text-[0.75rem]"
+            >
+              <option value="all">All categories</option>
+              {categories.map((entry) => (
+                <option key={entry} value={entry}>
+                  {entry}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="text-[0.75rem] font-medium text-ink-600">
+            Level
+            <Select
+              value={difficulty}
+              onChange={(event) => setDifficulty(event.target.value as Difficulty | 'all')}
+              aria-label="Filter by level"
+              className="mt-1 h-8 min-w-[130px] text-[0.75rem]"
+            >
+              {DIFFICULTIES.map((entry) => (
+                <option key={entry} value={entry}>
+                  {entry === 'all' ? 'All levels' : entry}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="text-[0.75rem] font-medium text-ink-600">
+            Access
+            <Select
+              value={access}
+              onChange={(event) => setAccess(event.target.value as AccessKind | 'all')}
+              aria-label="Filter by access"
+              className="mt-1 h-8 min-w-[160px] text-[0.75rem]"
+            >
+              {ACCESS.map((entry) => (
+                <option key={entry} value={entry}>
+                  {entry === 'all' ? 'Any access' : entry === 'cert-restricted' ? 'Premium certificate' : entry}
+                </option>
+              ))}
+            </Select>
+          </label>
         </div>
       </div>
 
