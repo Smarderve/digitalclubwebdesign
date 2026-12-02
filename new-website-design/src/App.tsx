@@ -78,7 +78,23 @@ import { ForgotPassword } from './pages/auth/ForgotPassword'
 import { ResetPassword } from './pages/auth/ResetPassword'
 import { NotFound } from './pages/public/NotFound'
 import { MemberDashboard } from './pages/member/Dashboard'
-import { LearningHub } from './pages/member/LearningHub'
+import { LearningHome } from './pages/lms/LearningHome'
+import { CourseCatalogue } from './pages/lms/CourseCatalogue'
+import { CourseDetail } from './pages/lms/CourseDetail'
+import { LessonReader } from './pages/lms/LessonReader'
+import { AssessmentRunner } from './pages/lms/AssessmentRunner'
+import { MyLearning } from './pages/lms/MyLearning'
+import { LearningPaths } from './pages/lms/LearningPaths'
+import { Certificates } from './pages/lms/Certificates'
+import { CertificateDetail } from './pages/lms/CertificateDetail'
+import { Achievements } from './pages/lms/Achievements'
+import { VerifyCertificate } from './pages/lms/VerifyCertificate'
+import { AdminLearningDashboard } from './pages/admin/LearningDashboard'
+import { AdminLearningCourses } from './pages/admin/LearningCourses'
+import { AdminLearningCourse } from './pages/admin/LearningCourse'
+import { AdminLearningPracticals } from './pages/admin/LearningPracticals'
+import { AdminLearningCertificates } from './pages/admin/LearningCertificates'
+import { AdminLearningAchievements } from './pages/admin/LearningAchievements'
 import { ActivitiesHub } from './pages/member/ActivitiesHub'
 import { MemberProfile } from './pages/member/Profile'
 import { EditProfile } from './pages/member/EditProfile'
@@ -185,6 +201,7 @@ const adminNav: NavSection[] = [
       { label: 'Events', to: '/admin/events', icon: CalendarDays },
       { label: 'RSVPs', to: '/admin/rsvps', icon: ClipboardList },
       { label: 'Sessions', to: '/admin/sessions', icon: BookOpenCheck },
+      { label: 'Learning', to: '/admin/learning', icon: BookOpenCheck },
       { label: 'Competitions', to: '/admin/competitions', icon: Trophy },
       { label: 'Elections', to: '/admin/elections', icon: Vote },
       { label: 'Quizzes', to: '/admin/quizzes', icon: Sparkles },
@@ -428,7 +445,16 @@ const memberRoutes: AppRoute[] = [
   { index: true, element: <MemberDashboard /> },
   { path: 'settings', element: <MemberSettings /> },
   { path: 'members/:username', element: <MemberProfilePage embedded /> },
-  { path: 'learning', element: <LearningHub /> },
+  { path: 'learning', element: <LearningHome /> },
+  { path: 'learning/courses', element: <CourseCatalogue /> },
+  { path: 'learning/courses/:courseId', element: <CourseDetail /> },
+  { path: 'learning/courses/:courseId/lessons/:lessonId', element: <LessonReader /> },
+  { path: 'learning/courses/:courseId/assessments/:assessmentId', element: <AssessmentRunner /> },
+  { path: 'learning/my-learning', element: <MyLearning /> },
+  { path: 'learning/paths', element: <LearningPaths /> },
+  { path: 'learning/certificates', element: <Certificates /> },
+  { path: 'learning/certificates/:certificateId', element: <CertificateDetail /> },
+  { path: 'learning/achievements', element: <Achievements /> },
   { path: 'activities', element: <ActivitiesHub /> },
   { path: 'profile', element: <MemberProfile /> },
   { path: 'edit-profile', element: <EditProfile /> },
@@ -494,6 +520,12 @@ const adminRoutes: AppRoute[] = [
   { path: 'competitions', element: <AdminCompetitions /> },
   { path: 'competitions/:id', element: <AdminCompetitionDetail /> },
   { path: 'quizzes', element: <AdminQuizzes /> },
+  { path: 'learning', element: <AdminLearningDashboard /> },
+  { path: 'learning/courses', element: <AdminLearningCourses /> },
+  { path: 'learning/courses/:courseId', element: <AdminLearningCourse /> },
+  { path: 'learning/practicals', element: <AdminLearningPracticals /> },
+  { path: 'learning/certificates', element: <AdminLearningCertificates /> },
+  { path: 'learning/achievements', element: <AdminLearningAchievements /> },
   { path: 'quizzes/analytics', element: <AdminQuizAnalytics /> },
   { path: 'quizzes/settings', element: <AdminQuizSettings /> },
   { path: 'quizzes/:id', element: <AdminQuizDetail /> },
@@ -580,6 +612,8 @@ export function App() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/verify-id" element={<VerifyId />} />
                 <Route path="/verify-id/:memberId" element={<VerifyId />} />
+                <Route path="/verify-certificate" element={<VerifyCertificate />} />
+                <Route path="/verify-certificate/:certificateId" element={<VerifyCertificate />} />
               </Route>
 
               <Route path="/auth" element={<AuthLayout />}>
