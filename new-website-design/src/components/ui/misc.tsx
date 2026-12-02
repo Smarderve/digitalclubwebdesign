@@ -149,7 +149,9 @@ export function EmptyState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-sm bg-ink-100', className)} aria-hidden />
+  /* Decorative by default: the surrounding loading region owns the status text,
+     and reduced-motion users get a still block instead of a pulse. */
+  return <div className={cn('animate-pulse rounded-sm bg-ink-100 motion-reduce:animate-none', className)} aria-hidden />
 }
 
 export function Breadcrumbs({ items }: { items: { label: string; to?: string }[] }) {

@@ -1,34 +1,29 @@
 import type { ReactNode } from 'react'
 import { AlertCircle, RefreshCw } from '../ui/icons'
 import { Button } from '../ui/button'
-import { Card, CardBody, EmptyState, Skeleton } from '../ui'
+import { EmptyState } from '../ui'
+import { PanelSkeleton, TableSkeleton } from './LoadingStates'
 
-/** Loading placeholder sized like the list it replaces, so the page never jumps. */
+/**
+ * Loading placeholder sized like the list it replaces, so the page never jumps.
+ * It draws ruled rows (the club's list style), not a generic card grid; pages
+ * with a different shape use the compositions in `LoadingStates` directly.
+ */
 export function LoadingBlock({
   label = 'Loading your records…',
   rows = 3,
+  variant = 'list',
+  columns = 4,
 }: {
   label?: string
   rows?: number
+  variant?: 'list' | 'table'
+  columns?: number
 }) {
-  return (
-    <Card>
-      <CardBody className="space-y-3">
-        <div role="status" aria-label={label} className="space-y-3">
-          <span className="sr-only">{label}</span>
-          {Array.from({ length: rows }).map((_, index) => (
-            <div key={index} className="flex items-center justify-between gap-4">
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-3.5 w-2/5" />
-                <Skeleton className="h-3 w-3/5" />
-              </div>
-              <Skeleton className="h-6 w-16 shrink-0" />
-            </div>
-          ))}
-        </div>
-      </CardBody>
-    </Card>
-  )
+  if (variant === 'table') {
+    return <TableSkeleton label={label} columns={columns} rows={rows} />
+  }
+  return <PanelSkeleton label={label} rows={rows} />
 }
 
 /** The server's message, never a generic "something went wrong" fallback. */

@@ -9,6 +9,7 @@ import { SiteHeader } from './components/site/SiteHeader'
 import { SiteFooter } from './components/site/SiteFooter'
 import { AppShell, type NavSection } from './components/app/AppShell'
 import { PreviewShell } from './components/app/PreviewShell'
+import { BootLoadingScreen } from './components/app/LoadingStates'
 import {
   ADMIN_PREVIEW_IDENTITY,
   dashboardRoleFor,
@@ -306,11 +307,9 @@ function RequireRole({ roles, children }: { roles: string[]; children: React.Rea
   /* The session is read from the server on every page load. Until that answer
      arrives, redirecting would bounce a signed-in member to the login page. */
   if (status === 'loading') {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas" role="status">
-        <span className="text-[0.8125rem] text-ink-400">Checking your session…</span>
-      </div>
-    )
+    /* The destination shell, drawn before the session answer arrives: no white
+       screen and no jump when the real dashboard replaces it. */
+    return <BootLoadingScreen />
   }
   if (!user) {
     /* A signed-out visitor exploring the demo keeps every dashboard link inside
