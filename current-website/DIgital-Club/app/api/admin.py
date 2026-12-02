@@ -36,6 +36,7 @@ from app.models import (
     User,
 )
 from app.services.members import member_points_and_rank, membership_summary
+from app.services.reconciliation import PaymentError, approve_claim, reject_claim
 from app.time_utils import app_now_naive, utc_now
 
 ADMIN_ONLY = api_role_required('admin')
@@ -426,17 +427,33 @@ def admin_verify_membership_payment(payment_id):
         raise ValidationError({'action': 'Choose approve or reject.'})
 
     if action == 'approve':
-        payment.status = 'verified'
-        payment.verified_by = current_user.id
-        payment.verified_at = utc_now()
-        payment.rejection_reason = None
+        # Mobile-money claims are only approved against an independently
+        # recorded transaction; the service rechecks amount, provider and the
+        # single-use rule before anything is activated.
+        if payment.provider:
+            try:
+                payment, _ = approve_claim(current_user, payment)
+            except PaymentError as error:
+                raise ApiError(error.message, status=error.status, code=error.code)
+        else:
+            payment.status = 'verified'
+            payment.verified_by = current_user.id
+            payment.verified_at = utc_now()
+            payment.rejection_reason = None
+            db.session.commit()
     else:
         reason = get_string(payload, 'reason', max_length=500)
-        payment.status = 'rejected'
-        payment.verified_by = current_user.id
-        payment.verified_at = utc_now()
-        payment.rejection_reason = reason
-    db.session.commit()
+        if payment.provider:
+            try:
+                reject_claim(current_user, payment, reason)
+            except PaymentError as error:
+                raise ApiError(error.message, status=error.status, code=error.code)
+        else:
+            payment.status = 'rejected'
+            payment.verified_by = current_user.id
+            payment.verified_at = utc_now()
+            payment.rejection_reason = reason
+            db.session.commit()
     return no_store(success(_membership_payment_admin_payload(payment)))
 
 

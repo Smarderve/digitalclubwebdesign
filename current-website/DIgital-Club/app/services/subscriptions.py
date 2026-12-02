@@ -26,6 +26,40 @@ PAYMENT_METHODS = (
 )
 PAYMENT_METHOD_IDS = {method['id'] for method in PAYMENT_METHODS}
 
+# The mobile-money channels the club may accept. Availability and the official
+# Lipa Number are administrator configuration, never frontend constants.
+PROVIDERS = (
+    {'id': 'mixx', 'label': 'Mixx by Yas'},
+    {'id': 'mpesa', 'label': 'M-Pesa'},
+)
+PROVIDER_IDS = {provider['id'] for provider in PROVIDERS}
+
+
+def lipa_number():
+    return _setting('premium_lipa_number', '') or ''
+
+
+def lipa_name():
+    return _setting('premium_lipa_name', '') or ''
+
+
+def enabled_providers():
+    """Configured channels only; an empty setting means none are advertised."""
+    raw = _setting('premium_providers', '') or ''
+    enabled = {part.strip().lower() for part in raw.split(',') if part.strip()}
+    return [provider for provider in PROVIDERS if provider['id'] in enabled]
+
+
+def provider_ids():
+    return {provider['id'] for provider in enabled_providers()}
+
+
+def provider_label(provider_id):
+    for provider in PROVIDERS:
+        if provider['id'] == provider_id:
+            return provider['label']
+    return provider_id or ''
+
 
 def _setting(key, default=None):
     value = SystemSettings.get_setting(key, default)
@@ -108,6 +142,12 @@ def payment_config():
             'renewal': 'manual',
         },
         'semester': semester,
+        'lipa': {
+            'number': lipa_number(),
+            'name': lipa_name(),
+            'configured': bool(lipa_number()),
+        },
+        'providers': enabled_providers(),
         'methods': [
             {
                 'id': method['id'],

@@ -713,6 +713,16 @@ class MembershipPayment(db.Model):
     verified_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
     verified_at = db.Column(db.DateTime, nullable=True)
     rejection_reason = db.Column(db.Text, nullable=True)
+    # Mobile-money claim fields. ``provider`` names the configured channel and
+    # ``received_transaction_id`` links the one independent payment that funded
+    # this subscription; the unique constraint keeps it single-use.
+    provider = db.Column(db.String(40))
+    claim_type = db.Column(db.String(20))  # transaction_id, screenshot, receipt
+    evidence_path = db.Column(db.String(255))  # private, never under static/
+    received_transaction_id = db.Column(
+        db.Integer, db.ForeignKey('received_transaction.id'), nullable=True, unique=True
+    )
+    matched_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -1656,3 +1666,166 @@ class MemberBlock(db.Model):
     __table_args__ = (
         db.UniqueConstraint('blocker_id', 'blocked_id', name='uq_member_block'),
     )
+
+
+# ---------------------------------------------------------------------------
+# Membership payments, leadership appointments, judging and audit
+#
+# These tables extend the existing Premium subscription flow. A member
+# submission stays a *claim* in ``MembershipPayment`` until an independently
+# recorded ``ReceivedTransaction`` is matched to it by the backend.
+# ---------------------------------------------------------------------------
+
+LEADERSHIP_POSITIONS = (
+    'chairperson',
+    'vice_chairperson',
+    'secretary',
+    'treasurer',
+    'project_manager',
+    'communication_branding',
+    'coordination_officer',
+    'event_planner',
+)
+
+
+class LeadershipAppointment(db.Model):
+    """A person's current or past position in the club.
+
+    The member account is untouched: ending an appointment revokes the
+    position's permissions but keeps the member, their history and their
+    judging record.
+    """
+
+    __tablename__ = 'leadership_appointment'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    position = db.Column(db.String(40), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default='active', server_default='active')
+    appointed_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    appointed_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    ended_at = db.Column(db.DateTime, nullable=True)
+    ended_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    note = db.Column(db.Text)
+
+    user = db.relationship('User', foreign_keys=[user_id], backref='leadership_appointments')
+    appointer = db.relationship('User', foreign_keys=[appointed_by])
+
+    __table_args__ = (
+        db.Index('ix_leadership_appointment_user_status', 'user_id', 'status'),
+    )
+
+    def __repr__(self):
+        return f'<LeadershipAppointment {self.user_id} {self.position} {self.status}>'
+
+
+class ReceivedTransaction(db.Model):
+    """A payment the club independently received on its Lipa Number.
+
+    Recorded by the Treasurer after checking the club's provider records, never
+    copied from a member's claim. ``status`` is available, claimed, matched,
+    consumed, reversed or disputed.
+    """
+
+    __tablename__ = 'received_transaction'
+
+    id = db.Column(db.Integer, primary_key=True)
+    provider = db.Column(db.String(40), nullable=False)
+    reference = db.Column(db.String(80), nullable=False)
+    reference_normalized = db.Column(db.String(80), nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+    currency = db.Column(db.String(8), nullable=False, default='TZS', server_default='TZS')
+    recipient = db.Column(db.String(120))
+    paid_at = db.Column(db.DateTime)
+    status = db.Column(db.String(20), nullable=False, default='available', server_default='available')
+    note = db.Column(db.Text)
+    recorded_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    consumed_payment_id = db.Column(
+        db.Integer, db.ForeignKey('membership_payment.id'), nullable=True, unique=True
+    )
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    recorder = db.relationship('User', foreign_keys=[recorded_by])
+    consumed_payment = db.relationship('MembershipPayment', foreign_keys=[consumed_payment_id])
+
+    __table_args__ = (
+        db.UniqueConstraint('provider', 'reference_normalized', name='uq_received_transaction_reference'),
+        db.Index('ix_received_transaction_status', 'status'),
+    )
+
+    def __repr__(self):
+        return f'<ReceivedTransaction {self.provider}:{self.reference} {self.status}>'
+
+
+class PaymentDispute(db.Model):
+    """A correction or dispute raised about one payment claim."""
+
+    __tablename__ = 'payment_dispute'
+
+    id = db.Column(db.Integer, primary_key=True)
+    payment_id = db.Column(db.Integer, db.ForeignKey('membership_payment.id'), nullable=False, index=True)
+    member_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    kind = db.Column(db.String(30), nullable=False, default='correction')
+    message = db.Column(db.Text, nullable=False)
+    proposed_reference = db.Column(db.String(80))
+    status = db.Column(db.String(30), nullable=False, default='open', server_default='open')
+    resolution = db.Column(db.Text)
+    resolved_by = db.Column(db.Integer, db.ForeignKey('user.id'))
+    resolved_at = db.Column(db.DateTime)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    payment = db.relationship('MembershipPayment', backref='disputes')
+    member = db.relationship('Member', backref='payment_disputes')
+    resolver = db.relationship('User', foreign_keys=[resolved_by])
+
+
+class JudgeInvitation(db.Model):
+    """A scoped invitation to judge one competition.
+
+    Accepting creates or reactivates the matching ``CompetitionJudge`` row; the
+    judge gains no other administration rights.
+    """
+
+    __tablename__ = 'judge_invitation'
+
+    id = db.Column(db.Integer, primary_key=True)
+    competition_id = db.Column(db.Integer, db.ForeignKey('competition.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    invited_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default='invited', server_default='invited')
+    message = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    responded_at = db.Column(db.DateTime)
+    revoked_at = db.Column(db.DateTime)
+
+    competition = db.relationship('Competition', backref='judge_invitations')
+    user = db.relationship('User', foreign_keys=[user_id], backref='judge_invitations')
+    inviter = db.relationship('User', foreign_keys=[invited_by])
+
+    __table_args__ = (
+        db.UniqueConstraint('competition_id', 'user_id', name='uq_judge_invitation_competition_user'),
+    )
+
+
+class AuditEvent(db.Model):
+    """Append-only record of a sensitive financial or administrative action."""
+
+    __tablename__ = 'audit_event'
+
+    id = db.Column(db.Integer, primary_key=True)
+    actor_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True, index=True)
+    actor_position = db.Column(db.String(40))
+    action = db.Column(db.String(80), nullable=False)
+    entity_type = db.Column(db.String(40), nullable=False)
+    entity_id = db.Column(db.Integer)
+    before_json = db.Column(db.Text)
+    after_json = db.Column(db.Text)
+    reason = db.Column(db.Text)
+    request_id = db.Column(db.String(80))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    actor = db.relationship('User', foreign_keys=[actor_id])
+
+    def __repr__(self):
+        return f'<AuditEvent {self.action} {self.entity_type}:{self.entity_id}>'

@@ -29,6 +29,7 @@ points accrual and eligibility are computed here, never accepted from the body.
 
 import json
 import os
+import secrets
 import time
 from datetime import datetime, timedelta
 
@@ -108,6 +109,11 @@ from app.services.members import (
     membership_summary as _membership_payload,
     points_totals_subquery as _points_totals_subquery,
     tier_state as _tier_for,
+)
+from app.services.reconciliation import (
+    PaymentError,
+    claim_status,
+    submit_claim,
 )
 from app.services.subscriptions import (
     PAYMENT_METHOD_IDS,
@@ -609,7 +615,11 @@ def _payment_payload(payment):
         'reference': payment.reference,
         'status': payment.status,
         'source': payment.source,
-        'proof_uploaded': bool(payment.proof_path),
+        'provider': payment.provider,
+        'claim_type': payment.claim_type,
+        'status_label': claim_status(payment),
+        'matched_transaction': payment.received_transaction_id,
+        'proof_uploaded': bool(payment.evidence_path or payment.proof_path),
         'period': {'start': _iso(payment.start_date), 'end': _iso(payment.end_date)},
         'recorded_at': _iso(payment.created_at),
         'verified_at': _iso(payment.verified_at),
@@ -623,12 +633,28 @@ PROOF_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'pdf'}
 PROOF_MAX_BYTES = 5 * 1024 * 1024
 
 
-def _save_payment_proof(member, file):
-    """Store an optional proof image/PDF, returning its relative path."""
+PROOF_MAGIC = (
+    (b'\x89PNG\r\n\x1a\n', 'png'),
+    (b'\xff\xd8\xff', 'jpg'),
+    (b'RIFF', 'webp'),
+    (b'%PDF-', 'pdf'),
+)
+
+
+def _save_payment_evidence(member, file):
+    """Store payment evidence in a private folder, never under ``static/``.
+
+    The extension is derived from the file content as well as the name, and the
+    stored name is generated, so a member cannot choose a path or a public URL.
+    """
     filename = secure_filename(file.filename or '')
     extension = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
     if extension not in PROOF_EXTENSIONS:
         raise ValidationError({'proof': 'Upload a PNG, JPG, WebP or PDF file.'})
+    head = file.stream.read(16)
+    file.stream.seek(0)
+    if not any(head.startswith(magic) for magic, _ in PROOF_MAGIC):
+        raise ValidationError({'proof': 'The file does not look like an image or PDF.'})
     file.stream.seek(0, os.SEEK_END)
     size = file.stream.tell()
     file.stream.seek(0)
@@ -636,9 +662,9 @@ def _save_payment_proof(member, file):
         raise ValidationError({'proof': 'The uploaded file is empty.'})
     if size > PROOF_MAX_BYTES:
         raise ValidationError({'proof': 'The file must be 5 MB or smaller.'})
-    directory = os.path.join(current_app.config['UPLOAD_FOLDER'], 'membership_proofs')
+    directory = current_app.config['PAYMENT_EVIDENCE_FOLDER']
     os.makedirs(directory, exist_ok=True)
-    stored = f'member-{member.id}-{int(time.time())}.{extension}'
+    stored = f'member-{member.id}-{secrets.token_hex(12)}.{extension}'
     file.save(os.path.join(directory, stored))
     return stored
 
@@ -671,32 +697,31 @@ def member_submit_membership_payment():
     file = request.files.get('proof')
     if config['proof_required'] and file is None:
         raise ValidationError({'proof': 'Proof of payment is required.'})
-    proof_path = _save_payment_proof(member, file) if file is not None else None
+    evidence_path = _save_payment_evidence(member, file) if file is not None else None
 
-    semester = current_semester()
-    payment = MembershipPayment(
-        member_id=member.id,
-        amount=premium_price(),
-        payment_date=app_now_naive().date(),
-        start_date=datetime.strptime(semester['start'], '%Y-%m-%d').date(),
-        end_date=datetime.strptime(semester['end'], '%Y-%m-%d').date(),
-        payment_method=method,
-        notes='Submitted by the member for verification.',
-        recorded_by=current_user.id,
-        status='pending',
-        plan='premium',
-        semester=semester['label'],
-        reference=reference,
-        proof_path=proof_path,
-        source='member',
-    )
-    db.session.add(payment)
-    db.session.commit()
+    provider = get_string(payload, 'provider', required=False, max_length=40)
+    if method == 'mobile_money':
+        if not provider:
+            raise ValidationError({'provider': 'Choose the channel you paid through.'})
+        provider = provider.lower()
+    claim_type = get_string(payload, 'claim_type', required=False, max_length=20)
+    if claim_type is None:
+        if file is None:
+            claim_type = 'transaction_id'
+        else:
+            claim_type = get_string(payload, 'evidence_kind', required=False, max_length=20) or 'screenshot'
+
+    try:
+        payment, matched = submit_claim(
+            member, current_user, provider, reference, claim_type, evidence_path
+        )
+    except PaymentError as error:
+        raise ApiError(error.message, status=error.status, code=error.code)
 
     data = _membership_payload(member)
     data['days_expired'] = member.get_days_since_expiration()
     data['latest_payment'] = None if member.get_latest_payment() is None else _payment_payload(member.get_latest_payment())
-    data['pending_payment'] = _payment_payload(payment)
+    data['pending_payment'] = None if payment.status == 'verified' else _payment_payload(payment)
     data['payments'] = [
         _payment_payload(row)
         for row in member.membership_payments.order_by(
@@ -704,6 +729,7 @@ def member_submit_membership_payment():
         ).all()
     ]
     data['config'] = config
+    data['matched'] = matched
     return no_store(success(data, status=201))
 
 
