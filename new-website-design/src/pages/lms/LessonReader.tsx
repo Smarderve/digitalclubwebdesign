@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, Download, ExternalLink, Lock, MonitorPlay } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Download, ExternalLink, Lock, MonitorPlay } from '../../components/ui/icons'
 import { Alert } from '../../components/ui/misc'
 import { Badge } from '../../components/ui/badge'
 import { Button, ButtonLink } from '../../components/ui/button'

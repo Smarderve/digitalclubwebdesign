@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, Info, Lock, ShieldCheck, Vote as VoteIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Info, Lock, ShieldCheck, Vote as VoteIcon } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { memberApi, type ElectionDetail, type ElectionSummary } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'

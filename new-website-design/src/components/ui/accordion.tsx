@@ -1,5 +1,5 @@
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
-import { Plus } from 'lucide-react'
+import { Plus } from './icons'
 import type { ReactNode } from 'react'
 
 export function Accordion({ items }: { items: { question: string; answer: ReactNode }[] }) {

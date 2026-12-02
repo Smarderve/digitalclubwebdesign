@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, ShieldAlert, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, ShieldAlert, Users } from '../../components/ui/icons'
 import { Alert, Badge } from '../../components/ui'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { Field, Input } from '../../components/ui/field'

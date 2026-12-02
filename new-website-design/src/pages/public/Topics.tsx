@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Layers } from 'lucide-react'
+import { ArrowRight, BookOpen, Layers } from '../../components/ui/icons'
 import { LEARNING_PATHS, SKILL_CATEGORIES } from '../../data/site'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { TopicsMasthead } from '../../components/site/mastheads'

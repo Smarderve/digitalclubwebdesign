@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Bell, BellOff, CheckCheck, ChevronRight } from 'lucide-react'
+import { ArrowLeft, Bell, BellOff, CheckCheck, ChevronRight } from '../../components/ui/icons'
 import { Link, useParams } from 'react-router-dom'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { CheckCircle2, Info, X, AlertCircle } from 'lucide-react'
+import { CheckCircle2, Info, X, AlertCircle } from '../components/ui/icons'
 import { cn } from '../lib/utils'
 
 type ToastTone = 'success' | 'info' | 'error'

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, Share2, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { Check, Copy, Share2, ThumbsDown, ThumbsUp } from '../../../components/ui/icons'
 import { cn } from '../../../lib/utils'
 import type { ChatMessage, MessageFeedback } from '../types'
 

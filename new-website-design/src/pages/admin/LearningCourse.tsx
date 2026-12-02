@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ArrowLeft, Plus } from '../../components/ui/icons'
 import { Alert } from '../../components/ui/misc'
 import { StatusText } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'

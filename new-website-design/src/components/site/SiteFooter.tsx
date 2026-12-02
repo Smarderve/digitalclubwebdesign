@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from '../ui/icons'
 import { SITE } from '../../data/site'
 import { useToast } from '../../context/ToastContext'
 import { Button } from '../ui/button'

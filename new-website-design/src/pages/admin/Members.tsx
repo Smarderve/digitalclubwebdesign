@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Download, Eye, RefreshCw, ShieldCheck, ShieldOff, UserMinus, UserRound } from 'lucide-react'
+import { ArrowLeft, Download, Eye, RefreshCw, ShieldCheck, ShieldOff, UserMinus, UserRound } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
 import {
   Alert,

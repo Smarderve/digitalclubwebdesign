@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Clock, Lock, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Clock, Lock, TriangleAlert } from '../../components/ui/icons'
 import { Alert } from '../../components/ui/misc'
 import { StatusText } from '../../components/ui/badge'
 import { Button, ButtonLink } from '../../components/ui/button'

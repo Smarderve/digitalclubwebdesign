@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { LockKeyhole } from 'lucide-react'
+import { LockKeyhole } from '../../components/ui/icons'
 import { Avatar } from '../../components/ui/misc'
 import { cn } from '../../lib/utils'
 import { FollowButton } from './FollowButton'

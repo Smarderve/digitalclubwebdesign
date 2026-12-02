@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { ArrowRight, CalendarDays, CheckCircle2, Clock, SlidersHorizontal, Sparkles, Trophy, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, CheckCircle2, Clock, SlidersHorizontal, Sparkles, Trophy, Users } from '../../components/ui/icons'
 import { memberApi, type CompetitionEntry } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'

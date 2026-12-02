@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ClipboardList, Clock, FileText, RefreshCw, Send, UserCheck } from 'lucide-react'
+import { ArrowRight, ClipboardList, Clock, FileText, RefreshCw, Send, UserCheck } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, EmptyState, Skeleton } from '../../components/ui'
 import { SmallStat, StatStrip } from './_shared'

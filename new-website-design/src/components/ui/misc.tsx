@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Info, SearchX, TriangleAlert } from 'lucide-react'
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Info, SearchX, TriangleAlert } from './icons'
 import { cn, initials } from '../../lib/utils'
 
 export function Avatar({

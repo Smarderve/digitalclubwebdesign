@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from '../ui/icons'
 import { cn } from '../../lib/utils'
 import { ButtonLink } from '../ui/button'
 import type { HeroMedia } from './hero'

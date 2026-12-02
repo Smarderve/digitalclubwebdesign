@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Check, Plus, QrCode, Search, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Check, Plus, QrCode, Search, Users } from '../../components/ui/icons'
 import { demoAdminEvents, demoRsvps, demoUsers, demoAdminStats } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, Dialog, DialogContent, EmptyState, Field, Input, Select, StatusBadge, TableWrap, TBody, TD, TH, THead, TR, Textarea } from '../../components/ui'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Award, Flame, Lock, Trophy } from 'lucide-react'
+import { Award, Flame, Lock, Trophy } from '../../components/ui/icons'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'

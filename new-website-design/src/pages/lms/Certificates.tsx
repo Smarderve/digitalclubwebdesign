@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, ExternalLink, ShieldCheck } from 'lucide-react'
+import { Award, ExternalLink, ShieldCheck } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
 import { StatusText } from '../../components/ui/badge'
 import { ButtonLink } from '../../components/ui/button'

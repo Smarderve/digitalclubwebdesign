@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, Github, Globe, Linkedin, LockKeyhole, Mail, Phone, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, Github, Globe, Linkedin, LockKeyhole, Mail, Phone, ShieldCheck } from '../../components/ui/icons'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'

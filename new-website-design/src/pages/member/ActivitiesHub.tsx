@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { Vote } from 'lucide-react'
+import { Vote } from '../../components/ui/icons'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { PageHeader } from '../../components/app/primitives'

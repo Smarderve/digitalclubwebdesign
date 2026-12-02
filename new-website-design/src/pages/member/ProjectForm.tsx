@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Save } from 'lucide-react'
+import { ArrowLeft, Save } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { memberApi } from '../../lib/memberApi'
 import type { MemberProject } from '../../lib/memberApi'

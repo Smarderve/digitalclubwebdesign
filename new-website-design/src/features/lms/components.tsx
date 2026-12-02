@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Award, BookOpen, BookOpenCheck, CheckCircle2, Clock, Lock, MonitorPlay, ShieldCheck } from 'lucide-react'
+import { Award, BookOpen, BookOpenCheck, CheckCircle2, Clock, Lock, MonitorPlay, ShieldCheck } from '../../components/ui/icons'
 import { cn } from '../../lib/utils'
 import { StatusText } from '../../components/ui/badge'
 import { Progress } from '../../components/ui/misc'

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Search, ShieldCheck, Users } from 'lucide-react'
+import { Search, ShieldCheck, Users } from '../../components/ui/icons'
 import { LEADERSHIP_STRUCTURE } from '../../data/site'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { LeadersMasthead } from '../../components/site/mastheads'

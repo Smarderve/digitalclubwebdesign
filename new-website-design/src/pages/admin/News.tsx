@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ExternalLink, Pencil, Plus, Trash2 } from '../../components/ui/icons'
 import { demoAdminNews } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Badge, Button, Card, ConfirmDialog, Dialog, DialogContent, Field, Input, Select, StatusBadge, Textarea } from '../../components/ui'

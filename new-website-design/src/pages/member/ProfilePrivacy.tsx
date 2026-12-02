@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Eye, Globe, LockKeyhole, Search, ShieldCheck } from 'lucide-react'
+import { Eye, Globe, LockKeyhole, Search, ShieldCheck } from '../../components/ui/icons'
 import { useAuth } from '../../context/AuthContext'
 import { ApiError } from '../../lib/api'
 import { memberApi, type PrivacySection, type PrivacySettings, type SelfProfile, type SocialMember } from '../../lib/memberApi'

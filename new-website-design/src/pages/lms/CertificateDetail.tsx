@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Award, Download, ExternalLink, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Award, Download, ExternalLink, ShieldCheck } from '../../components/ui/icons'
 import { Alert } from '../../components/ui/misc'
 import { Badge, StatusText } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'

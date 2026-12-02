@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Clock } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Clock } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
 import { Badge } from '../../components/ui/badge'
 import { Progress } from '../../components/ui/misc'

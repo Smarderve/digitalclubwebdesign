@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, GraduationCap, Search, UserRound, Users } from 'lucide-react'
+import { ArrowUpRight, GraduationCap, Search, UserRound, Users } from '../../components/ui/icons'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { DirectoryMasthead, MembersMasthead } from '../../components/site/mastheads'
 import { Alert, Badge, EmptyState } from '../../components/ui'

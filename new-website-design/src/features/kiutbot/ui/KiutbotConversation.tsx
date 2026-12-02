@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pencil, RefreshCw } from 'lucide-react'
+import { Pencil, RefreshCw } from '../../../components/ui/icons'
 import { cn } from '../../../lib/utils'
 import { KIUTBOT } from '../config'
 import { useKiutbot } from '../context'

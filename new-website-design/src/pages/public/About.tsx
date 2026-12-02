@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Award, Handshake } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, Handshake } from '../../components/ui/icons'
 import { ABOUT, ACHIEVEMENTS, LEADERSHIP_STRUCTURE, PARTNERS } from '../../data/site'
 import { JoinBand, LinkArrow, SectionHead } from '../../components/site/primitives'
 import { EditorialFigure, clubMedia } from '../../components/site/hero'

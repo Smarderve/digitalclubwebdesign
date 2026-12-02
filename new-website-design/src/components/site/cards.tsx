@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Calendar, MapPin } from 'lucide-react'
+import { ArrowUpRight, Calendar, MapPin } from '../ui/icons'
 import { cn, formatDate } from '../../lib/utils'
 import { Avatar, Badge } from '../ui'
 import type { Article } from '../../data/site'

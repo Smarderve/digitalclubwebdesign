@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarX2, ClipboardCheck, MailCheck, MapPin, ShieldCheck } from 'lucide-react'
+import { CalendarX2, ClipboardCheck, MailCheck, MapPin, ShieldCheck } from '../../components/ui/icons'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { EventsMasthead } from '../../components/site/mastheads'
 import { ButtonLink } from '../../components/ui/button'

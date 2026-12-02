@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Award, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, Award, CheckCircle2 } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
 import { Badge } from '../../components/ui/badge'
 import { ButtonLink } from '../../components/ui/button'

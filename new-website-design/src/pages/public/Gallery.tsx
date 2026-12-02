@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ImageIcon, Images, Upload } from 'lucide-react'
+import { ImageIcon, Images, Upload } from '../../components/ui/icons'
 import { SectionHead } from '../../components/site/primitives'
 import { GalleryMasthead } from '../../components/site/mastheads'
 import { Alert, Badge, EmptyState } from '../../components/ui'

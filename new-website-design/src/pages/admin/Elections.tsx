@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Plus, Vote } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Plus, Vote } from '../../components/ui/icons'
 import { demoAdminElections, demoElection, demoPositions } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, ConfirmDialog, DetailList, Dialog, DialogContent, EmptyState, Field, Input, Select, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger, TableWrap, TBody, TD, TH, THead, TR } from '../../components/ui'

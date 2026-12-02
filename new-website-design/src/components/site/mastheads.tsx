@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from '../ui/icons'
 import { LEARNING_PATHS } from '../../data/site'
 import { ButtonLink } from '../ui/button'
 

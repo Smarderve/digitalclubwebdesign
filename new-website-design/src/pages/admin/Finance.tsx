@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowDownRight, ArrowUpRight, Download, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowDownRight, ArrowUpRight, Download, Plus, Trash2 } from '../../components/ui/icons'
 import { demoFinancial } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, ConfirmDialog, Dialog, DialogContent, EmptyState, Field, Input, Select, StatusBadge, TableWrap, TBody, TD, TH, THead, TR } from '../../components/ui'

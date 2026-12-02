@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ExternalLink, Film, Image as ImageIcon, Plus, Trash2, Upload } from 'lucide-react'
+import { ExternalLink, Film, Image as ImageIcon, Plus, Trash2, Upload } from '../../components/ui/icons'
 import { demoGalleryItems } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Badge, Button, Card, ConfirmDialog, Dialog, DialogContent, Field, FileInput, Input, Select } from '../../components/ui'

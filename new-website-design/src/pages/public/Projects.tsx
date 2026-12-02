@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { FolderGit2, Search, SlidersHorizontal } from 'lucide-react'
+import { FolderGit2, Search, SlidersHorizontal } from '../../components/ui/icons'
 import { JoinBand, LinkArrow } from '../../components/site/primitives'
 import { ProjectsMasthead } from '../../components/site/mastheads'
 import { Alert, Badge, EmptyState } from '../../components/ui'

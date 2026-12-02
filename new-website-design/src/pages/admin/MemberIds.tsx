@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, IdCard, Printer, ScanLine, Search, ShieldAlert } from 'lucide-react'
+import { BadgeCheck, IdCard, Printer, ScanLine, Search, ShieldAlert } from '../../components/ui/icons'
 import { demoMemberIds } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, DetailList, EmptyState } from '../../components/ui'

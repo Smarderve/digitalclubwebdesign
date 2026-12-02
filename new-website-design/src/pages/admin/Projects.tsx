@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { ExternalLink, FolderGit2, Pencil, Trash2 } from 'lucide-react'
+import { ExternalLink, FolderGit2, Pencil, Trash2 } from '../../components/ui/icons'
 import { PROJECTS } from '../../data/site'
 import { demoMemberProjects } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'

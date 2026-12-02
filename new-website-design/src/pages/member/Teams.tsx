@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Crown, Search, Star, UserMinus, Users, X } from 'lucide-react'
+import { Check, Crown, Search, Star, UserMinus, Users, X } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { memberApi, type TeamMemberRow } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'

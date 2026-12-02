@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Volume2, VolumeX } from 'lucide-react'
+import { Volume2, VolumeX } from '../../../components/ui/icons'
 import { Switch } from '../../../components/ui/field'
 import { cn } from '../../../lib/utils'
 import { useKiutbot } from '../context'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, CheckCircle2, ClipboardCheck, Clock, MapPin, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, CheckCircle2, ClipboardCheck, Clock, MapPin, Users } from '../../components/ui/icons'
 import { ApiError, api } from '../../lib/api'
 import { memberApi, type SessionItem, type Timetable } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'

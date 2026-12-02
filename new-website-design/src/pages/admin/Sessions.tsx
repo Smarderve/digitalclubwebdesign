@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, CheckCircle2, Clock, FileText, Plus, Users } from 'lucide-react'
+import { CalendarDays, CheckCircle2, Clock, FileText, Plus, Users } from '../../components/ui/icons'
 import { demoSessions, demoSessionsReports } from '../../data/demo'
 import { PageHeader, SectionTitle } from '../../components/app/primitives'
 import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, Dialog, DialogContent, Field, Input, Select, StatusBadge, TableWrap, TBody, TD, TH, THead, TR, Textarea } from '../../components/ui'

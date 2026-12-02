@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Award, CheckCircle2, Search, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { Award, CheckCircle2, Search, ShieldAlert, ShieldCheck } from '../../components/ui/icons'
 import { Badge } from '../../components/ui/badge'
 import { Card, CardBody, CardHeader } from '../../components/ui/card'
 import { CertificateDemoNote, formatDate } from '../../features/lms/components'

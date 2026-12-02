@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Award, BookOpen, ClipboardList, Users } from 'lucide-react'
+import { Award, BookOpen, ClipboardList, Users } from '../../components/ui/icons'
 import { PageHeader, MetricRow, SectionTitle } from '../../components/app/primitives'
 import { Badge } from '../../components/ui/badge'
 import { Card, CardHeader } from '../../components/ui/card'

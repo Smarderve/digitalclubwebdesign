@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Eye, ShieldCheck, TriangleAlert, X } from 'lucide-react'
+import { Check, Eye, ShieldCheck, TriangleAlert, X } from '../../components/ui/icons'
 import { PageHeader, SectionTitle } from '../../components/app/primitives'
 import { Badge, Button, Card, CardBody, EmptyState, Pagination, TableWrap, TBody, TD, TH, THead, TR } from '../../components/ui'
 import { Segmented } from '../../components/ui/tabs'

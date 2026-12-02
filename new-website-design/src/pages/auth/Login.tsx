@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, Eye, EyeOff } from 'lucide-react'
+import { ArrowUpRight, Eye, EyeOff } from '../../components/ui/icons'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { Alert, Button, Field, Input } from '../../components/ui'
 import { Turnstile } from '../../components/auth/Turnstile'

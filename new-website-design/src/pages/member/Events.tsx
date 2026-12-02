@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, MapPin, Ticket } from 'lucide-react'
+import { CalendarDays, MapPin, Ticket } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { isPremiumFailure } from '../../lib/errors'
 import { useAppError } from '../../context/AppErrorContext'

@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
-import { Clock, Mail, MapPin, MessageSquare, Phone, Send, Users } from 'lucide-react'
+import { Clock, Mail, MapPin, MessageSquare, Phone, Send, Users } from '../../components/ui/icons'
 import { SITE } from '../../data/site'
 import { SectionHead } from '../../components/site/primitives'
 import { ContactMasthead } from '../../components/site/mastheads'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Eye, EyeOff } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Eye, EyeOff } from '../../components/ui/icons'
 import { Alert, Field, Input } from '../../components/ui'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { api, ApiError } from '../../lib/api'

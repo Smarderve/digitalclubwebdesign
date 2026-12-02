@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Eye, Plus, Save, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, Eye, Plus, Save, ShieldCheck } from '../../components/ui/icons'
 import { COURSES, YEARS } from '../../data/site'
 import { api, ApiError } from '../../lib/api'
 import type { ProfileCompletion, SelfProfile } from '../../lib/memberApi'

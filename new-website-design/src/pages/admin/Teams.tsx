@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, ShieldOff, Trophy, Users, X } from 'lucide-react'
+import { ArrowLeft, Check, ShieldOff, Trophy, Users, X } from '../../components/ui/icons'
 import { demoTeam, demoTeams } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, ConfirmDialog, DetailList, EmptyState, StatusBadge, TableWrap, TBody, TD, TH, THead, TR } from '../../components/ui'

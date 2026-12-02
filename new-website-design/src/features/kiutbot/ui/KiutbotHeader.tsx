@@ -1,4 +1,4 @@
-import { Minus, X } from 'lucide-react'
+import { Minus, X } from '../../../components/ui/icons'
 import { cn } from '../../../lib/utils'
 import { useKiutbot } from '../context'
 import type { ConnectionState } from '../types'

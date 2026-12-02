@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, BookOpenCheck, CalendarDays, Github, Globe, Linkedin, LockKeyhole, Trophy, UserRound } from 'lucide-react'
+import { ArrowLeft, BookOpenCheck, CalendarDays, Github, Globe, Linkedin, LockKeyhole, Trophy, UserRound } from '../../components/ui/icons'
 import { PageNotFoundInline } from '../../components/site/primitives'
 import { Alert, Avatar, Badge, Card, CardBody, CardHeader, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'

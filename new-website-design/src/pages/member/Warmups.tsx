@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, ListChecks, Lock, Timer, Trophy, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, ListChecks, Lock, Timer, Trophy, X } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import {
   memberApi,

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, BarChart3, Clock, Eye, ListChecks, Plus, Send, Settings2, Sparkles } from 'lucide-react'
+import { ArrowLeft, BarChart3, Clock, Eye, ListChecks, Plus, Send, Settings2, Sparkles } from '../../components/ui/icons'
 import { demoQuizAnalytics, demoQuizQuestions, demoQuizzes } from '../../data/demo'
 import { PageHeader, SectionTitle } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, ConfirmDialog, DetailList, EmptyState, Field, Input, Select, StatusBadge, Switch, Tabs, TabsContent, TabsList, TabsTrigger, TableWrap, TBody, TD, TH, THead, TR, Textarea } from '../../components/ui'

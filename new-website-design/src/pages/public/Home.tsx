@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from '../../components/ui/icons'
 import type { Article } from '../../data/site'
 import { BENEFITS, LEARNING_PATHS, SKILL_CATEGORIES } from '../../data/site'
 import { ButtonLink } from '../../components/ui/button'

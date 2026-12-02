@@ -8,7 +8,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Wallet,
-} from 'lucide-react'
+} from '../../components/ui/icons'
 import { memberApi, type MembershipConfig, type MembershipPayment, type MembershipPaymentMethod } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ApiError } from '../../lib/api'

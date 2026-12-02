@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, BookOpenCheck, CalendarDays, Crown, Flame, Medal, Trophy, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpenCheck, CalendarDays, Crown, Flame, Medal, Trophy, Users } from '../../components/ui/icons'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'

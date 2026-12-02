@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AlertCircle, RefreshCw } from 'lucide-react'
+import { AlertCircle, RefreshCw } from '../ui/icons'
 import { Button } from '../ui/button'
 import { Card, CardBody, EmptyState, Skeleton } from '../ui'
 

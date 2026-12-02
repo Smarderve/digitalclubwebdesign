@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Download, ExternalLink, IdCard, RefreshCw, ShieldCheck } from 'lucide-react'
+import { Download, ExternalLink, IdCard, RefreshCw, ShieldCheck } from '../../components/ui/icons'
 import { SITE } from '../../data/site'
 import { ApiError } from '../../lib/api'
 import { memberApi } from '../../lib/memberApi'

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Search, Users, X } from 'lucide-react'
+import { Check, Search, Users, X } from '../../components/ui/icons'
 import { useAuth } from '../../context/AuthContext'
 import { memberApi, type FollowRequest, type SocialMember } from '../../lib/memberApi'
 import { ApiError } from '../../lib/api'

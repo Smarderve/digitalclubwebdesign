@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Check, ClipboardList, Download, X } from 'lucide-react'
+import { Check, ClipboardList, Download, X } from '../../components/ui/icons'
 import { demoRsvps } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, Card, ConfirmDialog, StatusBadge } from '../../components/ui'

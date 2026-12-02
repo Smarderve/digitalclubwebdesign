@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarCheck, CheckCircle2, FileCheck2, ShieldCheck, Vote } from 'lucide-react'
+import { ArrowLeft, CalendarCheck, CheckCircle2, FileCheck2, ShieldCheck, Vote } from '../../components/ui/icons'
 import { LEADERSHIP_STRUCTURE } from '../../data/site'
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { ElectionsMasthead } from '../../components/site/mastheads'

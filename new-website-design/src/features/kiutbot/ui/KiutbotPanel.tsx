@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowUpRight, X } from '../../../components/ui/icons'
 import { cn } from '../../../lib/utils'
 import { useKiutbot } from '../context'
 import { KiutbotComposer } from './KiutbotComposer'

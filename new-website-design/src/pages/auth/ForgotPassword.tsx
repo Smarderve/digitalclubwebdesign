@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, MailCheck } from 'lucide-react'
+import { ArrowLeft, MailCheck } from '../../components/ui/icons'
 import { Alert, Field, Input } from '../../components/ui'
 import { Button } from '../../components/ui/button'
 import { Turnstile } from '../../components/auth/Turnstile'

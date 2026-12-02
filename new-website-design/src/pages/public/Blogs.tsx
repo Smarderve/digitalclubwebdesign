@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowUpRight, PenLine, Search } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, PenLine, Search } from '../../components/ui/icons'
 import type { Article } from '../../data/site'
 import { POPULAR_TOPICS } from '../../data/site'
 import { PageNotFoundInline, TypeCover } from '../../components/site/primitives'

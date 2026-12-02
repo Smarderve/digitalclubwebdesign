@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, BookMarked, FileText, Github, Library, MonitorPlay, Search, Wrench } from 'lucide-react'
+import { ArrowUpRight, BookMarked, FileText, Github, Library, MonitorPlay, Search, Wrench } from '../../components/ui/icons'
 import { SectionHead } from '../../components/site/primitives'
 import { LearnMasthead } from '../../components/site/mastheads'
 import { EmptyState } from '../../components/ui'

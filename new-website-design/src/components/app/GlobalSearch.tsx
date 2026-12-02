@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowRight, Search, X } from 'lucide-react'
+import { ArrowRight, Search, X } from '../ui/icons'
 import { Avatar, Skeleton } from '../ui/misc'
 import { publicApi, type PublicSearchResult } from '../../lib/publicApi'
 import type { MemberSearchItem } from '../../features/social/types'

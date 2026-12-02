@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Award, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Award, Pencil, Plus, Trash2 } from '../../components/ui/icons'
 import { demoAdminMembers, demoAdminTrophies, demoRewardHistory } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Badge, Button, ButtonLink, Card, CardHeader, ConfirmDialog, Dialog, DialogContent, Field, Input, Select, Textarea } from '../../components/ui'

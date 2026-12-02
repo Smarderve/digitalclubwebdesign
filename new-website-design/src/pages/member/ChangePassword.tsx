@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Eye, EyeOff, KeyRound } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, KeyRound } from '../../components/ui/icons'
 import { useState } from 'react'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Card, CardBody, CardHeader, Field, Input } from '../../components/ui'

@@ -1,4 +1,4 @@
-import { Check, RefreshCw } from 'lucide-react'
+import { Check, RefreshCw } from '../ui/icons'
 import { Button, Card, CardBody, CardHeader } from '../ui'
 import {
   ACCENTS,

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { Plus } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
 import { Badge } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'

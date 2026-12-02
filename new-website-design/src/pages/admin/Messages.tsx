@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Mail, MessageSquare, Send, Users } from 'lucide-react'
+import { ArrowLeft, Mail, MessageSquare, Send, Users } from '../../components/ui/icons'
 import { demoMessages, demoUsers } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, DetailList, Dialog, DialogContent, EmptyState, Field, Input, Select, StatusText, TableWrap, TBody, TD, TH, THead, TR, Textarea } from '../../components/ui'

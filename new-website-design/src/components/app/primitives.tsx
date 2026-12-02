@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Search } from 'lucide-react'
+import { Search } from '../ui/icons'
 import { cn } from '../../lib/utils'
 import { Breadcrumbs } from '../ui/misc'
 import { Input } from '../ui/field'

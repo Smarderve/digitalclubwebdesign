@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Download, Mail, MailX, Send, Users } from 'lucide-react'
+import { Download, Mail, MailX, Send, Users } from '../../components/ui/icons'
 import { demoNewsletter } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, Card, CardHeader, Dialog, DialogContent, EmptyState, Field, Input, Textarea } from '../../components/ui'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Clock, ListChecks, Plus, Send, Sparkles, Trash2, Wand2 } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Clock, ListChecks, Plus, Send, Sparkles, Trash2, Wand2 } from '../../components/ui/icons'
 import { demoQuizQuestions, demoQuizzes } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, ConfirmDialog, Dialog, DialogContent, EmptyState, Field, Input, Select, StatusBadge, Textarea } from '../../components/ui'

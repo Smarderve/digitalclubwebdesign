@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Newspaper } from 'lucide-react'
+import { ArrowLeft, Newspaper } from '../../components/ui/icons'
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { NewsMasthead } from '../../components/site/mastheads'
 import { Alert, Badge, EmptyState } from '../../components/ui'

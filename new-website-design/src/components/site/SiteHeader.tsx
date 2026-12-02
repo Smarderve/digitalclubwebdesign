@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowUpRight, ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, UserPlus, UserRound, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, UserPlus, UserRound, X } from '../ui/icons'
 import { cn } from '../../lib/utils'
 import { useAuth, homeForRole } from '../../context/AuthContext'
 import { Button, ButtonLink } from '../ui/button'

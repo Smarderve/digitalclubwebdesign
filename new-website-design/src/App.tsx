@@ -54,7 +54,7 @@ import {
   Users,
   Vote,
   Wallet,
-} from 'lucide-react'
+} from './components/ui/icons'
 import { Home } from './pages/public/Home'
 import { About } from './pages/public/About'
 import { Projects } from './pages/public/Projects'

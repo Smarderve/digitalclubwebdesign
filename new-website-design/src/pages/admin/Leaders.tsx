@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Users } from '../../components/ui/icons'
 import { LEADERS } from '../../data/site'
 import { PageHeader } from '../../components/app/primitives'
 import { Badge, Button, Card, ConfirmDialog, Dialog, DialogContent, EmptyState, Field, Input, Select, TableWrap, TBody, TD, TH, THead, TR } from '../../components/ui'

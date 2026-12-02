@@ -1,4 +1,4 @@
-import { Check, Clock, LockKeyhole, UserPlus } from 'lucide-react'
+import { Check, Clock, LockKeyhole, UserPlus } from '../../components/ui/icons'
 import { useEffect, useState } from 'react'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { cn } from '../../lib/utils'

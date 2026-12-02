@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { BadgeCheck, QrCode, Search, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { BadgeCheck, QrCode, Search, ShieldAlert, ShieldCheck } from '../../components/ui/icons'
 import { Alert, Avatar, Badge } from '../../components/ui'
 import { Button } from '../../components/ui/button'
 import { Field, Input } from '../../components/ui/field'

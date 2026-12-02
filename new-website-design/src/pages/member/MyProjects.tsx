@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { FolderGit2, Github, MoreHorizontal, Pencil, Plus, Send, Trash2 } from 'lucide-react'
+import { FolderGit2, Github, MoreHorizontal, Pencil, Plus, Send, Trash2 } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'

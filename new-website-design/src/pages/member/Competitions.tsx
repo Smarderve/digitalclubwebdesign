@@ -11,7 +11,7 @@ import {
   Send,
   Trophy,
   Users,
-} from 'lucide-react'
+} from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { isPremiumFailure } from '../../lib/errors'
 import { useAppError } from '../../context/AppErrorContext'

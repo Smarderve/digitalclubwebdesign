@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Layers, Plus, Power } from 'lucide-react'
+import { Layers, Plus, Power } from '../../components/ui/icons'
 import { demoTechnologies } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, Card, Dialog, DialogContent, Field, Input, Select, Textarea } from '../../components/ui'

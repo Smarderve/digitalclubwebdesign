@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowRight, ArrowUpRight, LayoutDashboard } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, LayoutDashboard } from '../ui/icons'
 import { ButtonLink } from '../ui/button'
 import { clubMedia, media, type HeroMedia } from './hero'
 import { homeForRole, useAuth } from '../../context/AuthContext'
