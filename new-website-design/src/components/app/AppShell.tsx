@@ -6,7 +6,6 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
-  Eye,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -198,8 +197,18 @@ function NavRail({
  * theme (the same preference store the full Settings page uses) and links to
  * the complete page only through its final Settings destination.
  */
-function QuickSettingsPanel({ settingsTarget, onNavigate }: { settingsTarget: string; onNavigate: () => void }) {
+function QuickSettingsPanel({
+  settingsTarget,
+  onNavigate,
+  preview,
+}: {
+  settingsTarget: string
+  onNavigate: () => void
+  preview?: { role: 'member' | 'admin'; name: string; email: string }
+}) {
   const { preferences, setTheme, update } = usePreferences()
+  const lms = useLms()
+  const { push } = useToast()
   const dark = THEMES.find((theme) => theme.id === preferences.theme)?.dark ?? false
 
   return (
@@ -261,6 +270,75 @@ function QuickSettingsPanel({ settingsTarget, onNavigate }: { settingsTarget: st
         </div>
       </div>
 
+      {/* The demonstration controls live here now that the top bar carries no
+          demo affordance. They are a label and a local store, never a session. */}
+      <div className="mt-2 rounded-lg border border-line p-2">
+        <p className="px-1 pb-1 text-[0.625rem] font-semibold text-ink-400">Demo data</p>
+        <div className="grid gap-0.5">
+          <Link
+            to="/preview/member"
+            onClick={onNavigate}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[0.75rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+          >
+            <LayoutDashboard size={14} aria-hidden />
+            Member preview
+          </Link>
+          <Link
+            to="/preview/admin"
+            onClick={onNavigate}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[0.75rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+          >
+            <ShieldCheck size={14} aria-hidden />
+            Admin preview
+          </Link>
+        </div>
+        <label className="mt-0.5 block px-2 text-[0.6875rem] font-medium text-ink-600">
+          Learning Hub learner
+          <Select
+            value={lms.activeLearnerId}
+            onChange={(event) => lmsActions.setActiveLearner(event.target.value)}
+            aria-label="Learning Hub demo learner"
+            className="mt-1 h-8 text-[0.75rem]"
+          >
+            {lms.members.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.name} — {member.plan}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            resetDemoState()
+            onNavigate()
+            push({ tone: 'success', title: 'Learning Hub demo data reset' })
+          }}
+          className="mt-1 flex w-full items-center rounded-md px-2 py-1.5 text-left text-[0.75rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+        >
+          Reset learning demo data
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            resetDemoState()
+            window.location.reload()
+          }}
+          className="flex w-full items-center rounded-md px-2 py-1.5 text-left text-[0.75rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+        >
+          Reset demo state
+        </button>
+        {preview ? (
+          <Link
+            to="/"
+            onClick={onNavigate}
+            className="flex items-center rounded-md px-2 py-1.5 text-[0.75rem] font-medium text-ink-500 transition-colors hover:bg-nav-hover hover:text-ink-950"
+          >
+            Exit preview
+          </Link>
+        ) : null}
+      </div>
+
       <Link
         to={settingsTarget}
         data-quick-settings
@@ -306,7 +384,6 @@ export function AppShell({
   const location = useLocation()
   const navigate = useNavigate()
   const { push } = useToast()
-  const lms = useLms()
   /* Re-apply the stored theme on entry, so a visit to the public site cannot
      leave the dashboard in the day/night palette. */
   usePreferences()
@@ -318,7 +395,6 @@ export function AppShell({
   const isSidebarVisible = useMediaQuery('(min-width: 768px)')
   const [quickOpen, setQuickOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
-  const [demoOpen, setDemoOpen] = useState(false)
   const quickPanelRef = useRef<HTMLDivElement | null>(null)
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -527,7 +603,7 @@ export function AppShell({
               ref={quickPanelRef}
               className="absolute bottom-0 left-full z-50 ml-3 w-[300px] max-w-[calc(100vw-2rem)]"
             >
-              <QuickSettingsPanel settingsTarget={settingsTarget} onNavigate={() => setQuickOpen(false)} />
+              <QuickSettingsPanel settingsTarget={settingsTarget} onNavigate={() => setQuickOpen(false)} preview={preview} />
             </div>
           ) : null}
         </div>
@@ -596,99 +672,6 @@ export function AppShell({
                 </span>
               ) : null}
             </Link>
-
-            {/* One discoverable place for every demonstration control: the
-                previews, the simulated Learning Hub learner and both resets.
-                It is a label and a local store only — never a session. */}
-            <Dialog.Root open={demoOpen} onOpenChange={setDemoOpen}>
-              <Dialog.Trigger asChild>
-                <button
-                  type="button"
-                  className="rail-block inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.75rem] font-semibold text-ink-600 transition-colors hover:text-ink-950 sm:h-14"
-                  aria-label="Demo controls"
-                >
-                  <Eye className="h-4 w-4" aria-hidden />
-                  <span className="hidden sm:inline">Demo</span>
-                </button>
-              </Dialog.Trigger>
-              <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 z-[75] bg-ink-950/20" />
-                <Dialog.Content
-                  aria-describedby={undefined}
-                  className="fixed right-3 top-20 z-[80] w-[min(92vw,300px)] rounded-xl border border-line bg-surface p-1.5 text-ink-700 shadow-float focus:outline-none sm:right-4"
-                >
-                  <Dialog.Title className="px-2.5 py-2 text-[0.8125rem] font-semibold text-ink-900">
-                    Demo controls
-                  </Dialog.Title>
-                  <p className="px-2.5 pb-2 text-[0.6875rem] leading-4 text-ink-500">
-                    Sample records stay in this browser. Nothing here changes club data.
-                  </p>
-                  <Link
-                    to="/preview/member"
-                    onClick={() => setDemoOpen(false)}
-                    className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
-                  >
-                    <LayoutDashboard size={15} aria-hidden />
-                    Member preview
-                  </Link>
-                  <Link
-                    to="/preview/admin"
-                    onClick={() => setDemoOpen(false)}
-                    className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
-                  >
-                    <ShieldCheck size={15} aria-hidden />
-                    Admin preview
-                  </Link>
-                  <span aria-hidden className="mx-1.5 my-1 block h-px bg-line" />
-                  <label className="block px-2.5 py-1.5 text-[0.75rem] font-medium text-ink-600">
-                    Learning Hub learner
-                    <Select
-                      value={lms.activeLearnerId}
-                      onChange={(event) => lmsActions.setActiveLearner(event.target.value)}
-                      aria-label="Learning Hub demo learner"
-                      className="mt-1 h-8 text-[0.75rem]"
-                    >
-                      {lms.members.map((member) => (
-                        <option key={member.id} value={member.id}>
-                          {member.name} — {member.plan}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetDemoState()
-                      setDemoOpen(false)
-                      push({ tone: 'success', title: 'Learning Hub demo data reset' })
-                    }}
-                    className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
-                  >
-                    Reset learning demo data
-                  </button>
-                  <span aria-hidden className="mx-1.5 my-1 block h-px bg-line" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetDemoState()
-                      window.location.reload()
-                    }}
-                    className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
-                  >
-                    Reset demo state
-                  </button>
-                  {preview ? (
-                    <Link
-                      to="/"
-                      onClick={() => setDemoOpen(false)}
-                      className="flex items-center rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-500 transition-colors hover:bg-nav-hover hover:text-ink-950"
-                    >
-                      Exit preview
-                    </Link>
-                  ) : null}
-                </Dialog.Content>
-              </Dialog.Portal>
-            </Dialog.Root>
 
             <Dropdown>
               <DropdownTrigger asChild>
@@ -819,7 +802,7 @@ export function AppShell({
             ref={quickPanelRef}
             className="fixed inset-x-3 bottom-3 z-[80] max-h-[calc(100dvh-1.5rem)] overflow-y-auto scrollbar-thin md:hidden"
           >
-            <QuickSettingsPanel settingsTarget={settingsTarget} onNavigate={() => setQuickOpen(false)} />
+            <QuickSettingsPanel settingsTarget={settingsTarget} onNavigate={() => setQuickOpen(false)} preview={preview} />
           </div>
         </>
       ) : null}
