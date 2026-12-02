@@ -139,7 +139,7 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
                   <article key={event.id} className="rounded-lg border border-line bg-surface">
                     <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
                       <div className="flex w-[64px] shrink-0 flex-col items-center justify-center rounded-md border border-line bg-canvas py-2">
-                        <span className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-400">
+                        <span className="text-[0.6875rem] font-medium text-ink-400">
                           {startsAt.toLocaleString('en-GB', { month: 'short' })}
                         </span>
                         <span className="text-[1.25rem] font-semibold leading-tight tabular text-ink-900">

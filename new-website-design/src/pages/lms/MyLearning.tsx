@@ -31,15 +31,15 @@ export function MyLearning() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-lg border border-line bg-surface p-4">
-          <p className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">In progress</p>
+          <p className="text-[0.6875rem] text-ink-400">In progress</p>
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-950">{active.length}</p>
         </div>
         <div className="rounded-lg border border-line bg-surface p-4">
-          <p className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">Completed courses</p>
+          <p className="text-[0.6875rem] text-ink-400">Completed courses</p>
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-950">{completed.length}</p>
         </div>
         <div className="rounded-lg border border-line bg-surface p-4">
-          <p className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">Valid certificates</p>
+          <p className="text-[0.6875rem] text-ink-400">Valid certificates</p>
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-950">
             {lms.certificates.filter((certificate) => certificate.memberId === learner.id && certificate.status === 'valid').length}
           </p>

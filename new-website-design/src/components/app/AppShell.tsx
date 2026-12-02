@@ -169,7 +169,7 @@ function NavRail({
           {section.label && !collapsed ? (
             <p
               className={cn(
-                'px-3 pb-1 text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-ink-400',
+                'px-3 pb-1 text-[0.625rem] font-semibold text-ink-400',
                 sectionIndex === 0 ? 'pt-1' : 'pt-3',
               )}
             >
@@ -212,7 +212,7 @@ function QuickSettingsPanel({ settingsTarget, onNavigate }: { settingsTarget: st
       <p className="px-1 text-[0.8125rem] font-semibold text-ink-950">Quick settings</p>
 
       <div className="mt-2.5 rounded-lg border border-line p-2">
-        <p className="px-1 pb-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Appearance</p>
+        <p className="px-1 pb-1.5 text-[0.625rem] font-semibold text-ink-400">Appearance</p>
         <div role="group" aria-label="Appearance" className="grid grid-cols-2 gap-1">
           {(['light', 'dark'] as const).map((mode) => {
             const active = dark === (mode === 'dark')
@@ -704,7 +704,7 @@ export function AppShell({
                 <div className="px-2.5 py-2">
                   <p className="text-[0.8125rem] font-semibold text-ink-900">{preview?.name ?? user?.name}</p>
                   <p className="truncate text-[0.6875rem] text-ink-500">{preview?.email ?? user?.email}</p>
-                  <p className="mt-1 text-[0.625rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
+                  <p className="mt-1 text-[0.625rem] font-semibold text-ink-400">
                     {areaLabel}
                   </p>
                 </div>

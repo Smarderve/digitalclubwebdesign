@@ -252,7 +252,7 @@ export function GlobalSearch({
                 return (
                   <section key={group} aria-label="Member results" className="px-2 py-1.5">
                     <div className="flex items-baseline justify-between gap-2 px-2 py-1.5">
-                      <p className="text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-ink-400">Members</p>
+                      <p className="text-[0.625rem] font-semibold text-ink-400">Members</p>
                       {!loading && !memberError && memberTotal > 0 ? (
                         <p className="text-[0.625rem] tabular text-ink-400">{memberTotal} found</p>
                       ) : null}
@@ -330,7 +330,7 @@ export function GlobalSearch({
               if (!items.length) return null
               return (
                 <section key={group} aria-label={`${group} results`} className="px-2 py-1.5">
-                  <p className="px-2 pb-1 pt-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-ink-400">
+                  <p className="px-2 pb-1 pt-1.5 text-[0.625rem] font-semibold text-ink-400">
                     {group}
                   </p>
                   <ul>
@@ -366,7 +366,7 @@ export function GlobalSearch({
                                 <span className="mt-0.5 block truncate text-[0.75rem] text-ink-500">{item.description}</span>
                               ) : null}
                             </span>
-                            <span className="shrink-0 text-[0.625rem] uppercase tracking-[0.08em] text-ink-300">
+                            <span className="shrink-0 text-[0.625rem] text-ink-300">
                               {item.kind === 'setting' ? 'Setting' : item.kind === 'content' ? 'Open' : 'Page'}
                             </span>
                           </button>

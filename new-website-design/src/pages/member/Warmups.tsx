@@ -265,7 +265,7 @@ export function WarmupDetail() {
                   },
                 ].map((item) => (
                   <div key={item.label}>
-                    <p className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">{item.label}</p>
+                    <p className="text-[0.6875rem] text-ink-400">{item.label}</p>
                     <p className="mt-1 text-[0.8125rem] font-medium tabular text-ink-900">{item.value}</p>
                   </div>
                 ))}
@@ -513,7 +513,7 @@ export function WarmupTake() {
     <div className="mx-auto max-w-[760px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-400">{quiz.title}</p>
+          <p className="text-[0.6875rem] font-medium text-ink-400">{quiz.title}</p>
           <h1 className="mt-0.5 text-[1.25rem] font-semibold tracking-[-0.01em] text-ink-950">
             Question {index + 1} of {questions.length}
           </h1>

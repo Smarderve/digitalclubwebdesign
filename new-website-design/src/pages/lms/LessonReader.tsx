@@ -140,7 +140,7 @@ export function LessonReader() {
 
             {lesson.resources.length ? (
               <div className="rounded-md border border-line bg-surface-2/40 p-4">
-                <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Resources</h2>
+                <h2 className="text-[0.75rem] font-semibold text-ink-400">Resources</h2>
                 <ul className="mt-2 space-y-1.5">
                   {lesson.resources.map((resource) => (
                     <li key={resource.label}>
@@ -169,7 +169,7 @@ export function LessonReader() {
 
             {lesson.knowledgeCheck ? (
               <section aria-label="Knowledge check" className="rounded-md border border-line p-4">
-                <h2 className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Knowledge check</h2>
+                <h2 className="text-[0.75rem] font-semibold text-ink-400">Knowledge check</h2>
                 <p className="mt-2 text-[0.875rem] font-medium text-ink-900">{lesson.knowledgeCheck.prompt}</p>
                 <div className="mt-3 space-y-1.5">
                   {lesson.knowledgeCheck.options.map((option, index) => (

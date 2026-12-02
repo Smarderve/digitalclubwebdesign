@@ -36,7 +36,7 @@ export function AdminSessions() {
       <div className="rounded-lg border border-brand-200 bg-brand-50/50 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-brand-800">Current week</p>
+            <p className="text-[0.6875rem] font-semibold text-brand-800">Current week</p>
             <p className="mt-1 text-[1.0625rem] font-semibold text-ink-950">{demoSessions.week.label} — {demoSessions.week.theme}</p>
             <p className="mt-0.5 text-[0.75rem] text-ink-600">
               {formatDate(demoSessions.week.start)} to {formatDate(demoSessions.week.end)} · {sessions.length} sessions

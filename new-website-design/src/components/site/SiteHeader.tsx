@@ -355,7 +355,7 @@ export function SiteHeader() {
                 </div>
                 {groups.map((group) => (
                   <div key={group.label}>
-                    <p className="mb-1 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">{group.label}</p>
+                    <p className="mb-1 text-[0.6875rem] font-semibold text-ink-400">{group.label}</p>
                     <div className="divide-y divide-line border-y border-line">
                       {group.items.map((item) => (
                         <Link

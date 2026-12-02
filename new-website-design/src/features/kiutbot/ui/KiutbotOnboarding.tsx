@@ -63,7 +63,7 @@ export function KiutbotOnboarding({
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor={`kiutbot-${step}`}
-            className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-500"
+            className="text-[0.6875rem] font-semibold text-ink-500"
           >
             {step === 'name' ? 'Your name' : 'Email or phone'}
           </label>

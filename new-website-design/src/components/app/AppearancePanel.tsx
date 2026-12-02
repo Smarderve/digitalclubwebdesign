@@ -84,7 +84,7 @@ export function AppearancePanel() {
           {(['light', 'dark'] as const).map((group) => (
             <div key={group}>
               <div className="mb-2.5 flex items-center gap-2">
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-500">
+                <p className="text-[0.6875rem] font-semibold text-ink-500">
                   {group === 'light' ? 'Light' : 'Dark'}
                 </p>
                 <span aria-hidden className="h-px flex-1 bg-line" />
@@ -210,7 +210,7 @@ export function AppearancePanel() {
             </label>
             <div className="min-w-0 flex-1">
               <p className="text-[0.8125rem] font-medium text-ink-900">Custom colour</p>
-              <p className="font-mono text-[0.7rem] uppercase tracking-wide text-ink-500">
+              <p className="font-mono text-[0.7rem] tracking-wide text-ink-500">
                 {preferences.customAccent}
               </p>
             </div>

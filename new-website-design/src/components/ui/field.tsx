@@ -25,7 +25,7 @@ export function Field({ label, htmlFor, hint, error, required, children, classNa
           {label}
           {required ? <span className="ml-0.5 text-danger">*</span> : null}
         </label>
-        {optional ? <span className="text-[0.6875rem] uppercase tracking-wide text-ink-400">Optional</span> : null}
+        {optional ? <span className="text-[0.6875rem] tracking-wide text-ink-400">Optional</span> : null}
       </div>
       {children}
       {hint && !error ? (

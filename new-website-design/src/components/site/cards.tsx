@@ -11,7 +11,7 @@ export function ArticleCard({ article, index }: { article: Article; index?: numb
       to={`/blogs/${article.slug}`}
       className="group grid gap-4 border-b border-line py-6 transition-colors first:pt-0 hover:bg-ink-50/40 sm:grid-cols-[92px_1fr_auto] sm:items-start sm:gap-6 sm:px-2"
     >
-      <div className="flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-400 sm:block">
+      <div className="flex items-center gap-2 text-[0.6875rem] font-medium text-ink-400 sm:block">
         <span className="text-brand-700">{article.category}</span>
         {typeof index === 'number' ? <span className="tabular sm:mt-1 sm:block">No. {String(index + 1).padStart(2, '0')}</span> : null}
       </div>
@@ -65,7 +65,7 @@ export function ProjectFeature({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="green">Featured</Badge>
-            <span className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">KIUT Digital Club</span>
+            <span className="text-[0.6875rem] text-ink-400">KIUT Digital Club</span>
           </div>
           <h3 className="mt-3 text-h2 text-ink-950">{title}</h3>
           <p className="mt-2 text-[0.9375rem] leading-7 text-ink-600">{summary}</p>
@@ -84,7 +84,7 @@ export function ProjectFeature({
             <dl className="mb-5 grid grid-cols-2 gap-y-3 border-y border-line py-3 sm:grid-cols-4">
               {metrics.map((metric) => (
                 <div key={metric.label}>
-                  <dt className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">{metric.label}</dt>
+                  <dt className="text-[0.625rem] text-ink-400">{metric.label}</dt>
                   <dd className="mt-0.5 text-[0.9375rem] font-semibold tabular text-ink-900">{metric.value}</dd>
                 </div>
               ))}
@@ -134,7 +134,7 @@ export function EventRow({
         <p className="text-[1.75rem] font-semibold leading-none tracking-tight text-ink-950 tabular">
           {dateValue.toLocaleDateString('en-GB', { day: '2-digit' })}
         </p>
-        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-500 sm:mt-1">
+        <p className="text-[0.6875rem] font-semibold text-ink-500 sm:mt-1">
           {dateValue.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
         </p>
         {time ? <p className="mt-1 text-[0.75rem] text-ink-400 tabular">{time}</p> : null}

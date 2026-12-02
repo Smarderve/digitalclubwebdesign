@@ -127,7 +127,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
         <div className="min-w-0 space-y-6">
           {profile.interests.length ? (
             <section>
-              <h2 className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Technical interests</h2>
+              <h2 className="text-[0.6875rem] font-semibold text-ink-400">Technical interests</h2>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {profile.interests.map((interest) => (
                   <li key={interest} className="rounded-[3px] border border-line bg-surface px-2 py-1 text-[0.75rem] text-ink-700">
@@ -139,7 +139,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
           ) : null}
 
           <section>
-            <h2 className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Published projects</h2>
+            <h2 className="text-[0.6875rem] font-semibold text-ink-400">Published projects</h2>
             {profile.projects.length ? (
               <ul className="mt-2 divide-y divide-line border-y border-line">
                 {profile.projects.map((project) => (
@@ -159,7 +159,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
           </section>
 
           <section>
-            <h2 className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Recognition</h2>
+            <h2 className="text-[0.6875rem] font-semibold text-ink-400">Recognition</h2>
             {profile.achievements.length ? (
               <ul className="mt-2 space-y-2">
                 {profile.achievements.map((achievement) => (

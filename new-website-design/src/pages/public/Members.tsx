@@ -91,7 +91,7 @@ export function Members() {
           />
           <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <div className="min-w-0 rounded-lg border border-line bg-surface p-5">
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Available figures</p>
+              <p className="text-[0.6875rem] font-semibold text-ink-400">Available figures</p>
               <div className="mt-3 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3">
                 {[
                   { label: 'Members', value: stats.data ? String(stats.data.members.total) : '—' },

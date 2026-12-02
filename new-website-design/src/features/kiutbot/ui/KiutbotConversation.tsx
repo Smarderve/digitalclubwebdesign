@@ -118,7 +118,7 @@ export function KiutbotConversation({ onboardingStep }: { onboardingStep: 'name'
             return (
               <div key={message.id}>
                 {showTime ? (
-                  <p className="py-1.5 text-center text-[0.625rem] font-medium uppercase tracking-[0.08em] text-ink-400">
+                  <p className="py-1.5 text-center text-[0.625rem] font-medium text-ink-400">
                     {messageTime(message.at)}
                   </p>
                 ) : null}

@@ -74,7 +74,7 @@ export function KiutbotSoundMenu() {
           aria-label="Chat sounds"
           className="absolute right-0 top-[calc(100%+0.375rem)] z-20 w-[15rem] rounded-lg border border-line bg-surface p-3 shadow-pop"
         >
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
+          <p className="text-[0.6875rem] font-semibold text-ink-400">
             Chat sounds
           </p>
           <div className="mt-2.5 space-y-3">

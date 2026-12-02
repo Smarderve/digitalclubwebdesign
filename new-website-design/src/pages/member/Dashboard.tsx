@@ -4,7 +4,7 @@ import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
-import { Badge, Card, CardBody, CardHeader, Progress, StatusBadge } from '../../components/ui'
+import { Card, CardBody, Progress, StatusBadge } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { formatDate, formatDayMonth } from '../../lib/utils'
 
@@ -111,10 +111,13 @@ export function MemberDashboard() {
       </Card>
 
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[1.45fr_0.9fr]">
-        <div className="min-w-0 space-y-5">
-          {/* Next up: the next things the member can act on right now. */}
+        <div className="min-w-0">
+          {/* Each block is a separate decision, so they share one panel and are
+              separated by rules instead of stacking a card per block. */}
           <Card>
-            <CardHeader title="Next up" />
+            <div className="px-5 pb-1 pt-4">
+              <h2 className="text-[0.875rem] font-semibold text-ink-950">Next up</h2>
+            </div>
             <div className="divide-y divide-line">
               {activeQuiz ? (
                 <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
@@ -178,23 +181,23 @@ export function MemberDashboard() {
                 </div>
               )}
             </div>
-          </Card>
-
-          {/* This week: the schedule preview only. */}
-          <Card>
-            <CardHeader
-              title={timetable.week ? `This week · ${timetable.week.title}` : 'This week'}
-              description={
-                timetable.week
-                  ? `${formatDayMonth(timetable.week.week_start ?? '')}–${formatDayMonth(timetable.week.week_end ?? '')}`
-                  : 'No session week has been published yet.'
-              }
-              action={
+            <div className="border-t border-line px-5 pb-1 pt-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-[0.875rem] font-semibold text-ink-950">
+                    {timetable.week ? `This week · ${timetable.week.title}` : 'This week'}
+                  </h2>
+                  <p className="mt-0.5 text-[0.75rem] text-ink-500">
+                    {timetable.week
+                      ? `${formatDayMonth(timetable.week.week_start ?? '')}–${formatDayMonth(timetable.week.week_end ?? '')}`
+                      : 'No session week has been published yet.'}
+                  </p>
+                </div>
                 <Link to="/member/sessions/timetable" className="text-[0.75rem] font-medium text-brand-800 hover:underline">
                   Full timetable
                 </Link>
-              }
-            />
+              </div>
+            </div>
             {sessions.length ? (
               <div className="divide-y divide-line">
                 {sessions.map((session) => (
@@ -235,17 +238,18 @@ export function MemberDashboard() {
                 See session instructors
               </Link>
             </div>
-          </Card>
-
-          {/* Active competition preview: one record, linked to its brief and leaderboard. */}
-          {openCompetition ? (
-            <Card>
-              <CardHeader
-                title="Active competition"
-                description={`${openCompetition.frequency === 'weekly' ? 'Weekly' : 'Monthly'} · Level ${openCompetition.level}${openCompetition.category ? ` · ${openCompetition.category}` : ''}`}
-                action={<StatusBadge status={openCompetition.status} />}
-              />
-              <CardBody className="space-y-3">
+            {openCompetition ? (
+              <div className="border-t border-line px-5 py-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-[0.875rem] font-semibold text-ink-950">Active competition</h2>
+                    <p className="mt-0.5 text-[0.75rem] text-ink-500">
+                      {`${openCompetition.frequency === 'weekly' ? 'Weekly' : 'Monthly'} · Level ${openCompetition.level}${openCompetition.category ? ` · ${openCompetition.category}` : ''}`}
+                    </p>
+                  </div>
+                  <StatusBadge status={openCompetition.status} />
+                </div>
+                <div className="space-y-3 pt-3">
                 <p className="text-[0.9375rem] font-semibold text-ink-950">{openCompetition.title}</p>
                 {openCompetition.reasons.length ? (
                   <p className="text-[0.8125rem] leading-6 text-ink-600">{openCompetition.reasons[0]}</p>
@@ -271,22 +275,20 @@ export function MemberDashboard() {
                     <ArrowRight className="h-3 w-3" aria-hidden />
                   </Link>
                 </div>
-              </CardBody>
-            </Card>
-          ) : null}
+                </div>
+              </div>
+            ) : null}
+          </Card>
         </div>
 
-        <div className="min-w-0 space-y-5">
-          {/* Recent rewards preview; the full history lives in the account area. */}
+        <div className="min-w-0">
           <Card>
-            <CardHeader
-              title="Recent rewards"
-              action={
-                <Link to="/member/rankings/points-transactions" className="text-[0.75rem] font-medium text-brand-800 hover:underline">
-                  History
-                </Link>
-              }
-            />
+            <div className="flex items-center justify-between gap-2 px-5 pb-1 pt-4">
+              <h2 className="text-[0.875rem] font-semibold text-ink-950">Recent rewards</h2>
+              <Link to="/member/rankings/points-transactions" className="text-[0.75rem] font-medium text-brand-800 hover:underline">
+                History
+              </Link>
+            </div>
             <div className="divide-y divide-line">
               {dashboard.recent_rewards.length ? (
                 dashboard.recent_rewards.slice(0, 4).map((reward) => (
@@ -307,11 +309,8 @@ export function MemberDashboard() {
                 <p className="px-5 py-4 text-[0.75rem] text-ink-500">No points have been awarded yet.</p>
               )}
             </div>
-          </Card>
-
-          {/* Profile completion reminder only; the editor stays in Profile. */}
-          <Card>
-            <CardBody className="space-y-3">
+            <div className="border-t border-line px-5 py-4">
+              <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[0.8125rem] font-semibold text-ink-900">Profile completion</p>
                 <span className="text-[0.75rem] font-medium tabular text-ink-600">
@@ -327,12 +326,11 @@ export function MemberDashboard() {
               <ButtonLink to="/member/edit-profile" variant="outline" size="sm" className="w-full">
                 {dashboard.profile_completion.required ? 'Complete profile' : 'Edit profile'}
               </ButtonLink>
-            </CardBody>
-          </Card>
+              </div>
+            </div>
 
-          {/* Team preview comes from the member's actual team record. */}
-          <Card>
-            <CardBody className="space-y-2">
+            <div className="border-t border-line px-5 py-4">
+              <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <Users className="h-3.5 w-3.5 text-ink-400" aria-hidden />
                 <p className="text-[0.8125rem] font-semibold text-ink-900">
@@ -354,12 +352,12 @@ export function MemberDashboard() {
                 Open team hub
                 <ArrowRight className="h-3 w-3" aria-hidden />
               </Link>
-            </CardBody>
-          </Card>
+              </div>
+            </div>
 
-          <Card>
-            <CardBody className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="border-t border-line px-5 py-4">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-ink-900">
                   <Crown className={membershipActive ? 'h-3.5 w-3.5 text-brand-700' : 'h-3.5 w-3.5 text-ink-400'} aria-hidden />
                   Membership
@@ -388,7 +386,8 @@ export function MemberDashboard() {
                   Digital ID
                 </ButtonLink>
               </div>
-            </CardBody>
+              </div>
+            </div>
           </Card>
         </div>
       </div>

@@ -51,7 +51,7 @@ export function Topics() {
           </div>
 
           <div className="mt-8 border-y border-line py-4">
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Technologies we work with</p>
+            <p className="text-[0.6875rem] font-semibold text-ink-400">Technologies we work with</p>
             {technologies.length ? (
               <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
                 {technologies.map((tech) => (
@@ -88,7 +88,7 @@ export function Topics() {
                   <p className="mt-2 max-w-[62ch] text-[0.875rem] leading-7 text-ink-600">{path.description}</p>
                 </div>
                 <div className="lg:border-l lg:border-line lg:pl-6">
-                  <p className="text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Typical stack</p>
+                  <p className="text-[0.625rem] font-semibold text-ink-400">Typical stack</p>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {path.tags.map((tag) => (
                       <li key={tag} className="rounded-[4px] border border-line bg-surface px-2 py-0.5 text-[0.6875rem] font-medium text-ink-700">
@@ -117,7 +117,7 @@ export function Topics() {
                   <h3 className="text-[0.9375rem] font-semibold text-ink-950">{category.title}</h3>
                   <Layers className="h-3.5 w-3.5 shrink-0 text-ink-300" aria-hidden />
                 </div>
-                <p className="mt-1 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-brand-700">{category.count}</p>
+                <p className="mt-1 text-[0.6875rem] font-medium text-brand-700">{category.count}</p>
                 <p className="mt-2 text-[0.8125rem] leading-6 text-ink-500">{category.description}</p>
               </div>
             ))}

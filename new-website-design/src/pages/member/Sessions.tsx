@@ -307,11 +307,11 @@ export function SessionInstructors() {
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3">
                   <div>
-                    <dt className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">Sessions this week</dt>
+                    <dt className="text-[0.6875rem] text-ink-400">Sessions this week</dt>
                     <dd className="mt-1 text-[0.8125rem] font-medium text-ink-900">{instructor.sessions.length}</dd>
                   </div>
                   <div>
-                    <dt className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">Next session</dt>
+                    <dt className="text-[0.6875rem] text-ink-400">Next session</dt>
                     <dd className="mt-1 text-[0.8125rem] font-medium text-ink-900">
                       {instructor.sessions[0]
                         ? `${formatDate(instructor.sessions[0].date)} · ${clock(instructor.sessions[0].start_time)}`

@@ -253,7 +253,7 @@ export function AppErrorProvider({ children }: { children: ReactNode }) {
                 </div>
 
                 <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-line px-4 py-3">
-                  <span className="text-[0.75rem] font-medium uppercase tracking-[0.08em] text-ink-400">
+                  <span className="text-[0.75rem] font-medium text-ink-400">
                     Premium membership
                   </span>
                   <span className="text-[1.25rem] font-semibold tracking-tight text-ink-950">

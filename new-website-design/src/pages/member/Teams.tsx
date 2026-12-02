@@ -282,15 +282,15 @@ export function Teams({ embedded = false }: { embedded?: boolean } = {}) {
                         </div>
                         <dl className="mt-3 grid grid-cols-3 gap-2 border-y border-line py-2.5 text-center">
                           <div>
-                            <dt className="text-[0.5625rem] uppercase tracking-[0.08em] text-ink-400">Members</dt>
+                            <dt className="text-[0.5625rem] text-ink-400">Members</dt>
                             <dd className="text-[0.8125rem] font-semibold tabular text-ink-900">{team.members_count}</dd>
                           </div>
                           <div>
-                            <dt className="text-[0.5625rem] uppercase tracking-[0.08em] text-ink-400">Points</dt>
+                            <dt className="text-[0.5625rem] text-ink-400">Points</dt>
                             <dd className="text-[0.8125rem] font-semibold tabular text-ink-900">{team.points}</dd>
                           </div>
                           <div>
-                            <dt className="text-[0.5625rem] uppercase tracking-[0.08em] text-ink-400">Rating</dt>
+                            <dt className="text-[0.5625rem] text-ink-400">Rating</dt>
                             <dd className="text-[0.8125rem] font-semibold tabular text-ink-900">{team.rating}</dd>
                           </div>
                         </dl>

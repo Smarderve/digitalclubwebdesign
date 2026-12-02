@@ -156,7 +156,7 @@ export function TypeCover({
       <div className="relative flex items-start justify-between gap-4">
         <span
           className={cn(
-            'text-[0.625rem] font-semibold uppercase tracking-[0.14em]',
+            'text-[0.625rem] font-semibold',
             tone === 'soft' ? 'text-brand-700' : 'text-brand-700',
           )}
         >
