@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Award, Lock, Trophy } from 'lucide-react'
 import { PageHeader } from '../../components/app/primitives'
-import { Badge } from '../../components/ui/badge'
+import { StatusText } from '../../components/ui/badge'
 import { Progress } from '../../components/ui/misc'
 import { cn } from '../../lib/utils'
 import { formatDate, useLmsLearner } from '../../features/lms/components'
@@ -55,31 +55,30 @@ export function Achievements() {
         title="Achievements"
         description="Milestones unlocked by verified learning activity. Points are awarded once per achievement."
         breadcrumbs={[{ label: 'Learning hub', to: '/member/learning' }, { label: 'Achievements' }]}
-        badge={<Badge tone="green">{unlocked.length} unlocked</Badge>}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-lg border border-line bg-surface p-4">
-          <p className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">Unlocked</p>
+          <p className="text-[0.75rem] text-ink-500">Unlocked</p>
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-950">
             {unlocked.length} <span className="text-[0.875rem] font-normal text-ink-400">of {entries.length}</span>
           </p>
         </div>
         <div className="rounded-lg border border-line bg-surface p-4">
-          <p className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">Verified points</p>
+          <p className="text-[0.75rem] text-ink-500">Verified points</p>
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-950">{points.toLocaleString('en-GB')}</p>
         </div>
         <div className="rounded-lg border border-line bg-surface p-4">
-          <p className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">Club rank</p>
+          <p className="text-[0.75rem] text-ink-500">Club rank</p>
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-950">#{rank.rank} <span className="text-[0.875rem] font-normal text-ink-400">of {rank.total}</span></p>
         </div>
       </div>
 
       {titles.length ? (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Titles</span>
+          <span className="text-[0.75rem] text-ink-500">Titles</span>
           {titles.map((title) => (
-            <Badge key={title} tone="dark">{title}</Badge>
+            <span key={title} className="text-[0.75rem] font-medium text-ink-900">{title}</span>
           ))}
         </div>
       ) : null}
@@ -126,9 +125,7 @@ export function Achievements() {
                   {unlockedAt ? <Trophy className="h-4 w-4" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />}
                 </span>
                 <div className="flex flex-col items-end gap-1">
-                  <Badge tone={achievement.tier === 'gold' ? 'amber' : achievement.tier === 'silver' ? 'neutral' : 'outline'}>
-                    {achievement.tier}
-                  </Badge>
+                  <StatusText tone={achievement.tier === 'gold' ? 'amber' : 'neutral'}>{achievement.tier}</StatusText>
                   <span className="text-[0.6875rem] font-medium text-ink-500">+{achievement.points} pts</span>
                 </div>
               </div>

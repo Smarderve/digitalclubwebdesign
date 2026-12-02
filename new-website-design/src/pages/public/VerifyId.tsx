@@ -122,7 +122,7 @@ export function VerifyId() {
                           { label: 'ID valid through', value: record.id_valid_until ? formatDate(record.id_valid_until) : 'Not recorded' },
                         ].map((item) => (
                           <div key={item.label} className="bg-surface p-3.5">
-                            <dt className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">{item.label}</dt>
+                            <dt className="text-[0.75rem] text-ink-500">{item.label}</dt>
                             <dd className="mt-0.5 text-[0.8125rem] font-medium text-ink-900">{item.value}</dd>
                           </div>
                         ))}

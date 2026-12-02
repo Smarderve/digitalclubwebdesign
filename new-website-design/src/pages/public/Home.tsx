@@ -327,7 +327,6 @@ export function Home() {
         <div className="container-editorial">
           <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
             <div data-reveal>
-              <p className="eyebrow">Community</p>
               <h2 className="mt-3 max-w-[14ch] text-display-md text-ink-950">Students teaching students.</h2>
               <p className="mt-4 max-w-[42ch] text-[0.9375rem] leading-7 text-ink-600">
                 Members lead workshops, review each other's code and represent the club in competitions. The club is led

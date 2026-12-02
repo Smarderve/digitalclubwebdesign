@@ -16,7 +16,6 @@ import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
 import {
   Alert,
-  Badge,
   Button,
   Card,
   CardBody,
@@ -28,6 +27,7 @@ import {
   FileInput,
   Input,
   RadioCard,
+  StatusText,
   TableWrap,
   TBody,
   TD,
@@ -46,9 +46,9 @@ import {
 } from '../../features/membership/plans'
 
 function statusBadge(payment: MembershipPayment) {
-  if (payment.status === 'verified') return <Badge tone="green" dot>Verified</Badge>
-  if (payment.status === 'rejected') return <Badge tone="red" dot>Rejected</Badge>
-  return <Badge tone="amber" dot>Pending verification</Badge>
+  if (payment.status === 'verified') return <StatusText tone="green">Verified</StatusText>
+  if (payment.status === 'rejected') return <StatusText tone="red">Rejected</StatusText>
+  return <StatusText tone="amber">Pending verification</StatusText>
 }
 
 function comparisonCell(value: ComparisonValue, premium = false) {
@@ -178,10 +178,7 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
                     <h2 className="text-[1.125rem] font-semibold text-ink-950">
                       {premiumActive ? 'Digital Club Premium' : 'Free membership'}
                     </h2>
-                    <Badge tone={premiumActive ? 'green' : 'outline'} dot>
-                      {premiumActive ? 'Premium' : 'Free'}
-                    </Badge>
-                    {pending ? <Badge tone="amber" dot>Payment pending</Badge> : null}
+                    {pending ? <StatusText tone="amber">Payment pending</StatusText> : null}
                   </div>
                   <p className="mt-1 max-w-[68ch] text-[0.8125rem] leading-6 text-ink-500">
                     {premiumActive
@@ -223,7 +220,7 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
                   },
                 ].map((item) => (
                   <div key={item.label} className="bg-surface px-4 py-3">
-                    <dt className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">{item.label}</dt>
+                    <dt className="text-[0.75rem] text-ink-500">{item.label}</dt>
                     <dd className="mt-0.5 break-words text-[0.8125rem] font-semibold text-ink-900">{item.value}</dd>
                   </div>
                 ))}
@@ -274,7 +271,7 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
                   <h2 className="text-[1.0625rem] font-semibold text-ink-950">Free</h2>
                   <p className="mt-1 text-[0.8125rem] leading-5 text-ink-500">The standard membership option.</p>
                 </div>
-                {!premiumActive ? <Badge tone="green" dot>Current plan</Badge> : null}
+                {!premiumActive ? <StatusText tone="green">Current plan</StatusText> : null}
               </div>
               <p className="mt-4 text-[1.75rem] font-semibold leading-none tracking-tight text-ink-950">TSh 0</p>
               <p className="mt-1 text-[0.75rem] text-ink-500">Free registration · no payment required</p>
@@ -302,7 +299,7 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
                   </div>
                   <p className="mt-1 text-[0.8125rem] leading-5 text-ink-500">All Free membership benefits, plus:</p>
                 </div>
-                {premiumActive ? <Badge tone="green" dot>Current plan</Badge> : null}
+                {premiumActive ? <StatusText tone="green">Current plan</StatusText> : null}
               </div>
               <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="text-[1.75rem] font-semibold leading-none tracking-tight text-ink-950">
@@ -414,19 +411,19 @@ export function Membership({ embedded = false }: { embedded?: boolean } = {}) {
           <CardBody className="space-y-3">
             <ol className="grid gap-3 text-[0.8125rem] leading-6 text-ink-600 sm:grid-cols-3">
               <li className="rounded-md border border-line px-3.5 py-3">
-                <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">1 · Pay</span>
+                <span className="block text-[0.75rem] font-medium text-ink-500">1 · Pay</span>
                 <span className="mt-1 block">
                   Pay {PREMIUM_PRICE_LABEL} for {semester.label} by mobile money or in person. Use the instructions shown when you start the upgrade.
                 </span>
               </li>
               <li className="rounded-md border border-line px-3.5 py-3">
-                <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">2 · Submit</span>
+                <span className="block text-[0.75rem] font-medium text-ink-500">2 · Submit</span>
                 <span className="mt-1 block">
                   Send the transaction reference{config.proof_required ? ' and proof of payment' : ''} from the Membership page.
                 </span>
               </li>
               <li className="rounded-md border border-line px-3.5 py-3">
-                <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">3 · Verify</span>
+                <span className="block text-[0.75rem] font-medium text-ink-500">3 · Verify</span>
                 <span className="mt-1 block">
                   The club checks the payment. Premium activates only after it is verified, and expires at the end of the semester.
                 </span>

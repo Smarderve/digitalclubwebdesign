@@ -102,7 +102,6 @@ export function CourseCatalogue() {
 
         <div className="space-y-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Category</span>
             <Chip active={category === 'all'} onClick={() => setCategory('all')}>
               All
             </Chip>
@@ -113,13 +112,13 @@ export function CourseCatalogue() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Level</span>
             {DIFFICULTIES.map((entry) => (
               <Chip key={entry} active={difficulty === entry} onClick={() => setDifficulty(entry)}>
                 {entry === 'all' ? 'All levels' : entry}
               </Chip>
             ))}
-            <span className="ml-3 mr-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Access</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
             {ACCESS.map((entry) => (
               <Chip key={entry} active={access === entry} onClick={() => setAccess(entry)}>
                 {entry === 'all' ? 'Any access' : entry === 'cert-restricted' ? 'Premium certificate' : entry}

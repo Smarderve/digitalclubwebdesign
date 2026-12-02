@@ -53,7 +53,6 @@ export function Projects() {
           <div className="container-editorial">
             <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
               <div>
-                <p className="eyebrow">Featured project</p>
                 <h2 className="mt-3 text-display-md text-ink-950">A project record, not a screenshot.</h2>
                 <p className="mt-3 max-w-[40ch] text-[0.9375rem] leading-7 text-ink-600">
                   The club publishes individual project records with their stack, team context and outcomes.
@@ -93,7 +92,6 @@ export function Projects() {
         <div className="container-editorial">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Catalogue</p>
               <h2 className="mt-2 text-display-md text-ink-950">All projects</h2>
             </div>
             <p className="max-w-[46ch] text-[0.75rem] leading-5 text-ink-400">
@@ -189,7 +187,7 @@ export function Projects() {
                     <div className="p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge tone="outline">{project.year ?? 'Undated'}</Badge>
-                        <span className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">
+                        <span className="text-[0.75rem] text-ink-500">
                           {project.owner_display_name}
                         </span>
                       </div>

@@ -49,7 +49,6 @@ export function Events() {
         <div className="container-editorial">
           <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
             <div>
-              <p className="eyebrow">Calendar</p>
               <h2 className="mt-2 text-display-md text-ink-950">What's on</h2>
             </div>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter events by category">
@@ -81,7 +80,7 @@ export function Events() {
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-ink-500">Upcoming</h3>
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">Upcoming</h3>
                 <span className="text-[0.6875rem] text-ink-400">
                   {loading ? 'Loading…' : `${filteredUpcoming.length} published`}
                 </span>
@@ -93,13 +92,13 @@ export function Events() {
                     return (
                       <article key={event.id} className="group grid gap-4 py-5 sm:grid-cols-[84px_1fr] lg:grid-cols-[84px_1fr_auto]">
                         <div className="flex items-baseline gap-2 border-l-2 border-brand-600 pl-3 sm:flex-col sm:items-start sm:gap-0.5 sm:self-stretch">
-                          <p className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-brand-800">
+                          <p className="font-mono text-[0.6875rem] text-brand-800">
                             {start ? start.toLocaleDateString('en-GB', { month: 'short' }) : '—'}
                           </p>
                           <p className="text-[1.75rem] font-semibold leading-none tracking-tight text-ink-950 sm:mt-1">
                             {start ? start.toLocaleDateString('en-GB', { day: '2-digit' }) : '—'}
                           </p>
-                          <p className="text-[0.625rem] uppercase tracking-[0.1em] text-ink-400">
+                          <p className="text-[0.6875rem] text-ink-400">
                             {start ? start.toLocaleDateString('en-GB', { weekday: 'short' }) : ''}
                           </p>
                         </div>
@@ -140,7 +139,7 @@ export function Events() {
 
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-ink-500">Past events</h3>
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">Past events</h3>
                 <span className="text-[0.6875rem] text-ink-400">Archive</span>
               </div>
               <div className="rounded-lg border border-line bg-canvas/60 p-5">

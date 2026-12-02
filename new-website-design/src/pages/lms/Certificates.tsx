@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Award, ExternalLink, ShieldCheck } from 'lucide-react'
 import { PageHeader } from '../../components/app/primitives'
-import { Badge } from '../../components/ui/badge'
+import { StatusText } from '../../components/ui/badge'
 import { ButtonLink } from '../../components/ui/button'
 import { EmptyState } from '../../components/ui/misc'
 import { Segmented } from '../../components/ui/tabs'
@@ -24,7 +24,6 @@ export function Certificates() {
         title="Certificates"
         description="Demonstration credentials issued by KIUT Digital Club in this prototype. Every record is watermarked and verifiable."
         breadcrumbs={[{ label: 'Learning hub', to: '/member/learning' }, { label: 'Certificates' }]}
-        badge={<Badge tone="green">{valid} valid</Badge>}
         actions={
           <ButtonLink to="/verify-certificate" variant="outline" size="sm" iconRight={<ExternalLink className="h-3.5 w-3.5" />}>
             Verify a certificate
@@ -56,14 +55,13 @@ export function Certificates() {
                     <Award className="h-4 w-4" aria-hidden />
                   </span>
                   <div>
-                    <p className="text-[0.6875rem] uppercase tracking-[0.08em] text-ink-400">Certificate</p>
                     <p className="text-[0.8125rem] font-semibold text-ink-950">{certificate.courseTitle}</p>
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <Badge tone={certificate.status === 'valid' ? 'green' : 'red'}>
+                  <StatusText tone={certificate.status === 'valid' ? 'green' : 'red'}>
                     {certificate.status === 'valid' ? 'Valid' : 'Revoked'}
-                  </Badge>
+                  </StatusText>
                   <DemoTag />
                 </div>
               </div>

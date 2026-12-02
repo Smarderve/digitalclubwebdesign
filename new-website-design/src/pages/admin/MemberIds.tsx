@@ -35,7 +35,7 @@ export function AdminMemberIds() {
           { label: 'Inactive IDs', value: demoMemberIds.filter((row) => !row.active).length, hint: 'Suspended or expired' },
         ].map((item) => (
           <div key={item.label} className="rounded-lg border border-line bg-surface p-4">
-            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-500">{item.label}</p>
+            <p className="text-[0.75rem] text-ink-500">{item.label}</p>
             <p className="mt-1.5 text-[1.25rem] font-semibold tabular tracking-tight text-ink-950">{item.value}</p>
             <p className="text-[0.6875rem] text-ink-400">{item.hint}</p>
           </div>

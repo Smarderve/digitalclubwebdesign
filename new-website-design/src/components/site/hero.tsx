@@ -78,9 +78,6 @@ export function PageHero({
       <section className={cn('flex flex-col border-b border-line bg-surface', className)}>
         <div className="container-editorial pt-12 lg:pt-16">
           <div className="max-w-[980px]">
-            <p className="animate-fade-up text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-brand-700">
-              {eyebrow}
-            </p>
             <h1 className="animate-fade-up mt-4 text-display-xl text-ink-950" style={{ animationDelay: '60ms' }}>
               {title}
             </h1>
@@ -120,9 +117,6 @@ export function PageHero({
         )}
       >
         <div className="container-editorial pb-12 pt-24 sm:pb-16 lg:pb-20">
-          <p className="animate-fade-up text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-brand-700">
-            {eyebrow}
-          </p>
           <h1 className="animate-fade-up mt-4 max-w-[22ch] text-display-xl text-ink-950" style={{ animationDelay: '60ms' }}>
             {title}
           </h1>
@@ -152,9 +146,6 @@ export function PageHero({
       <div className="container-editorial">
         <div className="grid gap-8 pb-10 lg:min-h-[calc(100svh-4.25rem)] lg:grid-cols-[1.04fr_0.96fr] lg:items-stretch lg:gap-12 lg:pb-0">
           <div className="flex flex-col justify-center lg:py-14">
-            <p className="animate-fade-up text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-brand-700">
-              {eyebrow}
-            </p>
             <h1
               className="animate-fade-up mt-4 max-w-[20ch] text-display-xl text-ink-950"
               style={{ animationDelay: '60ms' }}

@@ -59,11 +59,6 @@ export function MemberDashboard() {
             </ButtonLink>
           </>
         }
-        badge={
-          <Badge tone={membershipActive ? 'green' : 'outline'} dot>
-            {membershipActive ? 'Membership active' : 'Membership inactive'}
-          </Badge>
-        }
       />
 
       {/* The single points-and-rank summary. Detailed standings live in Rankings. */}
@@ -72,7 +67,7 @@ export function MemberDashboard() {
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
               <div>
-                <p className="flex items-center gap-1.5 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-500">
+                <p className="flex items-center gap-1.5 text-[0.75rem] text-ink-500">
                   <Flame className="h-3.5 w-3.5 text-brand-700" aria-hidden />
                   Club points
                 </p>
@@ -81,7 +76,7 @@ export function MemberDashboard() {
                 </p>
               </div>
               <div>
-                <p className="flex items-center gap-1.5 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-500">
+                <p className="flex items-center gap-1.5 text-[0.75rem] text-ink-500">
                   <Medal className="h-3.5 w-3.5 text-ink-400" aria-hidden />
                   Club rank
                 </p>
@@ -220,9 +215,9 @@ export function MemberDashboard() {
                         </p>
                       </div>
                     </div>
-                    <Badge tone={session.category === 'core' ? 'amber' : 'outline'} className="self-start">
+                    <span className="self-start text-[0.6875rem] text-ink-400">
                       {session.category ?? session.mode ?? 'Session'}
-                    </Badge>
+                    </span>
                   </div>
                 ))}
               </div>
@@ -343,7 +338,7 @@ export function MemberDashboard() {
                 <p className="text-[0.8125rem] font-semibold text-ink-900">
                   {dashboard.team ? dashboard.team.name : 'No team yet'}
                 </p>
-                {dashboard.team ? <Badge tone="outline">{dashboard.team.members_count} members</Badge> : null}
+                {dashboard.team ? <span className="text-[0.6875rem] text-ink-400">{dashboard.team.members_count} members</span> : null}
               </div>
               <p className="text-[0.6875rem] text-ink-500">
                 {dashboard.team
@@ -369,9 +364,7 @@ export function MemberDashboard() {
                   <Crown className={membershipActive ? 'h-3.5 w-3.5 text-brand-700' : 'h-3.5 w-3.5 text-ink-400'} aria-hidden />
                   Membership
                 </p>
-                <Badge tone={membershipActive ? 'green' : 'outline'} dot>
-                  {membershipActive ? 'Premium' : 'Free'}
-                </Badge>
+                <span className="text-[0.75rem] font-medium text-ink-600">{membershipActive ? 'Premium' : 'Free'}</span>
               </div>
               {membershipActive ? (
                 <p className="text-[0.75rem] leading-5 text-ink-500">

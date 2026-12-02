@@ -217,7 +217,7 @@ export function downloadCsv(filename: string, rows: Record<string, string | numb
 export function SmallStat({ label, value, hint, tone = 'neutral' }: { label: string; value: ReactNode; hint?: string; tone?: 'neutral' | 'brand' | 'amber' | 'danger' }) {
   return (
     <div className="flex flex-col justify-between gap-2 bg-surface p-4">
-      <p className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-500">{label}</p>
+      <p className="text-[0.75rem] font-medium text-ink-500">{label}</p>
       <div>
         <p
           className={cn(

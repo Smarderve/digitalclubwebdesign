@@ -22,7 +22,7 @@ export function AuthLayout() {
             <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 ease-smooth group-hover:-translate-x-0.5" aria-hidden />
             Back to website
           </Link>
-          <span className="text-[0.625rem] uppercase tracking-[0.16em] text-ink-400">KIUT Digital Club</span>
+          <span className="text-[0.6875rem] text-ink-500">KIUT Digital Club</span>
         </div>
       </header>
 

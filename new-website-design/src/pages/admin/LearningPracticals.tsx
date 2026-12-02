@@ -127,7 +127,7 @@ function GradingForm({
 
   return (
     <div className="border-t border-line px-5 py-4">
-      <p className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Rubric</p>
+      <p className="text-[0.8125rem] font-semibold text-ink-900">Rubric</p>
       <div className="mt-2 space-y-2">
         {criteria.map((criterion) => (
           <div key={criterion.label} className="flex flex-wrap items-center justify-between gap-2">

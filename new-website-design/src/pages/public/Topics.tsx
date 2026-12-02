@@ -128,7 +128,6 @@ export function Topics() {
       <section className="section border-b border-line bg-canvas/60">
         <div className="container-editorial grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <p className="eyebrow">How it works</p>
             <h2 className="mt-3 text-display-md text-ink-950">Topics become practice.</h2>
             <p className="mt-3 max-w-[40ch] text-[0.9375rem] leading-7 text-ink-600">
               The club's learning material is delivered through weekly sessions, warmup quizzes, workshops and project

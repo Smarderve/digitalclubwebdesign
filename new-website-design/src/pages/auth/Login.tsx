@@ -195,9 +195,7 @@ export function Login() {
       {/* Secondary to the form: the dashboards can be explored without an
           account. The previews are separate public routes, not a sign-in. */}
       <div className="mt-6 border-t border-line pt-4">
-        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
-          Just looking around?
-        </p>
+        <p className="text-[0.75rem] text-ink-500">Just looking around?</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <Link
             to="/preview/member"

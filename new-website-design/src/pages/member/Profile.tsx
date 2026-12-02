@@ -4,7 +4,7 @@ import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
-import { Avatar, Badge, Card, CardBody, CardHeader, Progress, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui'
+import { Avatar, Card, CardBody, CardHeader, Progress, Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { formatDate } from '../../lib/utils'
 import { DigitalId } from './DigitalId'
@@ -97,12 +97,9 @@ export function MemberProfile() {
                     <div className="min-w-0">
                       <h2 className="text-[1.0625rem] font-semibold text-ink-950">{profile.full_name}</h2>
                       <p className="text-[0.75rem] text-ink-500">{profile.title ?? 'Member'}</p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        <Badge tone={membershipsActive ? 'green' : 'outline'} dot>
-                          {membershipsActive ? 'Active member' : 'Membership inactive'}
-                        </Badge>
-                        <Badge tone="outline">{profile.year ?? 'Year not set'}</Badge>
-                      </div>
+                      <p className="mt-1 text-[0.75rem] text-ink-500">
+                        {membershipsActive ? 'Active member' : 'Membership inactive'} · {profile.year ?? 'Year not set'}
+                      </p>
                     </div>
                   </div>
 
@@ -128,7 +125,7 @@ export function MemberProfile() {
                   </dl>
 
                   <div className="mt-4 border-t border-line pt-4">
-                    <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Club standing</p>
+                    <p className="text-[0.75rem] text-ink-500">Club standing</p>
                     <div className="mt-2">
                       <Progress
                         value={rewards.points}
@@ -202,7 +199,7 @@ export function MemberProfile() {
                     {profile.bio?.trim() || 'You have not written a biography yet.'}
                   </p>
                   <div>
-                    <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Areas of interest</p>
+                    <p className="text-[0.75rem] text-ink-500">Areas of interest</p>
                     {profile.areas_of_interest.length ? (
                       <ul className="mt-2 flex flex-wrap gap-1.5">
                         {profile.areas_of_interest.map((interest) => (
@@ -251,8 +248,7 @@ export function MemberProfile() {
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge tone={project.is_public ? 'green' : 'outline'}>{project.is_public ? 'Public' : 'Private'}</Badge>
-                          <StatusBadge status={project.is_public ? 'published' : 'draft'} />
+                          <span className="text-[0.75rem] text-ink-500">{project.is_public ? 'Public' : 'Private'}</span>
                         </div>
                       </div>
                     ))}

@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 
 export function AuthHeading({
-  label,
   title,
   description,
   align = 'center',
 }: {
-  label: string
+  /** Retained for callers; the label duplicated the heading and is not rendered. */
+  label?: string
   title: string
   description: ReactNode
   align?: 'center' | 'left'
@@ -15,7 +15,6 @@ export function AuthHeading({
   const centered = align === 'center'
   return (
     <div className={centered ? 'text-center' : ''}>
-      <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-brand-700">{label}</p>
       <h1 className="mt-2 text-[1.6875rem] font-semibold leading-[1.15] tracking-[-0.025em] text-ink-950 sm:text-[1.875rem]">
         {title}
       </h1>
@@ -38,7 +37,6 @@ export function AuthLogo({ align = 'center' }: { align?: 'center' | 'left' }) {
       </span>
       <span className="text-left">
         <span className="block text-[0.8125rem] font-semibold leading-tight text-ink-950">KIUT Digital Club</span>
-        <span className="block text-[0.5625rem] uppercase tracking-[0.14em] text-ink-400">Member access</span>
       </span>
     </Link>
   )

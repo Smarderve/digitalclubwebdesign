@@ -6,13 +6,13 @@ import { ButtonLink } from '../ui/button'
 import type { HeroMedia } from './hero'
 
 export function PageIntro({
-  eyebrow,
   title,
   description,
   aside,
   className,
 }: {
-  eyebrow: string
+  /** Retained for callers; decorative labels are no longer rendered. */
+  eyebrow?: string
   title: string
   description?: string
   aside?: ReactNode
@@ -23,8 +23,7 @@ export function PageIntro({
       <div className="container-editorial py-12 lg:py-16">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
           <div className="max-w-[760px]">
-            <p className="eyebrow">{eyebrow}</p>
-            <h1 className="mt-3 text-display-lg text-ink-950">{title}</h1>
+            <h1 className="text-display-lg text-ink-950">{title}</h1>
             {description ? <p className="mt-4 max-w-[62ch] text-lead text-ink-600">{description}</p> : null}
           </div>
           {aside ? <div className="lg:justify-self-end">{aside}</div> : null}
@@ -35,7 +34,6 @@ export function PageIntro({
 }
 
 export function SectionHead({
-  eyebrow,
   title,
   description,
   action,
@@ -50,8 +48,7 @@ export function SectionHead({
   return (
     <div className={cn('flex flex-wrap items-end justify-between gap-x-10 gap-y-4', className)}>
       <div className="max-w-[62ch]">
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h2 className="mt-2 text-display-md text-ink-950">{title}</h2>
+        <h2 className="text-display-md text-ink-950">{title}</h2>
         {description ? <p className="mt-3 text-[0.9375rem] leading-7 text-ink-600">{description}</p> : null}
       </div>
       {action && typeof action === 'object' && 'label' in action && 'to' in action ? (
@@ -85,7 +82,6 @@ export function MetaDivider() {
 }
 
 export function JoinBand({
-  eyebrow = 'Join the club',
   title,
   description,
   primary,
@@ -104,8 +100,7 @@ export function JoinBand({
     <section className="border-y border-line bg-mint">
       <div className="container-editorial grid gap-10 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
         <div className="max-w-[680px]">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-brand-700">{eyebrow}</p>
-          <h2 className="mt-3 text-display-md text-ink-950">{title}</h2>
+          <h2 className="text-display-md text-ink-950">{title}</h2>
           <p className="mt-3 max-w-[56ch] text-[0.9375rem] leading-7 text-ink-600">{description}</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <ButtonLink to={primary?.to ?? '/auth/register'} size="lg">
@@ -190,7 +185,6 @@ export function TypeCover({
 export function PageNotFoundInline({ title, description }: { title: string; description: string }) {
   return (
     <div className="container-editorial py-24 text-center">
-      <p className="eyebrow">Not found</p>
       <h1 className="mt-2 text-h1">{title}</h1>
       <p className="mx-auto mt-3 max-w-[52ch] text-ink-600">{description}</p>
       <ButtonLink to="/" className="mt-6" variant="outline">

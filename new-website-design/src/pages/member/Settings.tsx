@@ -93,7 +93,7 @@ export function MemberSettings() {
                 <CardBody className="divide-y divide-line">
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                     <p className="text-[0.8125rem] font-medium text-ink-900">Language</p>
-                    <Badge tone="outline">English</Badge>
+                    <span className="text-[0.75rem] text-ink-500">English</span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
                     <p className="text-[0.8125rem] font-medium text-ink-900">Time zone</p>
@@ -121,7 +121,7 @@ export function MemberSettings() {
           {section === 'account' ? (
             <div className="space-y-5">
               <Card>
-                <CardHeader title="Account" action={<Badge tone="outline">{user?.role ?? 'member'}</Badge>} />
+                <CardHeader title="Account" />
                 <CardBody>
                   <dl className="divide-y divide-line">
                     <div className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0">

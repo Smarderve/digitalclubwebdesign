@@ -219,7 +219,7 @@ export function AdminEventCheckin() {
       <PageHeader
         title={`Check-in — ${event.title}`}
         description={`${formatDate(event.date, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${event.location}`}
-        badge={<Badge tone="outline">{event.audience}</Badge>}
+        badge={<span className="text-[0.75rem] text-ink-500">{event.audience}</span>}
         actions={<Button variant="outline" size="sm" onClick={() => setCheckedIn(Object.fromEntries(attendees.map((row) => [row.id, true])))}>Check in all</Button>}
       />
 

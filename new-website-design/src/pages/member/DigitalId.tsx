@@ -7,7 +7,7 @@ import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
-import { Alert, Avatar, Badge, ConfirmDialog } from '../../components/ui'
+import { Alert, Avatar, Badge, ConfirmDialog, StatusText } from '../../components/ui'
 import { Button } from '../../components/ui/button'
 import { useToast } from '../../context/ToastContext'
 import { cn, formatDate } from '../../lib/utils'
@@ -99,9 +99,9 @@ export function DigitalId({ embedded = false }: { embedded?: boolean } = {}) {
       actions={actions}
       badge={
         data ? (
-          <Badge tone={data.status === 'active' ? 'green' : 'amber'} dot>
+          <StatusText tone={data.status === 'active' ? 'green' : 'amber'}>
             {data.status === 'active' ? 'Active' : 'Pending'}
-          </Badge>
+          </StatusText>
         ) : undefined
       }
     />

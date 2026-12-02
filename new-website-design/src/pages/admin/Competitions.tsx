@@ -279,7 +279,7 @@ export function AdminCompetitionDetail() {
                         { label: 'Closes', value: formatDate(competition.endsAt) },
                       ].map((item) => (
                         <div key={item.label} className="bg-surface px-4 py-3">
-                          <p className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">{item.label}</p>
+                          <p className="text-[0.75rem] text-ink-500">{item.label}</p>
                           <p className="mt-0.5 text-[0.8125rem] font-medium text-ink-900">{item.value}</p>
                         </div>
                       ))}

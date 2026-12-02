@@ -41,11 +41,9 @@ export function About() {
           />
           <div className="mt-9 grid gap-10 md:grid-cols-2">
             <div className="border-t border-brand-500 pt-5">
-              <p className="text-micro uppercase tracking-[0.12em] text-brand-700">Our mission</p>
               <p className="mt-3 text-[1.0625rem] leading-8 text-ink-700">{ABOUT.mission}</p>
             </div>
             <div className="border-t border-ink-950 pt-5">
-              <p className="text-micro uppercase tracking-[0.12em] text-ink-500">Our vision</p>
               <p className="mt-3 text-[1.0625rem] leading-8 text-ink-700">{ABOUT.vision}</p>
             </div>
           </div>
@@ -80,7 +78,6 @@ export function About() {
       <section className="section border-b border-line">
         <div className="container-editorial grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <p className="eyebrow">Mentorship</p>
             <h2 className="mt-3 text-display-md text-ink-950">Guidance from people a few steps ahead.</h2>
             <p className="mt-4 max-w-[44ch] text-[0.9375rem] leading-7 text-ink-600">
               Get personalised guidance from experienced professionals and alumni. Mentorship runs alongside the club's
@@ -125,7 +122,6 @@ export function About() {
         <div className="container-editorial">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
             <div>
-              <p className="eyebrow">Our impact</p>
               <h2 className="mt-3 text-display-md text-ink-950">Making a difference in students' lives</h2>
               <p className="mt-3 max-w-[42ch] text-[0.9375rem] leading-7 text-ink-600">
                 Figures are computed from the club database. Only approved members and published records are counted.
@@ -159,7 +155,7 @@ export function About() {
             <div>
               <div className="mb-4 flex items-center gap-2">
                 <Award className="h-4 w-4 text-brand-700" aria-hidden />
-                <h3 className="text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-ink-500">Recent achievements</h3>
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">Recent achievements</h3>
               </div>
               <div className="divide-y divide-line border-y border-line">
                 {ACHIEVEMENTS.map((achievement) => (
@@ -178,7 +174,7 @@ export function About() {
             <div>
               <div className="mb-4 flex items-center gap-2">
                 <Handshake className="h-4 w-4 text-brand-700" aria-hidden />
-                <h3 className="text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-ink-500">Partners & sponsors</h3>
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">Partners & sponsors</h3>
               </div>
               <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
                 {PARTNERS.map((partner) => (
@@ -232,7 +228,6 @@ export function About() {
       <section className="section" id="faq">
         <div className="container-editorial grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
           <div>
-            <p className="eyebrow">FAQ</p>
             <h2 className="mt-3 text-display-md text-ink-950">Common questions</h2>
             <p className="mt-3 max-w-[38ch] text-[0.9375rem] leading-7 text-ink-600">
               Still unsure about something? The club answers questions by email within 24–48 hours on weekdays.
@@ -242,11 +237,7 @@ export function About() {
                 Ask the club
               </ButtonLink>
             </div>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Badge tone="green">Free membership</Badge>
-              <Badge tone="outline">All levels</Badge>
-              <Badge tone="outline">KIUT students</Badge>
-            </div>
+            <p className="mt-6 text-[0.8125rem] text-ink-500">Free for KIUT students · open to all levels</p>
           </div>
           <Accordion items={ABOUT.faqs.map((faq) => ({ question: faq.question, answer: faq.answer }))} />
         </div>

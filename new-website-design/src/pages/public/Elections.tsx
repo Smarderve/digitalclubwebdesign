@@ -3,7 +3,7 @@ import { ArrowLeft, CalendarCheck, CheckCircle2, FileCheck2, ShieldCheck, Vote }
 import { LEADERSHIP_STRUCTURE } from '../../data/site'
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { ElectionsMasthead } from '../../components/site/mastheads'
-import { Alert, Badge, EmptyState } from '../../components/ui'
+import { Alert, Badge, EmptyState, StatusText } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
@@ -67,7 +67,7 @@ export function Elections() {
                 {elections.map((election) => (
                   <Link key={election.id} to={`/elections/${election.id}`} className="group grid gap-3 py-5 sm:grid-cols-[120px_1fr_auto] sm:items-start">
                     <div>
-                      <Badge tone={election.status === 'voting' ? 'green' : 'neutral'}>{election.status.replace(/_/g, ' ')}</Badge>
+                      <StatusText tone={election.status === 'voting' ? 'green' : 'neutral'}>{election.status.replace(/_/g, ' ')}</StatusText>
                       <p className="mt-2 text-[0.6875rem] text-ink-400">{election.phase}</p>
                     </div>
                     <div>
@@ -157,8 +157,8 @@ export function ElectionDetail() {
         <div className="mt-6 rounded-lg border border-line bg-surface">
           <div className="border-b border-line p-6">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={election.status === 'voting' ? 'green' : 'neutral'}>{election.status.replace(/_/g, ' ')}</Badge>
-              {election.term ? <Badge tone="outline">Term {election.term}</Badge> : null}
+              <StatusText tone={election.status === 'voting' ? 'green' : 'neutral'}>{election.status.replace(/_/g, ' ')}</StatusText>
+              {election.term ? <span className="text-[0.75rem] text-ink-500">Term {election.term}</span> : null}
             </div>
             <h1 className="mt-3 text-h1 text-ink-950">{election.title}</h1>
             {election.description ? (
@@ -166,19 +166,19 @@ export function ElectionDetail() {
             ) : null}
             <dl className="mt-5 grid gap-4 border-t border-line pt-4 sm:grid-cols-3">
               <div>
-                <dt className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">Applications</dt>
+                <dt className="text-[0.75rem] text-ink-500">Applications</dt>
                 <dd className="mt-0.5 text-[0.8125rem] text-ink-900">
                   {dateRange(election.applications.open, election.applications.close)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">Voting</dt>
+                <dt className="text-[0.75rem] text-ink-500">Voting</dt>
                 <dd className="mt-0.5 text-[0.8125rem] text-ink-900">
                   {dateRange(election.voting.open, election.voting.close)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">Eligibility</dt>
+                <dt className="text-[0.75rem] text-ink-500">Eligibility</dt>
                 <dd className="mt-0.5 text-[0.8125rem] text-ink-900">{election.eligibility}</dd>
               </div>
             </dl>
@@ -198,7 +198,7 @@ export function ElectionDetail() {
                           {position.description ? ` · ${position.description}` : ''}
                         </p>
                       </div>
-                      <Badge tone="neutral">{position.candidates.length} approved</Badge>
+                      <span className="text-[0.75rem] text-ink-500">{position.candidates.length} approved</span>
                     </div>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                       {position.candidates.length ? (

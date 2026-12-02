@@ -92,7 +92,7 @@ export function Warmups({ embedded = false }: { embedded?: boolean } = {}) {
           { label: 'Your best score', value: best === null ? '—' : `${best}%`, hint: `${scores.length} scored attempts` },
         ].map((item) => (
           <div key={item.label} className="rounded-lg border border-line bg-surface p-4">
-            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-500">{item.label}</p>
+            <p className="text-[0.75rem] text-ink-500">{item.label}</p>
             <p className="mt-2 text-[1.375rem] font-semibold tabular tracking-tight text-ink-950">{item.value}</p>
             <p className="mt-0.5 text-[0.6875rem] text-ink-400">{item.hint}</p>
           </div>
@@ -698,7 +698,7 @@ export function WarmupResult() {
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_1.5fr]">
         <div className="rounded-lg border border-line bg-surface">
           <div className="px-5 py-5 text-center">
-            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-500">Your score</p>
+            <p className="text-[0.75rem] text-ink-500">Your score</p>
             <p className="mt-2 text-[2.5rem] font-semibold leading-none tabular tracking-tight text-brand-800">
               {attempt.score !== null ? `${Math.round(attempt.score)}%` : '—'}
             </p>

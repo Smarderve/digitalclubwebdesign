@@ -125,7 +125,6 @@ export function Gallery() {
       <section className="section">
         <div className="container-editorial flex flex-col items-start justify-between gap-5 rounded-lg border border-line bg-surface p-6 sm:flex-row sm:items-center">
           <div>
-            <p className="eyebrow">Share your moments</p>
             <h2 className="mt-2 text-h2 text-ink-950">Were you at a club activity?</h2>
             <p className="mt-2 max-w-[60ch] text-[0.8125rem] leading-6 text-ink-500">
               Send approved photographs to the communications team. The club publishes media through the administration

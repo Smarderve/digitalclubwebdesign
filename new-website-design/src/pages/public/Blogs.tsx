@@ -71,7 +71,6 @@ export function Blogs() {
                 )}
               </Link>
               <div>
-                <p className="eyebrow">Featured article</p>
                 <h2 className="mt-3 text-display-md text-ink-950">
                   <Link to={`/blogs/${featured.slug}`} className="hover:text-brand-800">
                     {featured.title}
@@ -107,7 +106,6 @@ export function Blogs() {
         <div className="container-editorial grid gap-10 lg:grid-cols-[1fr_280px]">
           <div>
             <div>
-              <p className="eyebrow">All articles</p>
               <h2 className="mt-2 text-h1 text-ink-950">Latest writing</h2>
             </div>
             <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
@@ -162,7 +160,7 @@ export function Blogs() {
 
           <aside className="space-y-6">
             <div className="rounded-lg border border-line bg-canvas p-4">
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">Popular topics</p>
+              <p className="text-[0.75rem] font-medium text-ink-500">Popular topics</p>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {POPULAR_TOPICS.map((topic) => (
                   <li key={topic} className="rounded-[4px] border border-line bg-surface px-2 py-1 text-[0.6875rem] text-ink-600">

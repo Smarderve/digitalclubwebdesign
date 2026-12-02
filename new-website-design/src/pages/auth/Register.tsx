@@ -35,7 +35,7 @@ function Section({ index, title, children }: { index: string; title: string; chi
     <section className="pt-6">
       <div className="flex items-center gap-3 border-t border-line pt-5">
         <span className="font-mono text-[0.625rem] tracking-[0.1em] text-ink-300">{index}</span>
-        <h2 className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-500">{title}</h2>
+        <h2 className="text-[0.8125rem] font-semibold text-ink-900">{title}</h2>
       </div>
       <div className="mt-4 space-y-4">{children}</div>
     </section>

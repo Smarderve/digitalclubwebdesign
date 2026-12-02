@@ -48,7 +48,7 @@ export function SiteFooter() {
           <div>
             <Link to="/" className="inline-flex items-center gap-3">
               <img src="/brand/digital-club-logo.svg" alt="" className="h-10 w-10 object-contain" />
-              <span className="text-[0.8125rem] font-semibold uppercase tracking-[0.16em] text-ink-500">
+              <span className="text-[0.8125rem] font-semibold text-ink-900">
                 KIUT Digital Club
               </span>
             </Link>
@@ -62,7 +62,7 @@ export function SiteFooter() {
           </div>
 
           <div className="lg:pt-2">
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-500">Newsletter</p>
+            <p className="text-[0.75rem] font-semibold text-ink-500">Newsletter</p>
             <form
               className="mt-3 flex flex-col gap-2 sm:flex-row"
               onSubmit={(event) => {
@@ -116,7 +116,7 @@ export function SiteFooter() {
         <div className="mt-12 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-500">{column.title}</p>
+              <p className="text-[0.75rem] font-semibold text-ink-500">{column.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.to}>
@@ -137,7 +137,7 @@ export function SiteFooter() {
           ))}
 
           <div>
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-500">Contact</p>
+            <p className="text-[0.75rem] font-semibold text-ink-500">Contact</p>
             <ul className="mt-4 space-y-2.5 text-[0.875rem] text-ink-700">
               <li>
                 <a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-2 hover:text-ink-950">

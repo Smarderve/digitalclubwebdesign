@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Award, Download, ExternalLink, ShieldCheck } from 'lucide-react'
 import { Alert } from '../../components/ui/misc'
-import { Badge } from '../../components/ui/badge'
+import { Badge, StatusText } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
 import { Card, CardBody, CardHeader } from '../../components/ui/card'
 import { CertificateDemoNote, DemoTag, formatDate } from '../../features/lms/components'
@@ -124,7 +124,7 @@ export function CertificateDetail() {
             <p className="flex items-center justify-between gap-3"><span>Issuer</span><span className="font-medium text-ink-900">KIUT Digital Club (demo)</span></p>
             <p className="flex items-center justify-between gap-3"><span>Course</span><span className="text-right font-medium text-ink-900">{certificate.courseTitle}</span></p>
             <p className="flex items-center justify-between gap-3"><span>Version</span><span className="font-medium text-ink-900">{certificate.courseVersion}</span></p>
-            <p className="flex items-center justify-between gap-3"><span>Status</span><Badge tone={certificate.status === 'valid' ? 'green' : 'red'}>{certificate.status}</Badge></p>
+            <p className="flex items-center justify-between gap-3"><span>Status</span><StatusText tone={certificate.status === 'valid' ? 'green' : 'red'}>{certificate.status}</StatusText></p>
             {certificate.status === 'revoked' ? (
               <div className="rounded-sm border border-danger-line bg-danger-soft px-3 py-2 text-[0.75rem] leading-5 text-danger">
                 Revoked {certificate.revokedAt ? formatDate(certificate.revokedAt) : ''} by {certificate.revokedBy}.

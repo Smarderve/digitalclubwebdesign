@@ -16,7 +16,6 @@ export function QuizmasterDashboard() {
     <>
       <PageHeader
         title="Quizmaster dashboard"
-        badge={<Badge tone="outline">Quizmaster</Badge>}
         actions={
           <>
             <ButtonLink to="/admin/quizzes/analytics" variant="outline" size="sm">Analytics</ButtonLink>

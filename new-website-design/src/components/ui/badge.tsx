@@ -54,6 +54,50 @@ export function Badge({
   )
 }
 
+const textTones = {
+  neutral: 'text-ink-600',
+  green: 'text-brand-800',
+  amber: 'text-warning',
+  red: 'text-danger',
+  blue: 'text-info',
+  dark: 'text-ink-900',
+  outline: 'text-ink-600',
+  sample: 'text-ink-500',
+} as const
+
+const dotColors = {
+  neutral: 'bg-ink-400',
+  green: 'bg-brand-600',
+  amber: 'bg-warning',
+  red: 'bg-danger',
+  blue: 'bg-info',
+  dark: 'bg-brand-400',
+  outline: 'bg-ink-300',
+  sample: 'bg-ink-300',
+} as const
+
+/**
+ * A restrained status: a small dot and a short label, no pill. Use this for
+ * state that is worth noticing (pending review, failed, revoked) but does not
+ * need to look like a button.
+ */
+export function StatusText({
+  children,
+  tone = 'neutral',
+  className,
+}: {
+  children: ReactNode
+  tone?: BadgeTone
+  className?: string
+}) {
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap text-[0.75rem] font-medium', textTones[tone], className)}>
+      <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', dotColors[tone])} />
+      {children}
+    </span>
+  )
+}
+
 export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { tone: BadgeTone; label: string }> = {
     approved: { tone: 'green', label: 'Approved' },

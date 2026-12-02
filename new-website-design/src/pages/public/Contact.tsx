@@ -146,7 +146,7 @@ export function Contact() {
                 <div className="flex gap-3 p-5">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden />
                   <div>
-                    <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Location</p>
+                    <p className="text-[0.75rem] text-ink-500">Location</p>
                     {address.map((line) => (
                       <p key={line} className="mt-0.5 text-[0.8125rem] leading-6 text-ink-700">
                         {line}
@@ -157,7 +157,7 @@ export function Contact() {
                 <div className="flex gap-3 p-5">
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden />
                   <div>
-                    <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Email</p>
+                    <p className="text-[0.75rem] text-ink-500">Email</p>
                     <a href={`mailto:${email}`} className="mt-0.5 block text-[0.8125rem] font-medium text-brand-800 hover:underline">
                       {email}
                     </a>
@@ -167,7 +167,7 @@ export function Contact() {
                 <div className="flex gap-3 p-5">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden />
                   <div>
-                    <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Phone</p>
+                    <p className="text-[0.75rem] text-ink-500">Phone</p>
                     <a href={`tel:${phone.replace(/\s/g, '')}`} className="mt-0.5 block text-[0.8125rem] font-medium text-ink-900 hover:text-brand-800">
                       {phone}
                     </a>
@@ -178,14 +178,14 @@ export function Contact() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-lg border border-line p-5">
-                <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
+                <p className="flex items-center gap-2 text-[0.75rem] text-ink-500">
                   <Clock className="h-3.5 w-3.5" aria-hidden />
                   Office hours
                 </p>
                 <p className="mt-3 text-[0.75rem] leading-5 text-ink-700">{hours}</p>
               </div>
               <div className="rounded-lg border border-line p-5">
-                <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
+                <p className="flex items-center gap-2 text-[0.75rem] text-ink-500">
                   <Users className="h-3.5 w-3.5" aria-hidden />
                   Club meetings
                 </p>
@@ -194,7 +194,7 @@ export function Contact() {
             </div>
 
             <div className="rounded-lg border border-line p-5">
-              <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
+              <p className="flex items-center gap-2 text-[0.75rem] text-ink-500">
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden /> Quick support
               </p>
               <dl className="mt-3 space-y-2 text-[0.75rem]">
@@ -219,7 +219,6 @@ export function Contact() {
       <section className="section border-b border-line bg-canvas/60">
         <div className="container-editorial grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
-            <p className="eyebrow">Find our campus</p>
             <h2 className="mt-2 text-h1 text-ink-950">KIUT campus location</h2>
             <p className="mt-2 max-w-[48ch] text-[0.8125rem] leading-6 text-ink-600">
               The club is based at Kampala International University in Tanzania, Gongo la Mboto, Dar es Salaam. Club

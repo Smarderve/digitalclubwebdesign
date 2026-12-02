@@ -47,7 +47,6 @@ export function AdminDashboard() {
     <>
       <PageHeader
         title="Dashboard"
-        badge={<Badge tone="outline">{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</Badge>}
         actions={
           <>
             <ButtonLink to="/admin/messages" variant="outline" size="sm" iconLeft={<Send className="h-3.5 w-3.5" />}>

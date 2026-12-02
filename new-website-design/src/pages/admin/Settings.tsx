@@ -4,7 +4,7 @@ import { demoAdminProfile, demoSettings } from '../../data/demo'
 import { SITE } from '../../data/site'
 import { PageHeader } from '../../components/app/primitives'
 import { AppearancePanel } from '../../components/app/AppearancePanel'
-import { Alert, Badge, Button, Card, CardHeader, DetailList, Field, Input, Select, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '../../components/ui'
+import { Alert, StatusText, Button, Card, CardHeader, DetailList, Field, Input, Select, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '../../components/ui'
 import { DemoNotice } from './_shared'
 import { useToast } from '../../context/ToastContext'
 import { formatDate } from '../../lib/utils'
@@ -156,7 +156,7 @@ export function AdminSettings() {
                     IDs are issued automatically when a member signs in without one. Validity follows the membership period.
                   </p>
                   <div className="border-t border-line px-4 py-3">
-                    <Badge tone="green" dot>Issuing enabled</Badge>
+                    <StatusText tone="green">Issuing enabled</StatusText>
                   </div>
                 </Card>
                 <Alert tone="warning" title="Finance records">
@@ -190,9 +190,9 @@ export function AdminSettings() {
                   <div className="p-4">
                     <DetailList
                       items={[
-                        { label: 'Email', value: <Badge tone="green">Configured</Badge> },
-                        { label: 'SMS', value: channels.sms ? <Badge tone="green">Enabled</Badge> : <Badge tone="neutral">Disabled</Badge> },
-                        { label: 'Newsletter', value: channels.newsletter ? <Badge tone="green">Enabled</Badge> : <Badge tone="neutral">Disabled</Badge> },
+                        { label: 'Email', value: <span className="text-ink-700">Configured</span> },
+                        { label: 'SMS', value: channels.sms ? <span className="text-ink-700">Enabled</span> : <span className="text-ink-500">Disabled</span> },
+                        { label: 'Newsletter', value: channels.newsletter ? <span className="text-ink-700">Enabled</span> : <span className="text-ink-500">Disabled</span> },
                       ]}
                     />
                     <p className="mt-3 flex items-center gap-1.5 text-[0.6875rem] text-ink-400">
@@ -215,7 +215,7 @@ export function AdminSettings() {
                       { label: 'Administrators', value: '1 active' },
                       { label: 'Quizmasters', value: '1 active' },
                       { label: 'Session timeout', value: '30 minutes of inactivity' },
-                      { label: 'Two-factor authentication', value: <Badge tone="amber">Recommended</Badge> },
+                      { label: 'Two-factor authentication', value: <span className="text-warning">Recommended</span> },
                       { label: 'Audit log retention', value: '12 months' },
                     ]}
                   />
@@ -304,7 +304,7 @@ export function AdminProfile() {
                   { label: 'Role', value: demoAdminProfile.role },
                   { label: 'Administrator since', value: formatDate(demoAdminProfile.since) },
                   { label: 'Last sign-in', value: formatDate(demoAdminProfile.lastLogin, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) },
-                  { label: 'Two-factor', value: <Badge tone="amber">Not enabled</Badge> },
+                  { label: 'Two-factor', value: <span className="text-warning">Not enabled</span> },
                 ]}
               />
             </div>

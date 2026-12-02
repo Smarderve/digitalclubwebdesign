@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Mail, MessageSquare, Send, Users } from 'lucide-react'
 import { demoMessages, demoUsers } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
-import { Alert, Badge, Button, ButtonLink, Card, CardHeader, DetailList, Dialog, DialogContent, EmptyState, Field, Input, Select, TableWrap, TBody, TD, TH, THead, TR, Textarea } from '../../components/ui'
+import { Alert, Badge, Button, ButtonLink, Card, CardHeader, DetailList, Dialog, DialogContent, EmptyState, Field, Input, Select, StatusText, TableWrap, TBody, TD, TH, THead, TR, Textarea } from '../../components/ui'
 import { AdminTable, AdminToolbar, DemoNotice, RowActions, DropdownItem, SmallStat, StatStrip, useAdminList } from './_shared'
 import { useToast } from '../../context/ToastContext'
 import { formatDate } from '../../lib/utils'
@@ -184,7 +184,7 @@ export function AdminMessageDetail() {
       <PageHeader
         title={message.subject}
         description={`${message.audience} · ${message.channel} · sent ${formatDate(message.sent, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`}
-        badge={<Badge tone="green" dot>Delivered</Badge>}
+        badge={<StatusText tone="green">Delivered</StatusText>}
         actions={<ButtonLink to="/admin/messages" variant="outline" size="sm">All messages</ButtonLink>}
       />
 
@@ -199,7 +199,7 @@ export function AdminMessageDetail() {
                 { label: 'Failed', value: 2 },
               ].map((item) => (
                 <div key={item.label} className="bg-surface p-4">
-                  <p className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">{item.label}</p>
+                  <p className="text-[0.75rem] text-ink-500">{item.label}</p>
                   <p className="mt-1 text-[1.125rem] font-semibold tabular text-ink-950">{item.value}</p>
                 </div>
               ))}

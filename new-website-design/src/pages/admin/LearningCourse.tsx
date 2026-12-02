@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Plus } from 'lucide-react'
 import { Alert } from '../../components/ui/misc'
-import { Badge } from '../../components/ui/badge'
+import { StatusText } from '../../components/ui/badge'
 import { Button } from '../../components/ui/button'
 import { Card, CardBody, CardHeader } from '../../components/ui/card'
 import { Input, Select } from '../../components/ui/field'
@@ -41,7 +41,7 @@ export function AdminLearningCourse() {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> All courses
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={statusTone(course.status)}>{course.status}</Badge>
+          <StatusText tone={statusTone(course.status)}>{course.status}</StatusText>
           <AccessBadge access={course.access} />
           {course.status !== 'published' ? (
             <Button
@@ -88,11 +88,11 @@ export function AdminLearningCourse() {
                 <div key={module.id} className="px-5 py-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Module {moduleIndex + 1}</p>
+                      <p className="text-[0.75rem] text-ink-500">Module {moduleIndex + 1}</p>
                       <p className="text-[0.875rem] font-medium text-ink-900">{module.title}</p>
                       <p className="mt-0.5 text-[0.75rem] text-ink-500">{module.summary}</p>
                     </div>
-                    <Badge tone="outline">{module.lessons.length} lessons</Badge>
+                    <span className="text-[0.75rem] text-ink-500">{module.lessons.length} lessons</span>
                   </div>
                   <ul className="mt-2 space-y-1 pl-1">
                     {module.lessons.map((lesson, lessonIndex) => (
@@ -164,7 +164,7 @@ export function AdminLearningCourse() {
                 {course.assessments.map((assessment) => (
                   <TR key={assessment.id}>
                     <TD className="font-medium text-ink-900">{assessment.title}</TD>
-                    <TD><Badge tone={assessment.kind === 'final' ? 'dark' : 'neutral'}>{assessment.kind}</Badge></TD>
+                    <TD><span className="text-ink-700">{assessment.kind}</span></TD>
                     <TD className="tabular">{assessment.questions.length}</TD>
                     <TD className="tabular">{assessment.passMark}%</TD>
                     <TD className="tabular">{assessment.attemptLimit}</TD>
@@ -208,7 +208,7 @@ export function AdminLearningCourse() {
             <CardBody className="space-y-3 text-[0.8125rem] text-ink-600">
               <p className="flex items-center justify-between gap-2"><span>Course access</span><AccessBadge access={course.access} /></p>
               <p className="flex items-center justify-between gap-2"><span>Free modules</span><span className="font-medium text-ink-900">{course.freeModules ?? '—'}</span></p>
-              <p className="flex items-center justify-between gap-2"><span>Certificate</span><Badge tone={course.certificate === 'premium' ? 'dark' : 'green'}>{course.certificate}</Badge></p>
+              <p className="flex items-center justify-between gap-2"><span>Certificate</span><span className="text-ink-700">{course.certificate}</span></p>
               <p className="flex items-center justify-between gap-2"><span>Practical required</span><span className="font-medium text-ink-900">{course.practical?.requiredForCertificate ? 'Yes' : 'No'}</span></p>
               <Select
                 value={course.access}

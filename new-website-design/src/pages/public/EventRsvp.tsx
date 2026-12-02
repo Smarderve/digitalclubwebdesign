@@ -133,7 +133,7 @@ export function EventRsvp() {
                   const Icon = item.icon
                   return (
                     <div key={item.label} className="bg-surface p-4">
-                      <p className="flex items-center gap-1.5 text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">
+                      <p className="flex items-center gap-1.5 text-[0.75rem] text-ink-500">
                         <Icon className="h-3 w-3" aria-hidden />
                         {item.label}
                       </p>

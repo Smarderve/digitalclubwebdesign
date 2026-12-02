@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Clock, Lock, TriangleAlert } from 'lucide-react'
 import { Alert } from '../../components/ui/misc'
-import { Badge } from '../../components/ui/badge'
+import { StatusText } from '../../components/ui/badge'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { Card, CardBody, CardHeader } from '../../components/ui/card'
 import { useToast } from '../../context/ToastContext'
@@ -38,7 +38,7 @@ export function AssessmentRunner() {
   if (!state.allowed) {
     return (
       <Card>
-        <CardHeader title={assessment.title} description={course.title} action={<Badge tone="amber">Locked</Badge>} />
+        <CardHeader title={assessment.title} description={course.title} action={<StatusText tone="amber">Locked</StatusText>} />
         <CardBody className="space-y-3">
           <p className="flex items-start gap-2 text-[0.875rem] leading-6 text-ink-700">
             <Lock className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
@@ -74,7 +74,7 @@ export function AssessmentRunner() {
     return (
       <div className="space-y-4">
         <Card>
-          <CardHeader title={assessment.title} description={course.title} action={<Badge tone="red">No attempts left</Badge>} />
+          <CardHeader title={assessment.title} description={course.title} action={<StatusText tone="red">No attempts left</StatusText>} />
           <CardBody className="space-y-3">
             <p className="text-[0.875rem] leading-6 text-ink-700">
               This assessment allows {assessment.attemptLimit} attempts and all of them have been used. The latest result was{' '}
@@ -225,7 +225,7 @@ function AttemptHistory({ history }: { history: ReturnType<typeof attemptsFor> }
             <span className="text-ink-600">{formatDate(attempt.submittedAt, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             <span className="flex items-center gap-3">
               <span className="tabular font-medium text-ink-900">{attempt.score}%</span>
-              <Badge tone={attempt.passed ? 'green' : 'red'}>{attempt.passed ? 'Passed' : 'Not passed'}</Badge>
+              <StatusText tone={attempt.passed ? 'green' : 'red'}>{attempt.passed ? 'Passed' : 'Not passed'}</StatusText>
             </span>
           </div>
         ))}
@@ -253,7 +253,7 @@ function ResultView({
         <CardHeader
           title={passed ? 'Assessment passed' : 'Not passed yet'}
           description={`${assessment.title} · ${course.title}`}
-          action={<Badge tone={passed ? 'green' : 'red'}>{score}%</Badge>}
+          action={<span className="text-[0.875rem] font-semibold text-ink-900">{score}%</span>}
         />
         <CardBody className="space-y-4">
           <div

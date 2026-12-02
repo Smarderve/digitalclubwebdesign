@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Award, CheckCircle2, Clock, FileText, Lock, ShieldCheck } from 'lucide-react'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Progress } from '../../components/ui/misc'
-import { Badge } from '../../components/ui/badge'
+import { StatusText } from '../../components/ui/badge'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { Card, CardBody, CardHeader } from '../../components/ui/card'
 import { useToast } from '../../context/ToastContext'
@@ -69,7 +69,6 @@ export function CourseDetail() {
         title={course.title}
         description={course.summary}
         breadcrumbs={[{ label: 'Learning hub', to: '/member/learning' }, { label: 'Courses', to: '/member/learning/courses' }, { label: course.title }]}
-        badge={<AccessBadge access={course.access} />}
         actions={
           enrollment ? (
             nextLesson ? (
@@ -93,8 +92,6 @@ export function CourseDetail() {
         <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden />{course.hours} hours</span>
         <span>{course.modules.length} modules</span>
         <span>{totalLessons} lessons</span>
-        <Badge tone="outline">{course.difficulty}</Badge>
-        <Badge tone="outline">{course.category}</Badge>
         <span>Version {course.version}</span>
         <span>Updated {formatDate(course.updatedAt)}</span>
       </div>
@@ -106,7 +103,7 @@ export function CourseDetail() {
             <CardBody className="space-y-4">
               <p className="text-[0.875rem] leading-6 text-ink-600">{course.description}</p>
               <div>
-                <h4 className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-400">What you will be able to do</h4>
+                <h4 className="text-[0.8125rem] font-semibold text-ink-900">What you will be able to do</h4>
                 <ul className="mt-2 space-y-1.5">
                   {course.outcomes.map((outcome) => (
                     <li key={outcome} className="flex gap-2 text-[0.8125rem] leading-6 text-ink-700">
@@ -117,7 +114,7 @@ export function CourseDetail() {
                 </ul>
               </div>
               <div>
-                <h4 className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Prerequisites</h4>
+                <h4 className="text-[0.8125rem] font-semibold text-ink-900">Prerequisites</h4>
                 <p className="mt-1 text-[0.8125rem] text-ink-700">
                   {course.prerequisites.length ? course.prerequisites.join(' · ') : 'None'}
                 </p>
@@ -140,11 +137,9 @@ export function CourseDetail() {
                     <summary className="flex cursor-pointer list-none flex-wrap items-start justify-between gap-3 px-5 py-4 hover:bg-surface-2/60">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">
-                            Module {moduleIndex + 1}
-                          </span>
-                          {done ? <Badge tone="green">Complete</Badge> : null}
-                          {!lock.allowed ? <Badge tone="amber">Locked</Badge> : null}
+                          <span className="text-[0.75rem] text-ink-500">Module {moduleIndex + 1}</span>
+                          {done ? <span className="text-[0.6875rem] text-brand-800">Complete</span> : null}
+                          {!lock.allowed ? <StatusText tone="amber">Locked</StatusText> : null}
                         </div>
                         <p className="mt-1 text-[0.9375rem] font-semibold text-ink-950">{module.title}</p>
                         <p className="mt-0.5 text-[0.8125rem] text-ink-500">{module.summary}</p>
@@ -203,10 +198,8 @@ export function CourseDetail() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <p className="text-[0.875rem] font-medium text-ink-900">{assessment.title}</p>
-                        <Badge tone={assessment.kind === 'final' ? 'dark' : 'neutral'}>
-                          {assessment.kind === 'final' ? 'Final' : 'Module check'}
-                        </Badge>
-                        {state.passed ? <Badge tone="green">Passed</Badge> : null}
+                        <span className="text-[0.75rem] text-ink-500">{assessment.kind === 'final' ? 'Final' : 'Module check'}</span>
+                        {state.passed ? <StatusText tone="green">Passed</StatusText> : null}
                       </div>
                       <p className="mt-1 text-[0.6875rem] text-ink-500">
                         {assessment.questions.length} questions · pass mark {assessment.passMark}% · {assessment.attemptLimit} attempts
@@ -244,7 +237,7 @@ export function CourseDetail() {
                 <p className="text-[0.8125rem] leading-6 text-ink-600">{course.practical.brief}</p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <h4 className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Objectives</h4>
+                    <h4 className="text-[0.8125rem] font-semibold text-ink-900">Objectives</h4>
                     <ul className="mt-1.5 space-y-1 text-[0.8125rem] text-ink-700">
                       {course.practical.objectives.map((objective) => (
                         <li key={objective}>• {objective}</li>
@@ -252,13 +245,13 @@ export function CourseDetail() {
                     </ul>
                   </div>
                   <div>
-                    <h4 className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Deliverables</h4>
+                    <h4 className="text-[0.8125rem] font-semibold text-ink-900">Deliverables</h4>
                     <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-700">{course.practical.deliverables}</p>
                     <p className="mt-1 text-[0.6875rem] text-ink-400">{course.practical.acceptedFiles}</p>
                   </div>
                 </div>
                 <div>
-                  <h4 className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Rubric</h4>
+                  <h4 className="text-[0.8125rem] font-semibold text-ink-900">Rubric</h4>
                   <ul className="mt-1.5 grid gap-1 sm:grid-cols-2">
                     {course.practical.rubric.map((criterion) => (
                       <li key={criterion.label} className="flex justify-between gap-3 text-[0.8125rem] text-ink-700">
@@ -374,7 +367,7 @@ export function CourseDetail() {
               </p>
               <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
                 <span className="text-[0.8125rem] text-ink-600">Your demo plan</span>
-                <Badge tone={learner.plan === 'premium' ? 'green' : 'neutral'}>{learner.plan === 'premium' ? 'Premium' : 'Free'}</Badge>
+                <span className="text-[0.75rem] font-medium text-ink-700">{learner.plan === 'premium' ? 'Premium' : 'Free'}</span>
               </div>
               <p className="text-[0.6875rem] leading-5 text-ink-400">
                 Premium changes what you can open. It never changes points, ranking or grading.
@@ -388,7 +381,7 @@ export function CourseDetail() {
               {eligibility.certificate ? (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge tone="green">Valid demo certificate</Badge>
+                    <StatusText tone="green">Valid demo certificate</StatusText>
                     <DemoTag />
                   </div>
                   <p className="text-[0.8125rem] text-ink-700">

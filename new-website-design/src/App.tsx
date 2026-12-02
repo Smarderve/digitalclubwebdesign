@@ -367,35 +367,9 @@ function useUnreadNotifications() {
 
 function MemberLayout() {
   const unread = useUnreadNotifications()
-  /* The server decides the plan; the sidebar only labels the destination. */
-  const [plan, setPlan] = useState<'free' | 'premium'>('free')
-  useEffect(() => {
-    let active = true
-    memberApi
-      .membership()
-      .then((membership) => {
-        if (active) setPlan(membership.plan?.tier === 'premium' ? 'premium' : 'free')
-      })
-      .catch(() => {
-        if (active) setPlan('free')
-      })
-    return () => {
-      active = false
-    }
-  }, [])
-  const nav = useMemo(
-    () =>
-      memberNav.map((section) => ({
-        ...section,
-        items: section.items.map((item) =>
-          item.to === '/member/membership' ? { ...item, badge: plan === 'premium' ? 'Premium' : 'Free' } : item,
-        ),
-      })),
-    [plan],
-  )
   return (
     <AppShell
-      nav={nav}
+      nav={memberNav}
       areaLabel="Member dashboard"
       areaTone="member"
       homeTo="/member"
@@ -552,7 +526,7 @@ function renderAppRoute(route: AppRoute, position: number) {
 }
 
 /** The same navigation, pointed at the preview copy of each destination. */
-function previewNav(nav: NavSection[], role: PreviewRole, badge?: string): NavSection[] {
+function previewNav(nav: NavSection[], role: PreviewRole): NavSection[] {
   const base = PREVIEW_PREFIX[role]
   const original = role === 'member' ? '/member' : '/admin'
   return nav.map((section) => ({
@@ -560,12 +534,11 @@ function previewNav(nav: NavSection[], role: PreviewRole, badge?: string): NavSe
     items: section.items.map((item) => ({
       ...item,
       to: item.to === original ? base : `${base}${item.to.slice(original.length)}`,
-      ...(badge && item.to === `${original}/membership` ? { badge } : {}),
     })),
   }))
 }
 
-const previewMemberNav = previewNav(memberNav, 'member', MEMBER_PREVIEW_IDENTITY.plan)
+const previewMemberNav = previewNav(memberNav, 'member')
 const previewAdminNav = previewNav(adminNav, 'admin')
 
 /** The chat assistant talks to its own backend, so the demo previews leave it

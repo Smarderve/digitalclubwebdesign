@@ -398,13 +398,13 @@ export function CompetitionDetail() {
                   { label: 'Submission type', value: competition.submission_type },
                 ].map((item) => (
                   <div key={item.label} className="bg-surface px-4 py-3">
-                    <dt className="text-[0.625rem] uppercase tracking-[0.08em] text-ink-400">{item.label}</dt>
+                    <dt className="text-[0.75rem] text-ink-500">{item.label}</dt>
                     <dd className="mt-0.5 text-[0.8125rem] font-medium text-ink-900">{item.value}</dd>
                   </div>
                 ))}
               </dl>
               <div className="mt-4">
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">Eligibility</p>
+                <p className="text-[0.75rem] text-ink-500">Eligibility</p>
                 <p className="mt-1 text-[0.8125rem] text-ink-600">
                   {competition.eligibility.allowed
                     ? 'You meet the eligibility rules for this competition.'

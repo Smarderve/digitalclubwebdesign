@@ -159,7 +159,7 @@ function Overview({ all, onNavigate }: { all: CompetitionEntry[]; onNavigate: (t
           { label: 'Completed', value: completed.length, tone: 'text-ink-900' },
         ].map((item) => (
           <div key={item.label} className="rounded-xl border border-line bg-surface px-4 py-3.5">
-            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-ink-500">{item.label}</p>
+            <p className="text-[0.75rem] text-ink-500">{item.label}</p>
             <p className={cn('mt-1 text-[1.5rem] font-semibold leading-none tabular', item.tone)}>{item.value}</p>
           </div>
         ))}

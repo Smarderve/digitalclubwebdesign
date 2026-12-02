@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Award, BookOpen, BookOpenCheck, CheckCircle2, Clock, Lock, MonitorPlay, ShieldCheck } from 'lucide-react'
 import { cn } from '../../lib/utils'
-import { Badge } from '../../components/ui/badge'
+import { StatusText } from '../../components/ui/badge'
 import { Progress } from '../../components/ui/misc'
 import { useAuth } from '../../context/AuthContext'
 import type { AccessKind, Course, Enrollment, LmsLesson, PracticalSubmission, SubmissionState } from './types'
@@ -15,9 +15,11 @@ export const accessLabel: Record<AccessKind, string> = {
   'cert-restricted': 'Free · Premium certificate',
 }
 
+/** Course access is metadata, so it reads as a short label rather than a pill. */
 export function AccessBadge({ access }: { access: AccessKind }) {
-  const tone = access === 'free' ? 'green' : access === 'partial' ? 'amber' : access === 'premium' ? 'dark' : 'blue'
-  return <Badge tone={tone}>{accessLabel[access]}</Badge>
+  const tone =
+    access === 'partial' ? 'text-warning' : access === 'premium' ? 'text-ink-900' : access === 'cert-restricted' ? 'text-ink-600' : 'text-brand-800'
+  return <span className={cn('text-[0.75rem] font-medium', tone)}>{accessLabel[access]}</span>
 }
 
 export function useLmsLearner() {
@@ -85,15 +87,13 @@ const submissionTones: Record<SubmissionState, { label: string; tone: 'green' | 
 
 export function SubmissionBadge({ state }: { state: PracticalSubmission['state'] }) {
   const entry = submissionTones[state]
-  return <Badge tone={entry.tone}>{entry.label}</Badge>
+  return <StatusText tone={entry.tone}>{entry.label}</StatusText>
 }
 
 /** The only demo marker on a sensitive record: a short, local label. */
 export function DemoTag({ className }: { className?: string }) {
   return (
-    <Badge tone="sample" className={className}>
-      Demo record
-    </Badge>
+    <span className={cn('text-[0.6875rem] text-ink-400', className)}>Demo record</span>
   )
 }
 
@@ -164,11 +164,9 @@ export function CourseCard({
       to={href}
       className="group flex h-full flex-col rounded-lg border border-line bg-surface p-5 transition-colors hover:border-ink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
     >
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone="outline">{course.category}</Badge>
-        <Badge tone="neutral">{course.difficulty}</Badge>
-        <AccessBadge access={course.access} />
-      </div>
+      <p className="text-[0.75rem] text-ink-500">
+        {course.category} · {course.difficulty} · {accessLabel[course.access]}
+      </p>
       <h3 className="mt-3 text-[0.9375rem] font-semibold leading-snug text-ink-950 group-hover:text-brand-900">
         {course.title}
       </h3>

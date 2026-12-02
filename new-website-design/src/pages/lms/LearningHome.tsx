@@ -4,7 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowRight, Award, BookOpen, CheckCircle2, Flame, Trophy, X } from 'lucide-react'
 import { PageHeader, MetricRow, SectionTitle } from '../../components/app/primitives'
 import { Alert, Progress } from '../../components/ui/misc'
-import { Badge } from '../../components/ui/badge'
+import { StatusText } from '../../components/ui/badge'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { Card, CardHeader } from '../../components/ui/card'
 import { Select } from '../../components/ui/field'
@@ -80,7 +80,7 @@ export function LearningHome() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge tone="outline">{next.course.category}</Badge>
+                      <span className="text-[0.75rem] text-ink-500">{next.course.category}</span>
                       <AccessBadge access={next.course.access} />
                     </div>
                     <h3 className="mt-2 text-[1rem] font-semibold text-ink-950">{next.course.title}</h3>
@@ -262,7 +262,7 @@ export function LearningHome() {
             {certificates.slice(0, 3).map((certificate) => (
               <Link key={certificate.id} to={`/member/learning/certificates/${certificate.id}`} className="rounded-lg border border-line bg-surface p-4 hover:border-ink-300">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge tone="green">Valid</Badge>
+                  <StatusText tone="green">Valid</StatusText>
                   <DemoTag />
                 </div>
                 <p className="mt-2 text-[0.8125rem] font-medium text-ink-900">{certificate.courseTitle}</p>

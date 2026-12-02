@@ -17,6 +17,7 @@ import {
   Field,
   Input,
   StatusBadge,
+  StatusText,
   TableWrap,
   TBody,
   TD,
@@ -438,7 +439,7 @@ export function AdminMemberDetail() {
       <PageHeader
         title={member.display_name ?? member.email}
         description={[member.course, member.year].filter(Boolean).join(' · ') || undefined}
-        badge={<Badge tone={member.is_active ? 'green' : 'red'}>{member.is_active ? 'Active access' : 'No access'}</Badge>}
+        badge={<StatusText tone={member.is_active ? 'green' : 'red'}>{member.is_active ? 'Active access' : 'No access'}</StatusText>}
         actions={
           <>
             {member.member_number ? (

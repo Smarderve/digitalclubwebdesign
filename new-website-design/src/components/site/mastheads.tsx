@@ -13,10 +13,6 @@ import { ButtonLink } from '../ui/button'
  * share only typography, the container and the illustration language.
  */
 
-function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="eyebrow">{children}</p>
-}
-
 function CalendarStrip() {
   const today = new Date()
   const month = today.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
@@ -69,7 +65,6 @@ export function EventsMasthead() {
       <div className="container-editorial py-10 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
           <div className="max-w-[720px]">
-            <Eyebrow>Events & activities</Eyebrow>
             <h1 className="mt-3 max-w-[16ch] text-display-lg text-ink-950">
               The club calendar, <span className="text-brand-700">open to all.</span>
             </h1>
@@ -144,7 +139,6 @@ export function TopicsMasthead() {
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
       <div className="container-editorial grid gap-10 py-10 lg:grid-cols-[1fr_420px] lg:items-center lg:py-14">
         <div>
-          <Eyebrow>Topics & learning paths</Eyebrow>
           <h1 className="mt-3 max-w-[15ch] text-display-lg text-ink-950">
             Follow a path from curiosity to capability.
           </h1>
@@ -199,7 +193,6 @@ export function LearnMasthead() {
       <div className="container-editorial py-10 lg:py-14">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="max-w-[640px]">
-            <Eyebrow>Learning library</Eyebrow>
             <h1 className="mt-3 text-display-lg text-ink-950">The library</h1>
             <p className="mt-4 max-w-[52ch] text-lead text-ink-600">
               Notes and resources published by quizmasters during club sessions. Everything listed here is released
@@ -228,7 +221,6 @@ export function MembersMasthead() {
       <div className="container-editorial pt-10 lg:pt-14">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
-            <Eyebrow>Community</Eyebrow>
             <h1 className="mt-3 max-w-[14ch] text-display-lg text-ink-950">The people behind the club.</h1>
             <p className="mt-4 max-w-[48ch] text-lead text-ink-600">
               Students, alumni and elected leaders from across KIUT&apos;s computing programmes. Profiles appear only
@@ -270,7 +262,6 @@ export function LeadersMasthead() {
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/60">
       <div className="container-editorial py-10 lg:py-14">
         <div>
-          <Eyebrow>Leadership</Eyebrow>
           <h1 className="mt-3 max-w-[18ch] text-display-lg text-ink-950">
             Elected by members. Accountable to members.
           </h1>
@@ -294,7 +285,6 @@ export function AboutMasthead() {
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
       <div className="container-editorial grid gap-10 py-12 lg:grid-cols-[260px_1fr] lg:py-16">
         <div className="flex flex-col justify-between border-t rule-strong pt-3">
-          <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-ink-500">The club / KIUT</p>
           <div className="mt-8 space-y-1 lg:mt-0">
             {['Learn', 'Build', 'Share'].map((item, index) => (
               <p key={item} className="flex items-baseline gap-3 text-[0.8125rem] text-ink-600">
@@ -325,7 +315,6 @@ export function NewsMasthead() {
       <div className="container-editorial py-9 lg:py-12">
         <div className="border-y-2 border-ink-900/70 py-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="font-mono text-[0.5625rem] uppercase tracking-[0.22em] text-ink-500">The club bulletin</p>
             <p className="font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-ink-400">{today}</p>
           </div>
           <h1 className="mt-2 text-display-lg text-ink-950">News</h1>
@@ -346,7 +335,6 @@ export function BlogsMasthead() {
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
       <div className="container-editorial py-10 lg:py-14">
         <div>
-          <Eyebrow>Field notes</Eyebrow>
           <h1 className="mt-3 max-w-[16ch] text-display-lg text-ink-950">Writing from members who build.</h1>
           <p className="mt-4 max-w-[56ch] text-lead text-ink-600">
             Tutorials, technical notes and honest accounts of learning technology at KIUT. Written by members and
@@ -369,7 +357,6 @@ export function GalleryMasthead() {
       <div className="container-editorial py-8 lg:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Eyebrow>Gallery</Eyebrow>
             <h1 className="mt-2 text-display-lg text-ink-950">The club, in frames.</h1>
           </div>
           <p className="max-w-[38ch] text-[0.8125rem] leading-6 text-ink-500">
@@ -404,7 +391,6 @@ export function ContactMasthead({ email, phone }: { email: string; phone: string
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
       <div className="container-editorial grid gap-10 py-10 lg:grid-cols-[1fr_380px] lg:items-center lg:py-14">
         <div>
-          <Eyebrow>Contact</Eyebrow>
           <h1 className="mt-3 max-w-[14ch] text-display-lg text-ink-950">Talk to the club.</h1>
           <p className="mt-4 max-w-[52ch] text-lead text-ink-600">
             Questions about membership, projects, partnerships or mentorship. The club office reads every message and
@@ -438,7 +424,6 @@ export function ElectionsMasthead() {
       <div className="container-editorial py-10 lg:py-14">
         <div>
           <div>
-            <Eyebrow>Club elections</Eyebrow>
             <h1 className="mt-3 max-w-[16ch] text-display-lg text-ink-950">Leadership chosen by the members.</h1>
             <p className="mt-4 max-w-[54ch] text-lead text-ink-600">
               Nominations, screening, voting and results. Public election records show the timeline and approved
@@ -479,7 +464,6 @@ export function DirectoryMasthead({
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
       <div className="container-editorial grid gap-8 py-10 lg:grid-cols-[1fr_320px] lg:items-end lg:py-12">
         <div>
-          <Eyebrow>{eyebrow}</Eyebrow>
           <h1 className="mt-3 text-display-lg text-ink-950">{title}</h1>
           <p className="mt-3 max-w-[60ch] text-lead text-ink-600">{description}</p>
         </div>

@@ -72,7 +72,6 @@ export function Leaders() {
         <div className="container-editorial">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Meet the team</p>
               <h2 className="mt-2 text-display-md text-ink-950">Passionate students, real responsibilities</h2>
             </div>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
@@ -164,7 +163,6 @@ export function Leaders() {
       <section className="section border-b border-line">
         <div className="container-editorial grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <p className="eyebrow">Elections</p>
             <h2 className="mt-3 text-display-md text-ink-950">Leadership is chosen by members.</h2>
             <p className="mt-3 max-w-[42ch] text-[0.9375rem] leading-7 text-ink-600">
               Elections follow a published process: nominations, screening, voting and results. Public election pages show
