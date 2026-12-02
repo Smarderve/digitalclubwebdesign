@@ -316,6 +316,7 @@ export function AppShell({
   const isSidebarVisible = useMediaQuery('(min-width: 768px)')
   const [quickOpen, setQuickOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
+  const [demoOpen, setDemoOpen] = useState(false)
   const quickPanelRef = useRef<HTMLDivElement | null>(null)
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -594,6 +595,63 @@ export function AppShell({
               ) : null}
             </Link>
 
+            {preview ? (
+              <Dialog.Root open={demoOpen} onOpenChange={setDemoOpen}>
+                <Dialog.Trigger asChild>
+                  <button
+                    type="button"
+                    className="rail-block inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.75rem] font-semibold text-ink-600 transition-colors hover:text-ink-950 sm:h-14"
+                    aria-label="Demo preview options"
+                  >
+                    <Eye className="h-4 w-4" aria-hidden />
+                    <span className="hidden sm:inline">Demo</span>
+                  </button>
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Overlay className="fixed inset-0 z-[75] bg-ink-950/20" />
+                  <Dialog.Content
+                    aria-describedby={undefined}
+                    className="fixed right-3 top-20 z-[80] w-[min(92vw,280px)] rounded-xl border border-line bg-surface p-1.5 text-ink-700 shadow-float focus:outline-none sm:right-4"
+                  >
+                    <Dialog.Title className="px-2.5 py-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">
+                      Demo preview
+                    </Dialog.Title>
+                    <Link
+                      to="/preview/member"
+                      onClick={() => setDemoOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+                    >
+                      <LayoutDashboard size={15} aria-hidden />
+                      Member preview
+                    </Link>
+                    <Link
+                      to="/preview/admin"
+                      onClick={() => setDemoOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+                    >
+                      <ShieldCheck size={15} aria-hidden />
+                      Admin preview
+                    </Link>
+                    <span aria-hidden className="mx-1.5 my-1 block h-px bg-line" />
+                    <button
+                      type="button"
+                      onClick={() => window.location.reload()}
+                      className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+                    >
+                      Reset demo state
+                    </button>
+                    <Link
+                      to="/"
+                      onClick={() => setDemoOpen(false)}
+                      className="flex items-center rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-500 transition-colors hover:bg-nav-hover hover:text-ink-950"
+                    >
+                      Exit preview
+                    </Link>
+                  </Dialog.Content>
+                </Dialog.Portal>
+              </Dialog.Root>
+            ) : null}
+
             <Dropdown>
               <DropdownTrigger asChild>
                 <button
@@ -637,16 +695,8 @@ export function AppShell({
                   </>
                 ) : null}
                 <DropdownSeparator />
-                {preview ? (
-                  <DropdownItem
-                    to={preview.role === 'member' ? '/preview/admin' : '/preview/member'}
-                    icon={<LayoutDashboard size={15} />}
-                  >
-                    {preview.role === 'member' ? 'Admin dashboard preview' : 'Member dashboard preview'}
-                  </DropdownItem>
-                ) : null}
                 <DropdownItem to="/" icon={<ArrowLeft size={15} />}>
-                  {preview ? 'Exit preview' : 'Back to website'}
+                  Back to website
                 </DropdownItem>
                 {preview ? null : (
                   <DropdownItem
@@ -669,28 +719,6 @@ export function AppShell({
         {/* Extra bottom padding on phones keeps the floating chat launcher from
             sitting on top of the last controls of the page. */}
         <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 sm:pb-10 lg:px-5 lg:pb-7 lg:pt-7">
-          {preview ? (
-            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-warning/30 bg-warning/5 px-3.5 py-2.5">
-              <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-warning">
-                <Eye className="h-3.5 w-3.5" aria-hidden />
-                Demo preview
-              </span>
-              <p className="text-[0.75rem] leading-5 text-ink-600">
-                Sample records only. Nothing is saved and every action is disabled.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.75rem] font-medium sm:ml-auto">
-                <Link to="/preview/member" className="text-brand-800 underline-offset-4 hover:underline">
-                  Member preview
-                </Link>
-                <Link to="/preview/admin" className="text-brand-800 underline-offset-4 hover:underline">
-                  Admin preview
-                </Link>
-                <Link to="/" className="text-ink-500 underline-offset-4 hover:underline">
-                  Exit preview
-                </Link>
-              </div>
-            </div>
-          ) : null}
           <Outlet />
         </main>
       </div>
