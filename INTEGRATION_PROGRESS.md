@@ -1355,3 +1355,20 @@ work, and a proposed cutover plan that was **not** executed.
 Verdict: the integrated API and public/member SPA are real and tested, but the
 admin and quizmaster SPA surfaces and the social store are not, so a cutover
 decision should wait for the §9 items.
+
+## 21. AI-slop remediation pass (2026-12-02)
+
+A separate remediation plan (`KIUT_Digital_Club_AI_Slop_Remediation_Phased_Plan.md`)
+was executed after Phase 13. It did not change the integration verdict; it
+revalidated the earlier findings and fixed the frontend-only ones.
+
+- Social wiring and backend search, recorded here as outstanding, are already in
+  place; the stale paragraphs in §17/§18 should be read with this in mind. The
+  admin moderation report view is the only local social-store consumer left.
+- Admin pages rendering `data/demo.ts` now show a visible sample-data footnote.
+- Design-system rules are documented in `DESIGN_SYSTEM_USAGE_GUIDELINES.md`.
+- Per-workflow admin status is in `ADMIN_INTEGRATION_MATRIX.md`.
+- Phase 6 write endpoints, LMS backend models and certificate/file storage remain
+  blocked; no endpoint was invented and no fixture was relabelled as real data.
+
+See `AI_SLOP_REMEDIATION_REGISTER.md` for the finding-by-finding record.

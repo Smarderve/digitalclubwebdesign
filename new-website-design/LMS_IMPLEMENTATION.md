@@ -79,8 +79,9 @@ grading.
 ## Demo behaviour
 
 - State lives in this browser only under `kiut-lms-demo-v2`; nothing is sent to the API.
-- Demo controls stay small: the header `Demo` badge popover (member preview / admin preview / reset /
-  exit) and one learner switch plus reset on the Learning Hub overview.
+- Every demo control lives in one place: the header `Demo` popover holds the member and admin
+  previews, the Learning Hub demo learner switch, the learning-data reset, the full demo reset and
+  exit preview. The standalone "Demo state" card was removed from the Learning Hub overview.
 - Certificates and practical records carry a short “Demo record” label; certificate pages are
   watermarked **DEMO — NOT A REAL CERTIFICATE**, including the verification page.
 - A “Reset demo learning data” action, with confirmation, restores the seed.
@@ -110,3 +111,22 @@ grading.
 - Course editing covers metadata, modules, lessons and module-check creation; full question editing,
   rubric editing and course-version promotion are not exposed in the console.
 - Demo learners are fictional (`@example.org`); no real student data is used.
+
+## Remediation update (2026-12-02)
+
+Changed in the AI-slop remediation pass, without altering any product rule:
+
+- **Learning Hub overview** — "Your courses" and "Achievements" are divided lists; the three side
+  cards became one panel with ruled sections. The demo-state card is gone (controls moved to the
+  header popover).
+- **Course detail** — about, curriculum, assessments and practical work are sections separated by
+  rules; progress, access and certificate share one side panel.
+- **Achievements** — a single divided summary strip, a "Group" select in place of eleven chips, and
+  a divided achievement list instead of a card grid.
+- **Course catalogue** — three chip rows replaced by labelled category, level and access selects.
+- **Icons** — every LMS page now draws its icons from `components/ui/icons.tsx` (Iconify/Phosphor);
+  no page imports `lucide-react`.
+
+Feature states after this pass: the LMS is **Demo-only**, and every backend item in
+`AI_SLOP_REMEDIATION_REGISTER.md` (L-01 … L-06) remains **Blocked** on Flask models, endpoints and
+file storage. Nothing in this pass should be read as production LMS readiness.

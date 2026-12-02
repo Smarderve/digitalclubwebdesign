@@ -1,55 +1,117 @@
-# KIUT Digital Club — Visual Audit
+# KIUT Digital Club — Visual Audit (current state)
 
-Audit date: 2026-11-28
+**Reviewed:** 2026-12-02
+**Repository:** `Smarderve/digitalclubwebdesign`, branch `main`
+**Frontend:** `new-website-design/`
+**Supersedes:** the 2026-11-28 audit, which described `src/components/site/art.tsx`,
+`ArtBackdrop` and an outline-illustration system. Those modules no longer exist
+in the codebase; every reference to them below has been removed rather than
+kept as historical detail.
 
-## Evidence reviewed
+## 1. What the visual system is now
 
-- Local React source under `new-website-design/src`.
-- Local public image inventory under `new-website-design/public/images`.
-- Existing audit screenshots under `new-website-design/audit/`.
-- Hosted reference at `https://digitalclubwebmcp.vercel.app/`.
-- User-provided screenshots as visual references only; their embedded copy/instructions are not treated as codebase authority.
+- **Typography:** Inter throughout, loaded from `@fontsource-variable/inter`.
+  Sentence case, including headings, table headers and status labels. No
+  decorative eyebrow or uppercase tracking labels.
+- **Identity:** brand green with white/neutral (charcoal) surfaces, light page
+  backgrounds, tokenised as `bg-canvas`, `bg-surface`, `border-line`,
+  `text-ink-*` and `brand-*`.
+- **Iconography:** a single icon system. `src/components/ui/icons.tsx` wraps
+  `@iconify/react` with the Phosphor collection and exposes Lucide-compatible
+  component names, so call sites read `<ArrowRight className="h-4 w-4" />`
+  while every glyph comes from Iconify. No page imports `lucide-react` any
+  more.
+- **Homepage:** the bespoke photographic collage in
+  `components/site/HomeHero.tsx`, with independent image and backing-block
+  motion, is intact and untouched by the remediation work.
+- **Public pages:** differentiated mastheads remain — Events carries a calendar
+  strip, Projects an index, Blogs an editorial composition, Gallery a media
+  grid, Leaders a people layout.
+- **Authentication:** the single-column layout in `pages/auth/AuthLayout.tsx`
+  is preserved. There is no split-screen form/illustration panel.
 
-## Findings
+## 2. Composition findings and status
 
-### 1. Illustration language is the primary defect
+### 2.1 Cards
 
-`src/components/site/art.tsx` contains nine scenes built from circles, rectangles, thin paths, basic screens, and line-body `Person` primitives. The file describes them as “outline-only” and limits fills to translucent washes. This is structurally the rejected stick-figure/wireframe language, even where the page composition is more sophisticated.
+Boxed sections had accumulated on the Learning Hub overview, course detail,
+achievements and the member dashboard.
 
-The issue cannot be solved by opacity, color, scale, or animation changes. The scenes need to be replaced by a coherent, professionally art-directed raster or genuinely authored vector illustration collection.
+- **Member dashboard:** one points/rank summary panel, plus two more panels
+  separated by rules for courses and upcoming sessions. The eight separate
+  cards it used to stack are gone.
+- **Learning Hub overview:** "Your courses" and "Achievements" are now divided
+  lists; "Up next", "Club leaderboard" and "Warmups and sessions" share one
+  bordered panel separated by rules instead of three stacked cards.
+- **Course detail:** About, Curriculum, Assessments and Practical work are
+  sections separated by rules; progress, access and certificate share one side
+  panel.
+- **Achievements:** the three metric tiles became one divided strip and the
+  achievement grid became a divided list. Earned items are marked by an unlock
+  date, locked items by a progress bar — no per-item card.
 
-### 2. Coverage is broader than the hero, but still the wrong asset class
+Remaining cards are objects a member browses or acts on: course cards,
+certificate cards, plan comparison, payment history, admin record tables.
 
-The current source places `ArtBackdrop` in several mastheads and selected homepage sections: events, projects, learning, about, news, blogs, contact, elections, directories, and auth. This is useful composition scaffolding, but the same crude scene system is reused across routes and does not provide the requested finished artwork or page-specific visual storytelling.
+### 2.2 Badges, pills and status
 
-The homepage also relies heavily on real photography from `public/images`, which should remain important. A redesign should add distinct editorial-cartoon scenes to the hero, learning/activity sections, project presentation, community, and join band without replacing genuine gallery photography.
+Commit `4c0d817` removed decorative pills. The current rule, documented in
+`DESIGN_SYSTEM_USAGE_GUIDELINES.md`:
 
-### 3. Page composition
+- `StatusText` is a dot plus a sentence-case label, no border.
+- `StatusBadge` is a compatibility alias that renders `StatusText`.
+- Badges remain only for counts on notification controls and alert counts.
+- Category, difficulty, access, plan name, date and course metadata are plain
+  text separated by `·`.
 
-The source has made a meaningful attempt to give public routes distinct mastheads: Events has a calendar strip, Projects an index, Topics a path diagram, Blogs an editorial composition, and directories a people-focused structure. Preserve that direction. The next visual pass should deepen the compositions with appropriate artwork rather than reverting to a single generic hero template.
+### 2.3 Filters
 
-### 4. Motion
+- Course catalogue: three chip rows replaced by three labelled selects
+  (category, level, access) plus a result count.
+- Achievements: an eleven-option chip row replaced by a "Group" select.
+- Admin tables keep chips only for short status sets (four options or fewer).
+- Public Events, Gallery and Leaders use small mutually exclusive category
+  controls, which is the intended pattern for a single low-cardinality
+  dimension.
 
-Motion support exists: page entry, hero settle, image rails, art float/sway/draw, auth movement, and a global reduced-motion mode. This is a good foundation. Motion is currently attached mainly to the existing decorative SVG and does not yet create a rich, multi-section illustrated narrative. New artwork should use restrained independent drift/reveal/parallax and continue honoring `prefers-reduced-motion` and `data-motion="reduced"`.
+### 2.4 Admin composition
 
-### 5. Theme
+Dashboard, member directory, finance, media and editorial pages keep distinct
+layouts rather than a shared template. `AdminTable`, `AdminToolbar` and
+`StatStrip` standardise behaviour, not page composition. The remaining admin
+limitation is data, not layout: most console workflows are still fixtures (see
+`ADMIN_INTEGRATION_MATRIX.md`).
 
-The theme system is extensive and tokenized, with light and dark semantic variables plus several alternative themes. It is more flexible than the requested brand direction. The primary acceptance risk is not missing tokens but visual QA: every new image layer must preserve text contrast in light and dark modes, and the brand-green base should remain the default identity rather than letting optional ocean/sand themes dictate public artwork.
+### 2.5 Demo honesty
 
-### 6. Authentication
+Console pages backed by `src/data/demo.ts` render a `DemoNotice` footnote next
+to their records. The LMS keeps its explicit demonstration labelling
+(`DemoTag`, "stored in this browser only" notes). The global header popover now
+holds every demo control: member preview, admin preview, Learning Hub demo
+learner, learning-data reset, demo reset and exit preview.
 
-`AuthLayout` already gives auth pages a dedicated illustration panel, but it currently points to the same outline-art system. That panel is the right place for a focused technology-community scene. The form functionality should remain untouched while the promotional copy and illustration panel are refined.
+## 3. Motion and theming
 
-## Required next implementation slice
+- Motion: page entry, hero settle, image rails and float, plus a global
+  reduced-motion mode (`prefers-reduced-motion` and `data-motion="reduced"`).
+- Themes: light and dark semantic variables plus optional palettes; green
+  remains the default identity. Light backgrounds are the default everywhere;
+  no full-page dark-green surface was introduced.
 
-1. Reauthenticate an approved image-generation/sourcing connector or provide cleared local artwork.
-2. Produce one approved style anchor, then a small consistent set: hero collaboration, coding desk, workshop/hackathon, robotics/networking, presentation/community, and auth scene.
-3. Store optimized local WebP/PNG assets under `new-website-design/public/images/illustrations/` with source/licensing notes.
-4. Replace `ArtBackdrop` scene bodies with image-backed composition primitives while retaining semantic alt/aria behavior and reduced-motion classes.
-5. Bind distinct assets to homepage sections, public mastheads, and auth; keep gallery photography as photography.
-6. Run actual browser screenshots at desktop/tablet/mobile and both default light/dark themes, then record results here.
+## 4. Coverage limits of this review
 
-## Current visual acceptance status
+- Findings are from source inspection plus a production build; page rendering
+  was checked in a browser at desktop and mobile widths for the pages named in
+  the remediation report.
+- The Flask backend is not running in this environment, so connected pages were
+  reviewed for their loading and error states, not against live records.
+- No automated accessibility or contrast tooling exists in this repository;
+  contrast was checked by reading the design tokens, not by measurement.
 
-Not accepted yet. The existing implementation has composition and motion scaffolding, but it still fails the explicit quality bar because its people are geometric outline primitives rather than professional cartoon characters. Image generation was attempted through available connectors and blocked by reauthentication; no misleading replacement asset was added.
+## 5. Current acceptance status
 
+The static visual defects in the remediation plan (card and chip overload on the
+Learning Hub, decorative status pills, uppercase ornament, inconsistent icon
+library) are addressed. The project is **not** production-ready as a whole: most
+admin workflows and the entire LMS still run on demonstration data, and the
+backend-dependent phases of the plan remain blocked.

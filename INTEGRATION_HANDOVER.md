@@ -13,8 +13,9 @@ push, migration or environment change was performed.
 public, member and first admin-read surfaces, and the original Jinja frontend
 still serves. But the plan's definition of done requires every demo/mock record
 to be gone from normal runtime, and 24 admin pages plus the quizmaster screen
-still render sample records (now visibly labelled). The social UI also still
-runs on a browser-local prototype even though its API exists.
+still render sample records (now visibly labelled). The member-facing social UI
+calls the social API; only the admin moderation report view still reads the
+legacy local store. See §12 for the 2026-12-02 revalidation.
 
 | Area | Status |
 | --- | --- |
@@ -22,7 +23,7 @@ runs on a browser-local prototype even though its API exists.
 | Member portal | **Integrated** — pages read/write `/api/v1/member/*`; social-profile pages are the exception |
 | Admin portal | **API reads only** — dashboard, directory, approvals; every admin page is still demo data |
 | Quizmaster | **Not integrated** — no JSON API; page is demo data |
-| Social graph | **API done** (Phase 10); SPA still on `localStorage` |
+| Social graph | **API done and wired** for member follow/block surfaces; admin moderation reports remain demo data |
 | Real-time | **Not applicable** — the original backend has no Socket.IO server |
 | KIUTBOT | **External widget**, unchanged from the original site |
 | Original Jinja frontend | **Serving** (smoke-tested) |
@@ -205,3 +206,34 @@ window.
 - Some quiz GET handlers still finalise attempts inside the request.
 - Event helpers mix UTC defaults with local event dates (recorded in the audit).
 - No frontend automated tests; verification is typecheck + build + manual.
+
+---
+
+## 12. AI-slop remediation addendum (2026-12-02)
+
+A revalidation pass against `4c0d817` plus the remediation work corrected two
+statements above and recorded the current state:
+
+- **Social UI:** `features/social/FollowButton.tsx`, `pages/member/ProfileSocial.tsx`
+  and `pages/public/MemberProfile.tsx` call `memberApi` follow/block routes. The
+  legacy `features/social/store.ts` now backs only `pages/admin/Reports.tsx`
+  (moderation views, no backend moderation endpoints).
+- **Global search:** `components/app/GlobalSearch.tsx` calls `publicApi.search`
+  (`GET /public/search`) with a 220 ms debounce and stale-response guard.
+- **Demo labels:** console pages that render `src/data/demo.ts` fixtures now show
+  an inline `DemoNotice` footnote; it previously rendered nothing.
+- **Admin composition:** dashboard, directory, finance, media and editorial
+  pages keep distinct layouts; only table/toolbar behaviour is shared. Data
+  integration status per workflow is in `ADMIN_INTEGRATION_MATRIX.md`.
+- **Visual system:** chip walls on the course catalogue and achievements page
+  were replaced with selects; stacked cards on the Learning Hub overview and
+  course detail were reduced to sections and one shared panel.
+- **Icon system:** all 111 files that imported `lucide-react` now import
+  `src/components/ui/icons.tsx`, which renders Iconify Phosphor icons.
+- **Pricing:** every demo and preview Premium amount is TSh 10,000 and the
+  billing period is a semester (`2025/2026 semester 2`), not an annual fee.
+
+The readiness verdict is unchanged: **not ready to cut over.** Dashboard,
+member directory and account role/access changes are the only admin surfaces
+connected to the API. See `AI_SLOP_REMEDIATION_REGISTER.md` for finding-level
+status and blockers.
