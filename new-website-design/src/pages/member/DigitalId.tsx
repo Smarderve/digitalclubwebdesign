@@ -139,7 +139,7 @@ export function DigitalId({ embedded = false }: { embedded?: boolean } = {}) {
         <div className="space-y-6">
           {/* Card front */}
           <div className="mx-auto w-full max-w-[640px]">
-            <div className="relative aspect-[1.586] overflow-hidden rounded-lg bg-ink-950 text-white shadow-lg">
+            <div className="relative overflow-hidden rounded-lg bg-ink-950 text-white shadow-lg sm:aspect-[1.586]">
               <div className="relative flex h-full flex-col justify-between p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-2.5">

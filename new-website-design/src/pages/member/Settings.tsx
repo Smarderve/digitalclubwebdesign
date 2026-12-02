@@ -59,7 +59,7 @@ export function MemberSettings() {
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-7">
         <nav aria-label="Settings sections" className="-mx-1 min-w-0">
-          <ul className="flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:sticky lg:top-24 lg:flex-col lg:overflow-visible lg:px-0">
+          <ul className="flex flex-wrap gap-1 px-1 pb-1 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible lg:px-0">
             {SECTIONS.map((entry) => {
               const Icon = entry.icon
               const active = section === entry.id

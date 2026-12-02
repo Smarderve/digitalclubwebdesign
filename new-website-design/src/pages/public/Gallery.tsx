@@ -58,7 +58,7 @@ export function Gallery() {
                 Loading media…
               </p>
             ) : shown.length ? (
-              <div className="columns-2 gap-3 sm:gap-4 lg:columns-3 [&>*]:mb-3 sm:[&>*]:mb-4">
+              <div className="columns-1 gap-3 sm:columns-2 sm:gap-4 lg:columns-3 [&>*]:mb-3 sm:[&>*]:mb-4">
                 {shown.map((item, index) => (
                   <figure key={item.id} className="break-inside-avoid overflow-hidden border border-line bg-surface">
                     {item.category === 'video' ? (
