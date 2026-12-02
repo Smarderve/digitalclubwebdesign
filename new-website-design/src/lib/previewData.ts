@@ -131,7 +131,7 @@ const membershipState = {
 
 const membershipPayment = {
   id: 3,
-  amount: 20000,
+  amount: 10000,
   method: 'mobile_money',
   plan: 'premium',
   semester: '2026/2027 semester 1',
@@ -170,7 +170,7 @@ const membership: MembershipData = {
     plan: {
       id: 'premium',
       name: 'Digital Club Premium',
-      price: 20000,
+      price: 10000,
       currency: 'TZS',
       billing_period: 'semester',
       renewal: 'manual',

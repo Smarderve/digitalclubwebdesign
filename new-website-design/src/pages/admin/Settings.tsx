@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CreditCard, KeyRound, Mail, Palette, Save, Settings2, ShieldCheck, Smartphone } from 'lucide-react'
+import { CreditCard, KeyRound, Mail, Palette, Save, Settings2, ShieldCheck, Smartphone } from '../../components/ui/icons'
 import { demoAdminProfile, demoSettings } from '../../data/demo'
 import { SITE } from '../../data/site'
 import { PageHeader } from '../../components/app/primitives'
@@ -128,12 +128,11 @@ export function AdminSettings() {
               <Card>
                 <CardHeader title="Membership rules" />
                 <div className="grid gap-4 p-4 sm:grid-cols-2">
-                  <Field label="Annual fee (TZS)" htmlFor="settings-fee">
+                  <Field label="Premium fee (TZS per semester)" htmlFor="settings-fee">
                     <Input id="settings-fee" type="number" min={0} value={membership.fee} onChange={(event) => setMembership({ ...membership, fee: event.target.value })} />
                   </Field>
                   <Field label="Membership period" htmlFor="settings-period">
                     <Select id="settings-period" value={membership.period} onChange={(event) => setMembership({ ...membership, period: event.target.value })}>
-                      <option>12 months</option>
                       <option>Semester</option>
                       <option>Academic year</option>
                     </Select>

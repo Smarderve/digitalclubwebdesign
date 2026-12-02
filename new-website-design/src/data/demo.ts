@@ -29,10 +29,10 @@ export const demoMember = {
   team: 'Byte Builders',
   membership: {
     status: 'valid' as 'valid' | 'expired' | 'none',
-    amount: 20000,
+    amount: 10000,
     paidOn: '2026-02-12',
     startDate: '2026-02-12',
-    endDate: '2026-12-31',
+    endDate: '2026-06-30',
     method: 'Mobile money',
     reference: 'MP-88214',
   },
@@ -422,11 +422,11 @@ export const demoAdminStats = {
 }
 
 export const demoPayments = [
-  { id: 1, member: 'Amina Juma', amount: 20000, date: '2026-02-12', method: 'Mobile money', period: 'Feb 2026 – Dec 2026', recordedBy: 'Daniel Mushi' },
-  { id: 2, member: 'Joseph Mtei', amount: 20000, date: '2026-02-10', method: 'Bank transfer', period: 'Feb 2026 – Dec 2026', recordedBy: 'Daniel Mushi' },
-  { id: 3, member: 'Halima Nyoni', amount: 20000, date: '2026-02-08', method: 'Mobile money', period: 'Feb 2026 – Dec 2026', recordedBy: 'Daniel Mushi' },
-  { id: 4, member: 'Grace Emmanuel', amount: 20000, date: '2026-01-30', method: 'Cash', period: 'Feb 2026 – Dec 2026', recordedBy: 'Daniel Mushi' },
-  { id: 5, member: 'Elias Mwansa', amount: 20000, date: '2025-11-04', method: 'Mobile money', period: 'Nov 2025 – Nov 2026', recordedBy: 'Daniel Mushi' },
+  { id: 1, member: 'Amina Juma', amount: 10000, date: '2026-02-12', method: 'Mobile money', period: '2025/2026 semester 2', recordedBy: 'Daniel Mushi' },
+  { id: 2, member: 'Joseph Mtei', amount: 10000, date: '2026-02-10', method: 'Bank transfer', period: '2025/2026 semester 2', recordedBy: 'Daniel Mushi' },
+  { id: 3, member: 'Halima Nyoni', amount: 10000, date: '2026-02-08', method: 'Mobile money', period: '2025/2026 semester 2', recordedBy: 'Daniel Mushi' },
+  { id: 4, member: 'Grace Emmanuel', amount: 10000, date: '2026-01-30', method: 'Cash', period: '2025/2026 semester 2', recordedBy: 'Daniel Mushi' },
+  { id: 5, member: 'Elias Mwansa', amount: 10000, date: '2025-11-04', method: 'Mobile money', period: '2025/2026 semester 1', recordedBy: 'Daniel Mushi' },
 ]
 
 export const demoFinancial = {
@@ -530,8 +530,8 @@ export const demoAdminNewsletters = demoNewsletter
 
 export const demoSettings = {
   registrationApprovalMode: 'manual',
-  membershipFee: 20000,
-  membershipPeriod: '12 months',
+  membershipFee: 10000,
+  membershipPeriod: 'Semester',
   clubEmail: 'digitalclub@kiut.ac.tz',
   clubPhone: '+255 716 153 399',
   newsletterEnabled: true,
@@ -605,7 +605,7 @@ export const demoAuditLog = [
   { id: 1, actor: 'Daniel Mushi', action: 'Published competition', target: 'Weekly Challenge 06 — Array & String Patterns', date: '2026-11-22T09:12:00' },
   { id: 2, actor: 'Daniel Mushi', action: 'Approved RSVP', target: 'Amina Juma — AI Bootcamp', date: '2026-11-21T17:40:00' },
   { id: 3, actor: 'Samuel Mwita', action: 'Submitted session report', target: 'State and events', date: '2026-11-24T18:05:00' },
-  { id: 4, actor: 'Daniel Mushi', action: 'Recorded payment', target: 'Amina Juma — TZS 20,000', date: '2026-11-20T11:02:00' },
+  { id: 4, actor: 'Daniel Mushi', action: 'Recorded payment', target: 'Amina Juma — TZS 10,000', date: '2026-11-20T11:02:00' },
 ]
 
 export const demoAdminProfile = {

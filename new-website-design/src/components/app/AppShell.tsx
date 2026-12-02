@@ -16,8 +16,8 @@ import {
   ShieldCheck,
   UserRound,
   X,
-} from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+} from '../ui/icons'
+import type { LucideIcon } from '../ui/icons'
 import { cn } from '../../lib/utils'
 import { useAuth } from '../../context/AuthContext'
 import { Avatar } from '../ui/misc'
@@ -25,7 +25,8 @@ import { Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTri
 import { useToast } from '../../context/ToastContext'
 import { GlobalSearch } from './GlobalSearch'
 import { THEMES, usePreferences } from '../../features/settings/preferences'
-import { Switch } from '../ui/field'
+import { Select, Switch } from '../ui/field'
+import { lmsActions, resetDemoState, useLms } from '../../features/lms/store'
 
 export type NavItem = {
   label: string
@@ -305,6 +306,7 @@ export function AppShell({
   const location = useLocation()
   const navigate = useNavigate()
   const { push } = useToast()
+  const lms = useLms()
   /* Re-apply the stored theme on entry, so a visit to the public site cannot
      leave the dashboard in the day/night palette. */
   usePreferences()
@@ -595,51 +597,87 @@ export function AppShell({
               ) : null}
             </Link>
 
-            {preview ? (
-              <Dialog.Root open={demoOpen} onOpenChange={setDemoOpen}>
-                <Dialog.Trigger asChild>
+            {/* One discoverable place for every demonstration control: the
+                previews, the simulated Learning Hub learner and both resets.
+                It is a label and a local store only — never a session. */}
+            <Dialog.Root open={demoOpen} onOpenChange={setDemoOpen}>
+              <Dialog.Trigger asChild>
+                <button
+                  type="button"
+                  className="rail-block inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.75rem] font-semibold text-ink-600 transition-colors hover:text-ink-950 sm:h-14"
+                  aria-label="Demo controls"
+                >
+                  <Eye className="h-4 w-4" aria-hidden />
+                  <span className="hidden sm:inline">Demo</span>
+                </button>
+              </Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Overlay className="fixed inset-0 z-[75] bg-ink-950/20" />
+                <Dialog.Content
+                  aria-describedby={undefined}
+                  className="fixed right-3 top-20 z-[80] w-[min(92vw,300px)] rounded-xl border border-line bg-surface p-1.5 text-ink-700 shadow-float focus:outline-none sm:right-4"
+                >
+                  <Dialog.Title className="px-2.5 py-2 text-[0.8125rem] font-semibold text-ink-900">
+                    Demo controls
+                  </Dialog.Title>
+                  <p className="px-2.5 pb-2 text-[0.6875rem] leading-4 text-ink-500">
+                    Sample records stay in this browser. Nothing here changes club data.
+                  </p>
+                  <Link
+                    to="/preview/member"
+                    onClick={() => setDemoOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+                  >
+                    <LayoutDashboard size={15} aria-hidden />
+                    Member preview
+                  </Link>
+                  <Link
+                    to="/preview/admin"
+                    onClick={() => setDemoOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
+                  >
+                    <ShieldCheck size={15} aria-hidden />
+                    Admin preview
+                  </Link>
+                  <span aria-hidden className="mx-1.5 my-1 block h-px bg-line" />
+                  <label className="block px-2.5 py-1.5 text-[0.75rem] font-medium text-ink-600">
+                    Learning Hub learner
+                    <Select
+                      value={lms.activeLearnerId}
+                      onChange={(event) => lmsActions.setActiveLearner(event.target.value)}
+                      aria-label="Learning Hub demo learner"
+                      className="mt-1 h-8 text-[0.75rem]"
+                    >
+                      {lms.members.map((member) => (
+                        <option key={member.id} value={member.id}>
+                          {member.name} — {member.plan}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
                   <button
                     type="button"
-                    className="rail-block inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.75rem] font-semibold text-ink-600 transition-colors hover:text-ink-950 sm:h-14"
-                    aria-label="Demo preview options"
+                    onClick={() => {
+                      resetDemoState()
+                      setDemoOpen(false)
+                      push({ tone: 'success', title: 'Learning Hub demo data reset' })
+                    }}
+                    className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
                   >
-                    <Eye className="h-4 w-4" aria-hidden />
-                    <span className="hidden sm:inline">Demo</span>
+                    Reset learning demo data
                   </button>
-                </Dialog.Trigger>
-                <Dialog.Portal>
-                  <Dialog.Overlay className="fixed inset-0 z-[75] bg-ink-950/20" />
-                  <Dialog.Content
-                    aria-describedby={undefined}
-                    className="fixed right-3 top-20 z-[80] w-[min(92vw,280px)] rounded-xl border border-line bg-surface p-1.5 text-ink-700 shadow-float focus:outline-none sm:right-4"
+                  <span aria-hidden className="mx-1.5 my-1 block h-px bg-line" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetDemoState()
+                      window.location.reload()
+                    }}
+                    className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
                   >
-                    <Dialog.Title className="px-2.5 py-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">
-                      Demo preview
-                    </Dialog.Title>
-                    <Link
-                      to="/preview/member"
-                      onClick={() => setDemoOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
-                    >
-                      <LayoutDashboard size={15} aria-hidden />
-                      Member preview
-                    </Link>
-                    <Link
-                      to="/preview/admin"
-                      onClick={() => setDemoOpen(false)}
-                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
-                    >
-                      <ShieldCheck size={15} aria-hidden />
-                      Admin preview
-                    </Link>
-                    <span aria-hidden className="mx-1.5 my-1 block h-px bg-line" />
-                    <button
-                      type="button"
-                      onClick={() => window.location.reload()}
-                      className="flex w-full items-center rounded-lg px-2.5 py-2 text-left text-[0.8125rem] font-medium text-ink-700 transition-colors hover:bg-nav-hover hover:text-ink-950"
-                    >
-                      Reset demo state
-                    </button>
+                    Reset demo state
+                  </button>
+                  {preview ? (
                     <Link
                       to="/"
                       onClick={() => setDemoOpen(false)}
@@ -647,10 +685,10 @@ export function AppShell({
                     >
                       Exit preview
                     </Link>
-                  </Dialog.Content>
-                </Dialog.Portal>
-              </Dialog.Root>
-            ) : null}
+                  ) : null}
+                </Dialog.Content>
+              </Dialog.Portal>
+            </Dialog.Root>
 
             <Dropdown>
               <DropdownTrigger asChild>

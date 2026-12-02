@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowDown, ArrowUp, Inbox, MoreHorizontal, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, Inbox, MoreHorizontal, Search } from '../../components/ui/icons'
 import { Badge, Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTrigger, EmptyState, Pagination, TableWrap, TBody, TD, TH, THead, TR } from '../../components/ui'
 import { Input } from '../../components/ui/field'
 import { cn } from '../../lib/utils'
@@ -160,9 +160,21 @@ export function RowActions({ children, label = 'Record actions' }: { children: R
 
 export { DropdownItem, DropdownSeparator }
 
-/** The demo indicator lives in the application header; console pages stay clean. */
-export function DemoNotice(_props: { children?: ReactNode }) {
-  return null
+/**
+ * Marks a console page whose records are fixtures from `src/data/demo.ts`
+ * rather than backend data. It sits with the records, as a footnote, so the
+ * sample data can never be mistaken for club records.
+ */
+export function DemoNotice({ children }: { children?: ReactNode }) {
+  return (
+    <p className="mt-3 flex items-start gap-2 border-t border-line pt-3 text-[0.6875rem] leading-5 text-ink-400">
+      <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-ink-300" />
+      <span>
+        {children ??
+          'Sample records for demonstration. Edits stay in this browser and are never written to club records.'}
+      </span>
+    </p>
+  )
 }
 
 export function FilterChips<T extends string>({

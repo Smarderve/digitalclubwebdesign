@@ -1,23 +1,17 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowRight, Award, BookOpen, CheckCircle2, Flame, Trophy, X } from 'lucide-react'
+import { ArrowRight, Award, BookOpen, CheckCircle2, Flame, Trophy } from '../../components/ui/icons'
 import { PageHeader, MetricRow, SectionTitle } from '../../components/app/primitives'
 import { Alert, Progress } from '../../components/ui/misc'
 import { StatusText } from '../../components/ui/badge'
-import { Button, ButtonLink } from '../../components/ui/button'
-import { Card, CardHeader } from '../../components/ui/card'
-import { Select } from '../../components/ui/field'
-import { useToast } from '../../context/ToastContext'
+import { ButtonLink } from '../../components/ui/button'
+import { Card } from '../../components/ui/card'
 import { LmsNav, AccessBadge, CourseProgress, DemoTag, formatDate, useLmsLearner } from '../../features/lms/components'
 import {
   courseProgress,
   leaderboard,
-  lmsActions,
   memberAchievements,
   pointsFor,
   rankingFor,
-  resetDemoState,
   useLms,
   validCertificates,
 } from '../../features/lms/store'
@@ -25,8 +19,6 @@ import {
 export function LearningHome() {
   const learner = useLmsLearner()
   const lms = useLms()
-  const { push } = useToast()
-  const [resetOpen, setResetOpen] = useState(false)
 
   const enrollments = lms.enrollments.filter((enrollment) => enrollment.memberId === learner.id)
   const active = enrollments
@@ -118,7 +110,7 @@ export function LearningHome() {
 
           <section>
             <SectionTitle title="Your courses" description={`${completed.length} completed · ${active.length} in progress`} />
-            <div className="space-y-3">
+            <div className="divide-y divide-line border-y border-line">
               {enrollments.slice(0, 4).map((enrollment) => {
                 const course = lms.courses.find((entry) => entry.id === enrollment.courseId)
                 if (!course) return null
@@ -126,7 +118,7 @@ export function LearningHome() {
                   <Link
                     key={enrollment.courseId}
                     to={`/member/learning/courses/${course.id}`}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 transition-colors hover:border-ink-300"
+                    className="flex flex-wrap items-center justify-between gap-3 py-3 transition-colors hover:bg-surface-2/50"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-[0.8125rem] font-medium text-ink-900">{course.title}</p>
@@ -153,9 +145,9 @@ export function LearningHome() {
               description={`${achievements.length} of ${lms.achievements.length} unlocked`}
               action={<Link to="/member/learning/achievements" className="text-[0.75rem] font-medium text-brand-800 hover:underline">All achievements</Link>}
             />
-            <div className="grid gap-2 sm:grid-cols-2">
+            <ul className="divide-y divide-line border-y border-line">
               {achievements.slice(0, 4).map(({ achievement }) => (
-                <div key={achievement.id} className="flex items-start gap-3 rounded-lg border border-line bg-surface p-3">
+                <li key={achievement.id} className="flex items-start gap-3 py-3">
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
                     <Award className="h-4 w-4" aria-hidden />
                   </span>
@@ -163,15 +155,18 @@ export function LearningHome() {
                     <p className="text-[0.8125rem] font-medium text-ink-900">{achievement.name}</p>
                     <p className="text-[0.6875rem] leading-5 text-ink-500">{achievement.description}</p>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0">
           <Card>
-            <CardHeader title="Up next" description="Assessments and practical work waiting on you." />
+            <div className="px-5 pb-1 pt-4">
+              <h2 className="text-[0.875rem] font-semibold text-ink-950">Up next</h2>
+              <p className="mt-0.5 text-[0.75rem] text-ink-500">Assessments and practical work waiting on you.</p>
+            </div>
             <div className="divide-y divide-line/70">
               {active.slice(0, 3).map(({ course, enrollment }) => {
                 const final = course.assessments.find((assessment) => assessment.kind === 'final')
@@ -195,10 +190,13 @@ export function LearningHome() {
               })}
               {active.length === 0 ? <p className="px-5 py-4 text-[0.8125rem] text-ink-500">Nothing pending.</p> : null}
             </div>
-          </Card>
-
-          <Card>
-            <CardHeader title="Club leaderboard" description="Same verified score everyone sees." action={<Link to="/member/rankings" className="text-[0.75rem] font-medium text-brand-800 hover:underline">Rankings</Link>} />
+            <div className="border-t border-line px-5 pb-1 pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[0.875rem] font-semibold text-ink-950">Club leaderboard</h2>
+                <Link to="/member/rankings" className="text-[0.75rem] font-medium text-brand-800 hover:underline">Rankings</Link>
+              </div>
+              <p className="mt-0.5 text-[0.75rem] text-ink-500">Same verified score everyone sees.</p>
+            </div>
             <ol className="divide-y divide-line/70">
               {top.map((entry, index) => (
                 <li key={entry.member.id} className="flex items-center gap-3 px-5 py-3">
@@ -211,38 +209,9 @@ export function LearningHome() {
                 </li>
               ))}
             </ol>
-          </Card>
-
-          <Card>
-            <CardHeader title="Demo state" description="This browser only." />
-            <div className="px-5 py-4">
-              <p className="text-[0.75rem] leading-5 text-ink-500">
-                Courses, points and certificates in the Learning Hub are simulated. Switch the demo learner to inspect Free and
-                Premium states; resetting restores the seeded dataset.
-              </p>
-              <label className="mt-3 block text-[0.75rem] font-medium text-ink-700">
-                Viewing as
-                <Select
-                  value={learner.id}
-                  className="mt-1"
-                  onChange={(event) => lmsActions.setActiveLearner(event.target.value)}
-                  aria-label="Demo learner"
-                >
-                  {lms.members.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name} — {member.plan}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => setResetOpen(true)}>
-                Reset demo learning data
-              </Button>
+            <div className="border-t border-line px-5 py-3">
+              <h2 className="text-[0.875rem] font-semibold text-ink-950">Warmups and sessions</h2>
             </div>
-          </Card>
-
-          <Card>
-            <CardHeader title="Warmups and sessions" />
             <div className="flex flex-col">
               <Link to="/member/quizzes" className="flex items-center justify-between border-b border-line/70 px-5 py-3 text-[0.8125rem] text-ink-800 hover:bg-surface-2">
                 Warmup challenges <ArrowRight className="h-3.5 w-3.5 text-ink-400" aria-hidden />
@@ -272,40 +241,6 @@ export function LearningHome() {
           </div>
         </section>
       ) : null}
-
-      <Dialog.Root open={resetOpen} onOpenChange={setResetOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[75] bg-ink-950/40" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[80] w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-5 shadow-float focus:outline-none">
-            <div className="flex items-start justify-between gap-3">
-              <Dialog.Title className="text-[0.9375rem] font-semibold text-ink-950">Reset demo learning data?</Dialog.Title>
-              <Dialog.Close aria-label="Close" className="rounded-full p-1 text-ink-500 hover:bg-ink-100">
-                <X className="h-4 w-4" aria-hidden />
-              </Dialog.Close>
-            </div>
-            <p className="mt-2 text-[0.8125rem] leading-6 text-ink-600">
-              Enrollments, lesson progress, attempts, submissions, certificates, achievements and this browser's point ledger
-              return to the seeded demo state. Nothing outside this browser is affected.
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <Dialog.Close asChild>
-                <Button variant="outline" size="sm">Cancel</Button>
-              </Dialog.Close>
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => {
-                  resetDemoState()
-                  setResetOpen(false)
-                  push({ tone: 'success', title: 'Demo learning data reset', description: 'Seeded courses, progress and points restored.' })
-                }}
-              >
-                Reset data
-              </Button>
-            </div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
 
       {active.length === 0 && completed.length === 0 ? (
         <div className="mt-6">

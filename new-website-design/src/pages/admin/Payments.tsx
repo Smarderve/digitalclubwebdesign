@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Download, Pencil, Plus, Trash2, Wallet } from 'lucide-react'
+import { Download, Pencil, Plus, Trash2, Wallet } from '../../components/ui/icons'
 import { demoAdminMembers, demoPayments } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Button, Card, ConfirmDialog, Dialog, DialogContent, Field, Input, Select } from '../../components/ui'
@@ -8,7 +8,7 @@ import { useToast } from '../../context/ToastContext'
 import { currency, formatDate } from '../../lib/utils'
 
 type Payment = (typeof demoPayments)[number]
-const emptyForm = { member: '', amount: '', date: new Date().toISOString().slice(0, 10), method: 'Mobile money', period: 'Feb 2026 – Dec 2026', reference: '' }
+const emptyForm = { member: '', amount: '', date: new Date().toISOString().slice(0, 10), method: 'Mobile money', period: '2025/2026 semester 2', reference: '' }
 
 export function AdminPayments() {
   const [rows, setRows] = useState<Payment[]>(demoPayments)
@@ -84,7 +84,7 @@ export function AdminPayments() {
         <SmallStat label="Total recorded" value={currency(total)} hint="All recorded payments" tone="brand" />
         <SmallStat label="Payment records" value={rows.length} hint="Across current period" />
         <SmallStat label="Members covered" value={new Set(rows.map((row) => row.member)).size} hint="Unique members" />
-        <SmallStat label="Current period" value="Feb – Dec 2026" hint="Membership year" />
+        <SmallStat label="Current period" value="2025/2026 semester 2" hint="Membership period" />
       </StatStrip>
 
       <Card className="mt-4">
@@ -149,7 +149,7 @@ export function AdminPayments() {
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Amount (TZS)" htmlFor="payment-amount" required error={errors.amount}>
-                <Input id="payment-amount" type="number" min={1} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="20000" />
+                <Input id="payment-amount" type="number" min={1} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} placeholder="10000" />
               </Field>
               <Field label="Paid on" htmlFor="payment-date" required error={errors.date}>
                 <Input id="payment-date" type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} />
