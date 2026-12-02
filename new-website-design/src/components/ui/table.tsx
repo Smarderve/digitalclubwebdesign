@@ -6,9 +6,17 @@ import { cn } from '../../lib/utils'
  * per row and a restrained hover. Data decides the columns; this only sets the
  * typography, spacing and separator weight.
  */
-export function TableWrap({ children, className }: { children: ReactNode; className?: string }) {
+export function TableWrap({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
   return (
-    <div className={cn('w-full min-w-0 overflow-x-auto scrollbar-thin', className)}>
+    <div
+      role="region"
+      aria-label={label ?? 'Data table'}
+      tabIndex={0}
+      className={cn(
+        'w-full min-w-0 overflow-x-auto scrollbar-thin focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700',
+        className,
+      )}
+    >
       <table className="w-full min-w-[600px] border-collapse text-left text-[0.8125rem]">{children}</table>
     </div>
   )

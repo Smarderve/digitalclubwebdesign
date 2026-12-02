@@ -389,10 +389,10 @@ export function AppShell({
   usePreferences()
   const totalUnread = unread
   const [mobileOpen, setMobileOpen] = useState(false)
-  /* Tablets (768–1023px) keep an icon rail instead of a full sidebar, and the
-     drawer is reserved for phones. */
+  /* Below 1024px the sidebar is replaced by the labelled drawer, so tablets
+     never get an icon-only rail with no way to read the destinations. */
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  const isSidebarVisible = useMediaQuery('(min-width: 768px)')
+  const isSidebarVisible = useMediaQuery('(min-width: 1024px)')
   const [quickOpen, setQuickOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
   const quickPanelRef = useRef<HTMLDivElement | null>(null)
@@ -505,7 +505,7 @@ export function AppShell({
       {/* Sidebar: branding block, one centred navigation block, settings block. */}
       <aside
         className={cn(
-          'fixed bottom-3 left-3 top-3 z-30 hidden flex-col gap-3 transition-[width] duration-300 ease-smooth md:flex',
+          'fixed bottom-3 left-3 top-3 z-30 hidden flex-col gap-3 transition-[width] duration-300 ease-smooth lg:flex',
           railCollapsed ? 'w-[64px]' : 'w-[232px]',
         )}
         aria-label={`${areaLabel} navigation`}
@@ -612,7 +612,7 @@ export function AppShell({
       <div
         className={cn(
           'min-h-screen transition-[padding] duration-300 ease-smooth',
-          railCollapsed ? 'md:pl-[88px]' : 'md:pl-[256px]',
+          railCollapsed ? 'lg:pl-[88px]' : 'lg:pl-[256px]',
         )}
       >
         {/* Topbar: four independent floating surfaces. */}
@@ -623,7 +623,7 @@ export function AppShell({
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation"
-                className="anim-menu inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-nav-hover hover:text-ink-950 md:hidden"
+                className="anim-menu inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-600 transition-colors hover:bg-nav-hover hover:text-ink-950 lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden />
               </button>
@@ -747,8 +747,8 @@ export function AppShell({
       {/* Mobile: the same three areas inside an intentional drawer. */}
       <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[65] bg-ink-950/50 data-[state=open]:animate-fade-in md:hidden" />
-          <Dialog.Content className="fixed bottom-3 left-3 top-3 z-[70] flex w-[82%] max-w-[300px] flex-col gap-3 rounded-2xl bg-canvas p-2 text-ink-700 shadow-float focus:outline-none data-[state=open]:animate-slide-in md:hidden">
+          <Dialog.Overlay className="fixed inset-0 z-[65] bg-ink-950/50 data-[state=open]:animate-fade-in lg:hidden" />
+          <Dialog.Content className="fixed bottom-3 left-3 top-3 z-[70] flex w-[82%] max-w-[300px] flex-col gap-3 rounded-2xl bg-canvas p-2 text-ink-700 shadow-float focus:outline-none data-[state=open]:animate-slide-in lg:hidden">
             <div className="rail-block flex items-center justify-between gap-2 rounded-2xl p-2">
               <Link to="/" onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center gap-2.5 p-1">
                 <img src="/brand/digital-club-logo.svg" alt="" className="h-9 w-9 shrink-0 object-contain" />
@@ -796,11 +796,11 @@ export function AppShell({
           bottom sheet so it never covers the navigation trigger itself. */}
       {quickOpen && !isSidebarVisible ? (
         <>
-          <div aria-hidden className="fixed inset-0 z-[75] bg-ink-950/30 md:hidden" />
+          <div aria-hidden className="fixed inset-0 z-[75] bg-ink-950/30 lg:hidden" />
           <div
             id="quick-settings-panel"
             ref={quickPanelRef}
-            className="fixed inset-x-3 bottom-3 z-[80] max-h-[calc(100dvh-1.5rem)] overflow-y-auto scrollbar-thin md:hidden"
+            className="fixed inset-x-3 bottom-3 z-[80] max-h-[calc(100dvh-1.5rem)] overflow-y-auto scrollbar-thin lg:hidden"
           >
             <QuickSettingsPanel settingsTarget={settingsTarget} onNavigate={() => setQuickOpen(false)} preview={preview} />
           </div>

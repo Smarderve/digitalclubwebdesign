@@ -197,7 +197,7 @@ function ProfileMenu() {
         <div
           role="menu"
           aria-label="Account"
-          className="glass-pop absolute right-0 top-[calc(100%+20px)] z-50 w-[248px] origin-top-right animate-palette-in overflow-hidden rounded-2xl p-1.5 max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-[calc(100%+0.75rem)] max-sm:w-auto max-sm:origin-top"
+          className="glass-pop absolute right-0 top-[calc(100%+20px)] z-50 w-[248px] origin-top-right animate-palette-in overflow-hidden rounded-2xl p-1.5 max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-[4.75rem] max-sm:w-auto max-sm:origin-top"
         >
           <div className="flex items-center gap-2.5 px-2.5 py-2">
             <Avatar name={user.name} size="sm" />
