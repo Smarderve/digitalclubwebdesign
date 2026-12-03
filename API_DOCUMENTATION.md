@@ -783,3 +783,15 @@ files from a published gallery. Uploads accept JPEG, PNG and WebP up to 8 MB,
 are decoded and verified server-side, and require caption plus alt text before
 submission. See `EVENT_ARCHIVE_GALLERY_AND_NAVIGATION.md` for the permission
 matrix, workflow states and remaining limitations.
+
+## Member profile photo and editor
+
+`GET /api/v1/member/profile` and `PATCH /api/v1/member/profile` are the
+signed-in member's own profile (resolved from the session, never from a member
+id). `POST /api/v1/member/profile/avatar` accepts a multipart `avatar` field and
+`DELETE /api/v1/member/profile/avatar` removes the photo. Uploads are decoded
+with Pillow, limited to JPEG/PNG/WebP, 2 MB and 64–6000 px, re-encoded and stored
+under `uploads/profiles` with a generated name. Member avatars resolve to
+`/static/uploads/profiles/<name>` on every API surface. See
+`PROFILE_EDITOR_AND_PHOTO_UPLOAD.md` for the demo-preview separation and the
+verified cases.
