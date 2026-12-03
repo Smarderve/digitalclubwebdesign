@@ -32,6 +32,8 @@ function passwordScore(password: string) {
   return score
 }
 
+const STRENGTH_LABELS = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'] as const
+
 export function Register() {
   const { register: registerAccount } = useAuth()
   const navigate = useNavigate()
@@ -49,7 +51,6 @@ export function Register() {
 
   const password = watch('password', '')
   const score = passwordScore(password)
-  const strength = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'][score]
 
   return (
     <>
@@ -74,7 +75,7 @@ export function Register() {
             phone: values.phone,
             course: values.course,
             year: values.year,
-            gender: values.gender as Gender,
+            gender: values.gender as Gender | '',
             turnstileToken,
           })
 
@@ -106,7 +107,7 @@ export function Register() {
           navigate('/auth/login', { state: { registeredEmail: values.email.trim() } })
         })}
       >
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Field label="Full name" htmlFor="register-name" required error={errors.fullName?.message}>
             <Input
               id="register-name"
@@ -142,7 +143,7 @@ export function Register() {
             />
           </Field>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Course" htmlFor="register-course" required error={errors.course?.message}>
               <Select
                 id="register-course"
@@ -177,13 +178,14 @@ export function Register() {
           <Field
             label="Gender"
             htmlFor="register-gender"
-            hint="Used only to choose your default profile avatar. You can change it in Edit profile, and it is never shown publicly."
+            optional
+            hint="Only used to choose your default profile avatar. You can change it later, and it is never shown publicly."
             error={errors.gender?.message}
           >
             <Select
               id="register-gender"
               aria-invalid={Boolean(errors.gender)}
-              {...register('gender', { required: 'Choose Male, Female or Rather not say.' })}
+              {...register('gender')}
             >
               <option value="">Select an option</option>
               {GENDER_OPTIONS.map((option) => (
@@ -220,10 +222,7 @@ export function Register() {
             {password ? (
               <div className="mt-2">
                 <Progress value={score} max={4} tone={score >= 3 ? 'brand' : score >= 2 ? 'amber' : 'neutral'} />
-                <p className="mt-1 text-[0.6875rem] text-ink-400">
-                  Strength: <span className="font-medium text-ink-600">{strength}</span>. Use a mix of letters, numbers
-                  and symbols.
-                </p>
+                <p className="mt-1 text-[0.6875rem] text-ink-400">At least 8 characters.</p>
               </div>
             ) : null}
           </Field>

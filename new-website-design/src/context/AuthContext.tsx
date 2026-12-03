@@ -52,7 +52,7 @@ type AuthContextValue = {
     phone: string
     course: string
     year: string
-    gender: Gender
+    gender: Gender | ''
     turnstileToken: string
   }) => Promise<AuthResult>
   logout: () => Promise<void>
@@ -183,7 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       phone: string
       course: string
       year: string
-      gender: Gender
+      gender: Gender | ''
       turnstileToken: string
     }) => {
       try {

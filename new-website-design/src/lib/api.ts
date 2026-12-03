@@ -12,7 +12,7 @@
  */
 
 import { describeFailure } from './errors'
-import type { MemberAvatar } from './avatar'
+import type { Gender, MemberAvatar } from './avatar'
 import type { ErrorKind } from './errors'
 import {
   isPreviewPath,
@@ -263,7 +263,7 @@ export const api = {
     phone: string
     course: string
     year: string
-    gender: 'male' | 'female' | 'rather_not_say'
+    gender: Gender | ''
     turnstileToken: string
   }) =>
     apiRequest<{ user: { id: number; email: string; status: 'approved'; can_sign_in: boolean } }>(
