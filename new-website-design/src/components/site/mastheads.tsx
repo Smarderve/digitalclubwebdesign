@@ -330,27 +330,6 @@ export function NewsMasthead() {
   )
 }
 
-export function BlogsMasthead() {
-  return (
-    <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
-      <div className="container-editorial py-10 lg:py-14">
-        <div>
-          <h1 className="mt-3 max-w-[16ch] text-display-lg text-ink-950">Writing from members who build.</h1>
-          <p className="mt-4 max-w-[56ch] text-lead text-ink-600">
-            Tutorials, technical notes and honest accounts of learning technology at KIUT. Written by members and
-            mentors, published by the club.
-          </p>
-          <div className="mt-6">
-            <ButtonLink to="/contact?topic=blog" variant="outline" size="md">
-              Pitch an article
-            </ButtonLink>
-          </div>
-        </div>
-      </div>
-    </header>
-  )
-}
-
 export function GalleryMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">

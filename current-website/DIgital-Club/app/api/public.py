@@ -22,11 +22,10 @@ from app.api.errors import ApiError, json_endpoint
 from app.api.ratelimit import rate_limit
 from app.api.serializers import member_avatar, profile_avatar_url
 from app.api.responses import error, no_store, success
-from app.api.sanitize import plain_text, sanitize_html
+from app.api.sanitize import plain_text
 from app.api.validation import ValidationError, get_pagination, get_string, require_json
 from app.election_utils import election_phase
 from app.models import (
-    Blog,
     Competition,
     Election,
     ElectionCandidate,
@@ -49,7 +48,7 @@ from app.models import (
 from app.time_utils import app_now_naive
 
 PUBLIC_CACHE = 'public, max-age=60'
-SEARCH_TYPES = ('news', 'blogs', 'events', 'projects', 'members')
+SEARCH_TYPES = ('news', 'events', 'projects', 'members')
 
 
 # ---------------------------------------------------------------------------
@@ -119,21 +118,6 @@ def _news_payload(item):
         'summary': plain_text(item.content, 240),
         'image_url': _media_url(item.image),
         'published_at': _iso(item.published_date),
-    }
-
-
-def _blog_payload(item):
-    author = _display_name(item.author)
-    return {
-        'id': item.id,
-        'slug': item.slug,
-        'title': item.title,
-        'excerpt': item.excerpt or plain_text(item.content, 240),
-        'cover_url': _media_url(item.featured_image),
-        'published_at': _iso(item.published_date or item.created_at),
-        'views': item.views or 0,
-        'author': author,
-        'tags': item.get_tags_list(),
     }
 
 
@@ -321,13 +305,6 @@ def public_home():
                     _news_payload(item)
                     for item in News.query.order_by(News.published_date.desc()).limit(3).all()
                 ],
-                'latest_blog': [
-                    _blog_payload(item)
-                    for item in Blog.query.filter(Blog.is_published.is_(True))
-                    .order_by(Blog.published_date.desc())
-                    .limit(3)
-                    .all()
-                ],
             }
         )
     )
@@ -401,57 +378,6 @@ def public_news_detail(news_id):
 # ---------------------------------------------------------------------------
 # PU5 / PU6 — blog
 # ---------------------------------------------------------------------------
-
-@api_bp.route('/public/blogs', methods=['GET'])
-@json_endpoint
-@rate_limit('public_read')
-def public_blogs():
-    pagination = get_pagination(max_per_page=50)
-    query = Blog.query.filter(Blog.is_published.is_(True))
-    q = (request.args.get('q') or '').strip()
-    if q:
-        like = f'%{q}%'
-        query = query.filter(
-            or_(Blog.title.ilike(like), Blog.excerpt.ilike(like), Blog.content.ilike(like))
-        )
-    tag = (request.args.get('tag') or '').strip()
-    if tag:
-        query = query.filter(Blog.tags.ilike(f'%{tag}%'))
-    total = query.count()
-    items = (
-        query.order_by(Blog.published_date.desc())
-        .offset(pagination['offset'])
-        .limit(pagination['per_page'])
-        .all()
-    )
-    return _cached(
-        success(
-            [_blog_payload(item) for item in items],
-            meta={
-                'pagination': {
-                    'page': pagination['page'],
-                    'per_page': pagination['per_page'],
-                    'total': total,
-                }
-            },
-        )
-    )
-
-
-@api_bp.route('/public/blogs/<slug>', methods=['GET'])
-@json_endpoint
-@rate_limit('public_read')
-def public_blog_detail(slug):
-    item = Blog.query.filter(Blog.slug == slug, Blog.is_published.is_(True)).first()
-    if item is None:
-        raise ApiError('The requested resource does not exist.', status=404, code='NOT_FOUND')
-    # The view counter stays server-side: the client never sends a number.
-    item.views = (item.views or 0) + 1
-    db.session.commit()
-    payload = _blog_payload(item)
-    payload['body_html_sanitised'] = sanitize_html(item.content)
-    return _cached(success(payload))
-
 
 # ---------------------------------------------------------------------------
 # PU7 / PU8 / PU9 — events
@@ -1105,19 +1031,6 @@ def public_search():
         ):
             results['news'].append(
                 {'type': 'news', 'id': item.id, 'title': item.title, 'url': f'/news/{item.id}'}
-            )
-    if 'blogs' in requested:
-        for item in (
-            Blog.query.filter(
-                Blog.is_published.is_(True),
-                or_(Blog.title.ilike(like), Blog.excerpt.ilike(like), Blog.content.ilike(like)),
-            )
-            .order_by(Blog.published_date.desc())
-            .limit(limit)
-            .all()
-        ):
-            results['blogs'].append(
-                {'type': 'blogs', 'id': item.id, 'title': item.title, 'url': f'/blogs/{item.slug}'}
             )
     if 'events' in requested:
         for item in (

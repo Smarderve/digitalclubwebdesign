@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight } from '../../components/ui/icons'
-import type { Article } from '../../data/site'
 import { BENEFITS, LEARNING_PATHS, SKILL_CATEGORIES } from '../../data/site'
 import { ButtonLink } from '../../components/ui/button'
 import { Badge, EmptyState } from '../../components/ui'
-import { ArticleCard } from '../../components/site/cards'
 import { JoinBand, LinkArrow, SectionHead } from '../../components/site/primitives'
 import { EditorialFigure, clubMedia, media } from '../../components/site/hero'
 import { HomeHero } from '../../components/site/HomeHero'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { usePublicData } from '../../lib/usePublicData'
-import { publicApi, type PublicBlog, type PublicEvent } from '../../lib/publicApi'
+import { publicApi, type PublicEvent } from '../../lib/publicApi'
 import { cn, formatDate } from '../../lib/utils'
 
 const campusImage = clubMedia(
@@ -26,19 +24,6 @@ const communityImage = clubMedia(
 const projectImage = media('/images/development/workspace-flatlay', 'A desk with a laptop and notebooks')
 const editorialImage = media('/images/development/code-closeup', 'A close view of code on a screen')
 const joinImage = clubMedia('/images/club/devfest-team', 'KIUT Digital Club members working together')
-
-function asArticle(blog: PublicBlog): Article {
-  return {
-    slug: blog.slug,
-    title: blog.title,
-    category: blog.tags[0] ?? 'Article',
-    date: blog.published_at ?? '',
-    views: blog.views,
-    excerpt: blog.excerpt,
-    tags: blog.tags,
-    body: null,
-  }
-}
 
 function eventTime(event: PublicEvent) {
   if (!event.starts_at) return ''
@@ -58,7 +43,6 @@ export function Home() {
   ]
   const projects = data?.featured_projects ?? []
   const upcoming = data?.upcoming_events ?? []
-  const articles = (data?.latest_blog ?? []).slice(0, 3).map(asArticle)
   const nextEvent = upcoming[0]
 
   return (
@@ -359,28 +343,6 @@ export function Home() {
         </div>
       </section>
 
-      {/* Reading */}
-      <section className="section">
-        <div className="container-editorial grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
-          <div>
-            <SectionHead eyebrow="From the blog" title="Notes from members" action={{ label: 'All articles', to: '/blogs' }} />
-            <div className="mt-6" data-reveal>
-              {articles.length ? (
-                articles.map((article, index) => <ArticleCard key={article.slug} article={article} index={index} />)
-              ) : (
-                <EmptyState
-                  compact
-                  title={loading ? 'Loading articles…' : 'No articles published yet'}
-                  description="Published blog articles appear here."
-                />
-              )}
-            </div>
-          </div>
-          <div className="hidden lg:block lg:pt-16" data-reveal data-reveal-kind="image">
-            <EditorialFigure media={editorialImage} ratio="aspect-[3/4]" sizes="30vw" />
-          </div>
-        </div>
-      </section>
 
       <JoinBand
         media={joinImage}

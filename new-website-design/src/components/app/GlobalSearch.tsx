@@ -80,12 +80,12 @@ export function GlobalSearch({
         setLoading(false)
         return
       }
-      void publicApi.search(trimmed, 'news,blogs,events,projects,members', 8).then((body) => {
+      void publicApi.search(trimmed, 'news,events,projects,members', 8).then((body) => {
         if (requestId !== requestRef.current) return
         const memberRows = body.results.members ?? []
         setMembers(memberRows.map(toSearchItem))
         setMemberTotal(memberRows.length)
-        setRemoteContent((['news', 'blogs', 'events', 'projects'] as const).flatMap((kind) =>
+        setRemoteContent((['news', 'events', 'projects'] as const).flatMap((kind) =>
           (body.results[kind] ?? []).map((item) => toDestination(item)),
         ))
         setMemberError(null)

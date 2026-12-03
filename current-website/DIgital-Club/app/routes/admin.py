@@ -4,7 +4,7 @@ from werkzeug.utils import secure_filename
 from app.routes import admin_bp
 from app.models import (
     User, Member, Leader, News, Event, Project, Gallery, Topic, Newsletter, 
-    Blog, RSVP, Technology, RewardTransaction, Trophy, MemberTrophy, 
+    RSVP, Technology, RewardTransaction, Trophy, MemberTrophy, 
     MembershipPayment, SystemSettings, FinancialPeriod, FinancialCategory, 
     FinancialTransaction, Competition, CompetitionJudge, CompetitionCriteria,
     CompetitionSubmission, CompetitionScore, CompetitionReward,
@@ -854,127 +854,6 @@ def delete_leader(leader_id):
     
     flash('Leader removed successfully.', 'success')
     return redirect(url_for('admin.leaders'))
-
-# Blog Management Routes
-@admin_bp.route('/blogs')
-@login_required
-@admin_required
-def blogs():
-    blogs = Blog.query.order_by(Blog.created_at.desc()).all()
-    return render_template('admin/blogs.html', blogs=blogs)
-
-@admin_bp.route('/blogs/add', methods=['GET', 'POST'])
-@login_required
-@admin_required
-def add_blog():
-    if request.method == 'POST':
-        title = request.form.get('title')
-        content = request.form.get('content')
-        excerpt = request.form.get('excerpt')
-        category = request.form.get('category')
-        tags = request.form.get('tags')
-        is_published = 'is_published' in request.form
-        
-        # Handle image URL
-        featured_image = request.form.get('featured_image', '').strip()
-        if not featured_image:
-            featured_image = None
-        
-        # Generate slug from title
-        slug = title.lower().replace(' ', '-').replace('&', 'and')
-        slug = ''.join(c for c in slug if c.isalnum() or c in '-')
-        
-        # Ensure unique slug
-        original_slug = slug
-        counter = 1
-        while Blog.query.filter_by(slug=slug).first():
-            slug = f"{original_slug}-{counter}"
-            counter += 1
-        
-        blog = Blog(
-            title=title,
-            slug=slug,
-            content=content,
-            excerpt=excerpt,
-            author_id=current_user.id,
-            category=category,
-            tags=tags,
-            featured_image=featured_image,
-            is_published=is_published,
-            published_date=datetime.utcnow() if is_published else None
-        )
-        
-        db.session.add(blog)
-        db.session.commit()
-        
-        flash('Blog post created successfully.', 'success')
-        return redirect(url_for('admin.blogs'))
-    
-    return render_template('admin/add_blog.html')
-
-@admin_bp.route('/blogs/edit/<int:blog_id>', methods=['GET', 'POST'])
-@login_required
-@admin_required
-def edit_blog(blog_id):
-    blog = Blog.query.get_or_404(blog_id)
-    
-    if request.method == 'POST':
-        blog.title = request.form.get('title')
-        blog.content = request.form.get('content')
-        blog.excerpt = request.form.get('excerpt')
-        blog.category = request.form.get('category')
-        blog.tags = request.form.get('tags')
-        blog.is_published = 'is_published' in request.form
-        
-        # Handle image removal
-        if 'remove_image' in request.form:
-            if blog.featured_image:
-                # Only delete if it's a local file (not a URL)
-                if not (blog.featured_image.startswith('http://') or blog.featured_image.startswith('https://')):
-                    old_image_path = os.path.join(current_app.static_folder, blog.featured_image)
-                    if os.path.exists(old_image_path):
-                        try:
-                            os.remove(old_image_path)
-                        except:
-                            pass  # If deletion fails, continue anyway
-                blog.featured_image = None
-        else:
-            # Handle new image URL
-            featured_image_url = request.form.get('featured_image', '').strip()
-            if featured_image_url:
-                # Only delete old local file if it exists and is being replaced
-                if blog.featured_image and not (blog.featured_image.startswith('http://') or blog.featured_image.startswith('https://')):
-                    old_image_path = os.path.join(current_app.static_folder, blog.featured_image)
-                    if os.path.exists(old_image_path):
-                        try:
-                            os.remove(old_image_path)
-                        except:
-                            pass
-                blog.featured_image = featured_image_url
-            elif not blog.featured_image:
-                # If no URL provided and no existing image, set to None
-                blog.featured_image = None
-        
-        if blog.is_published and not blog.published_date:
-            blog.published_date = datetime.utcnow()
-        
-        db.session.commit()
-        
-        flash('Blog post updated successfully.', 'success')
-        return redirect(url_for('admin.blogs'))
-    
-    return render_template('admin/edit_blog.html', blog=blog)
-
-@admin_bp.route('/blogs/delete/<int:blog_id>')
-@login_required
-@admin_required
-def delete_blog(blog_id):
-    blog = Blog.query.get_or_404(blog_id)
-    db.session.delete(blog)
-    db.session.commit()
-    
-    flash('Blog post deleted successfully.', 'success')
-    return redirect(url_for('admin.blogs'))
 
 # RSVP Management Routes
 @admin_bp.route('/rsvps')

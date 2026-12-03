@@ -34,12 +34,6 @@ const resources = [
     action: { label: 'Request access', to: '/contact?topic=tools' },
   },
   {
-    title: 'Tech blog',
-    description: 'Articles, tutorials and insights written by club members and mentors.',
-    icon: FileText,
-    action: { label: 'Read the blog', to: '/blogs' },
-  },
-  {
     title: 'Event calendar',
     description: 'Upcoming workshops, hackathons and networking events.',
     icon: Library,

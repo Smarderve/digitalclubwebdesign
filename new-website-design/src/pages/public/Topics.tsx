@@ -10,7 +10,6 @@ import { publicApi } from '../../lib/publicApi'
 export function Topics() {
   const { data, loading, error } = usePublicData(() => publicApi.topics(), [])
   const topics = data?.topics ?? []
-  const technologies = data?.technologies ?? []
 
   return (
     <>
@@ -50,22 +49,6 @@ export function Topics() {
             )}
           </div>
 
-          <div className="mt-8 border-y border-line py-4">
-            <p className="text-[0.6875rem] font-semibold text-ink-400">Technologies we work with</p>
-            {technologies.length ? (
-              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
-                {technologies.map((tech) => (
-                  <li key={tech.id} className="text-[0.8125rem] text-ink-600">
-                    {tech.name}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-[0.8125rem] text-ink-400">
-                {loading ? 'Loading technologies…' : 'No technologies have been published yet.'}
-              </p>
-            )}
-          </div>
         </div>
       </section>
 

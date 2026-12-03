@@ -2,44 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, Calendar, MapPin } from '../ui/icons'
 import { cn, formatDate } from '../../lib/utils'
 import { Avatar, Badge } from '../ui'
-import type { Article } from '../../data/site'
 import { TypeCover } from './primitives'
-
-export function ArticleCard({ article, index }: { article: Article; index?: number }) {
-  return (
-    <Link
-      to={`/blogs/${article.slug}`}
-      className="group grid gap-4 border-b border-line py-6 transition-colors first:pt-0 hover:bg-ink-50/40 sm:grid-cols-[92px_1fr_auto] sm:items-start sm:gap-6 sm:px-2"
-    >
-      <div className="flex items-center gap-2 text-[0.6875rem] font-medium text-ink-400 sm:block">
-        <span className="text-brand-700">{article.category}</span>
-        {typeof index === 'number' ? <span className="tabular sm:mt-1 sm:block">No. {String(index + 1).padStart(2, '0')}</span> : null}
-      </div>
-      <div className="min-w-0">
-        <h3 className="max-w-[52ch] text-[1.0625rem] font-semibold leading-snug tracking-tight text-ink-950 group-hover:text-brand-800">
-          {article.title}
-        </h3>
-        <p className="mt-1.5 line-clamp-2 max-w-[68ch] text-[0.8125rem] leading-6 text-ink-500">{article.excerpt}</p>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[0.6875rem] text-ink-400">
-          <span>{formatDate(article.date)}</span>
-          {article.readingTime ? (
-            <>
-              <span aria-hidden>·</span>
-              <span>{article.readingTime}</span>
-            </>
-          ) : null}
-          {article.views ? (
-            <>
-              <span aria-hidden>·</span>
-              <span className="tabular">{article.views.toLocaleString()} views</span>
-            </>
-          ) : null}
-        </div>
-      </div>
-      <ArrowUpRight className="hidden h-4 w-4 text-ink-300 transition-colors group-hover:text-brand-700 sm:mt-1 sm:block" aria-hidden />
-    </Link>
-  )
-}
 
 export function ProjectFeature({
   title,

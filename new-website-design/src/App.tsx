@@ -31,7 +31,6 @@ import {
   ClipboardList,
   Crown,
   FileBarChart2,
-  FileText,
   FolderGit2,
   Gauge,
   GraduationCap,
@@ -39,7 +38,6 @@ import {
   House,
   IdCard,
   Images,
-  Layers,
   LayoutDashboard,
   Mail,
   MessageSquare,
@@ -66,7 +64,6 @@ import { Events } from './pages/public/Events'
 import { EventDetail } from './pages/public/EventDetail'
 import { EventRsvp } from './pages/public/EventRsvp'
 import { News, NewsDetail } from './pages/public/News'
-import { Blogs, BlogPost } from './pages/public/Blogs'
 import { Gallery } from './pages/public/Gallery'
 import { Contact } from './pages/public/Contact'
 import { Members, Students, Alumni } from './pages/public/Members'
@@ -127,7 +124,6 @@ import { AdminFinanceDesk } from './pages/admin/FinanceDesk'
 import { AdminFinance, AdminFinancialPeriod, AdminFinancialCategories, AdminFinancialReports } from './pages/admin/Finance'
 import { AdminRewards, AdminTrophies } from './pages/admin/Rewards'
 import { AdminNews } from './pages/admin/News'
-import { AdminBlogs } from './pages/admin/Blogs'
 import { AdminLeaders } from './pages/admin/Leaders'
 import { AdminGallery } from './pages/admin/Gallery'
 import { AdminEvents, AdminEventCheckin } from './pages/admin/Events'
@@ -138,7 +134,6 @@ import { AdminElections, AdminPositions, AdminElectionDetail } from './pages/adm
 import { AdminCompetitions, AdminCompetitionDetail } from './pages/admin/Competitions'
 import { AdminQuizzes, AdminQuizDetail, AdminQuizAnalytics, AdminQuizSettings } from './pages/admin/Quizzes'
 import { AdminProjects } from './pages/admin/Projects'
-import { AdminTechnologies } from './pages/admin/Technologies'
 import { AdminTeams, AdminTeamDetail } from './pages/admin/Teams'
 import { AdminMessages, AdminMessageDetail } from './pages/admin/Messages'
 import { AdminNewsletter } from './pages/admin/Newsletter'
@@ -216,11 +211,9 @@ const adminNav: NavSection[] = [
     label: 'Content',
     items: [
       { label: 'News', to: '/admin/news', icon: Newspaper },
-      { label: 'Blogs', to: '/admin/blogs', icon: FileText },
       { label: 'Leaders', to: '/admin/leaders', icon: BadgeCheck },
       { label: 'Gallery', to: '/admin/gallery', icon: Images },
       { label: 'Projects', to: '/admin/projects', icon: FolderGit2 },
-      { label: 'Technologies', to: '/admin/technologies', icon: Layers },
     ],
   },
   {
@@ -528,7 +521,6 @@ const adminRoutes: AppRoute[] = [
   { path: 'rewards/history', element: <AdminRewards /> },
   { path: 'rewards/trophies', element: <AdminTrophies /> },
   { path: 'news', element: <AdminNews /> },
-  { path: 'blogs', element: <AdminBlogs /> },
   { path: 'leaders', element: <AdminLeaders /> },
   { path: 'gallery', element: <AdminGallery /> },
   { path: 'events', element: <AdminEvents /> },
@@ -553,7 +545,6 @@ const adminRoutes: AppRoute[] = [
   { path: 'quizzes/settings', element: <AdminQuizSettings /> },
   { path: 'quizzes/:id', element: <AdminQuizDetail /> },
   { path: 'projects', element: <AdminProjects /> },
-  { path: 'technologies', element: <AdminTechnologies /> },
   { path: 'teams', element: <AdminTeams /> },
   { path: 'teams/:id', element: <AdminTeamDetail /> },
   { path: 'messages', element: <AdminMessages /> },
@@ -629,8 +620,6 @@ export function App() {
                 <Route path="/events" element={<Events />} />
                 <Route path="/events/:id" element={<EventDetail />} />
                 <Route path="/events/:id/rsvp" element={<EventRsvp />} />
-                <Route path="/blogs" element={<Blogs />} />
-                <Route path="/blogs/:slug" element={<BlogPost />} />
                 <Route path="/gallery" element={<Gallery />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/verify-id" element={<VerifyId />} />

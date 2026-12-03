@@ -29,7 +29,6 @@ const columns = [
     title: 'Reading',
     links: [
       { label: 'News & updates', to: '/news' },
-      { label: 'Blog', to: '/blogs' },
       { label: 'Gallery', to: '/gallery' },
       { label: 'Contact', to: '/contact' },
     ],

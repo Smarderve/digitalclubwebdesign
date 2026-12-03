@@ -98,7 +98,7 @@ export function AdminNews() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           title={editing ? 'Edit announcement' : 'New announcement'}
-          description="Keep announcements short. Long-form content belongs in blogs."
+          description="Keep announcements short. Long-form content belongs in the news record."
           size="lg"
           footer={
             <>

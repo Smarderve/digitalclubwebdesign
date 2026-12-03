@@ -379,26 +379,6 @@ class NewsEndpoints(Base):
         self.assertEqual(response.get_json()['error']['code'], 'NOT_FOUND')
 
 
-class BlogEndpoints(Base):
-    def test_list_excludes_unpublished(self):
-        data = self.data('/api/v1/public/blogs')
-        self.assertEqual([item['slug'] for item in data], ['python-in-2025'])
-
-    def test_detail_sanitises_html_and_counts_view(self):
-        before = self.data('/api/v1/public/blogs/python-in-2025')['views']
-        data = self.data('/api/v1/public/blogs/python-in-2025')
-        self.assertNotIn('<script', data['body_html_sanitised'])
-        self.assertNotIn('alert(1)', data['body_html_sanitised'])
-        self.assertIn('<h2>Start here</h2>', data['body_html_sanitised'])
-        self.assertEqual(data['views'], before + 1)
-
-    def test_unpublished_or_missing_404(self):
-        self.assertEqual(self.client.get('/api/v1/public/blogs/draft-article').status_code, 404)
-
-    def test_tag_filter(self):
-        self.assertEqual(len(self.data('/api/v1/public/blogs?tag=Python')), 1)
-        self.assertEqual(len(self.data('/api/v1/public/blogs?tag=Rust')), 0)
-
 
 class EventEndpoints(Base):
     def test_scope_and_audience(self):

@@ -169,7 +169,7 @@ export function DashboardSkeleton({ label = 'Loading your dashboard' }: { label?
   )
 }
 
-/** Editorial index (news, blogs): one lead article beside a ruled list. */
+/** Editorial index (news): one lead article beside a ruled list. */
 export function EditorialSkeleton({ label = 'Loading articles', lead = true }: { label?: string; lead?: boolean }) {
   return (
     <StatusRegion label={label} className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">

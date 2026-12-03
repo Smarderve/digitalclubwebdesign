@@ -478,19 +478,6 @@ export const demoMessages = [
   { id: 3, subject: 'AI Bootcamp follow-up', audience: 'Event attendees', recipients: 86, sent: '2026-04-02T11:30:00', status: 'Sent', channel: 'Email' },
 ]
 
-export const demoTechnologies = [
-  { id: 1, name: 'React', category: 'web', active: true, description: 'Component-based UI library for web applications.' },
-  { id: 2, name: 'Node.js', category: 'web', active: true, description: 'JavaScript runtime for server-side applications.' },
-  { id: 3, name: 'React Native', category: 'mobile', active: true, description: 'Cross-platform mobile applications in JavaScript.' },
-  { id: 4, name: 'Flutter', category: 'mobile', active: true, description: 'Cross-platform mobile UI toolkit.' },
-  { id: 5, name: 'Python', category: 'ai', active: true, description: 'General-purpose language for data and AI work.' },
-  { id: 6, name: 'TensorFlow', category: 'ai', active: true, description: 'Machine learning framework.' },
-  { id: 7, name: 'Docker', category: 'other', active: true, description: 'Container platform for reproducible environments.' },
-  { id: 8, name: 'Kubernetes', category: 'other', active: false, description: 'Container orchestration.' },
-  { id: 9, name: 'PostgreSQL', category: 'data', active: true },
-  { id: 10, name: 'Arduino', category: 'iot', active: true, description: 'Microcontroller platform for physical computing.' },
-]
-
 export const demoAdminTrophies = [
   { id: 1, name: 'First Commit', description: 'First approved project contribution.', points: 50, active: true, awarded: 42 },
   { id: 2, name: 'Warmup Regular', description: 'Complete five warmup quizzes in a semester.', points: 100, active: true, awarded: 28 },
@@ -504,15 +491,6 @@ export const demoGalleryItems = [
   { id: 2, title: 'AI Bootcamp — group work', type: 'Image', category: 'Workshops', uploaded: '2026-03-30', status: 'Published' },
   { id: 3, title: 'Weekly challenge briefing', type: 'Image', category: 'Competitions', uploaded: '2026-03-14', status: 'Published' },
   { id: 4, title: 'Project showcase', type: 'Video', category: 'Projects', uploaded: '2026-02-20', status: 'Draft' },
-]
-
-export const demoAdminBlogs = [
-  { id: 1, title: 'How to Build and Run Your First Single-Page Website in 2025', category: 'Tutorial', author: 'admin@digitalclub.kiut.ac.tz', status: 'Published', views: 985, date: '2025-12-04' },
-  { id: 2, title: '100 Ready-to-Use Research Project Titles for IT & CS Students (2025–2026)', category: 'General', author: 'admin@digitalclub.kiut.ac.tz', status: 'Published', views: 1259, date: '2025-12-04' },
-  { id: 3, title: 'Python in 2025: From Zero to "Hello World" in Under 5 Minutes', category: 'Tutorial', author: 'admin@digitalclub.kiut.ac.tz', status: 'Published', views: 0, date: '2025-12-04' },
-  { id: 4, title: 'How to Start Coding in C++ in 2025', category: 'Tutorial', author: 'admin@digitalclub.kiut.ac.tz', status: 'Published', views: 0, date: '2025-12-04' },
-  { id: 5, title: '10 Insanely Creative Tech Tricks You\'ll Wish You Knew Years Ago', category: 'Tech', author: 'admin@digitalclub.kiut.ac.tz', status: 'Published', views: 0, date: '2025-12-04' },
-  { id: 6, title: 'What we learned running our first hackathon', category: 'General', author: 'Daniel Mushi', status: 'Draft', views: 0, date: '—' },
 ]
 
 export const demoAdminNews = [

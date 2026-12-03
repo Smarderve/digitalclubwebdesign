@@ -1,5 +1,5 @@
 from app import create_app, db
-from app.models import User, Topic, News, Event, Blog
+from app.models import User, Topic, News, Event
 import os
 
 app = create_app()
@@ -123,15 +123,6 @@ def init_db():
     #     if not Event.query.filter_by(title=event_data["title"]).first():
     #         event = Event(**event_data)
     #         db.session.add(event)
-
-    # Sample blog posts
-    blog_data = []
-
-    # admin_user = User.query.filter_by(role="admin").first()
-    # for blog_item_data in blog_data:
-    #     if not Blog.query.filter_by(title=blog_item_data["title"]).first() and admin_user:
-    #         blog_item = Blog(author_id=admin_user.id, **blog_item_data)
-    #         db.session.add(blog_item)
 
     # db.session.commit()
 

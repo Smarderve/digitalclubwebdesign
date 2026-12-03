@@ -46,20 +46,6 @@ export type PublicNewsDetail = PublicNews & {
   author: { display_name: string }
 }
 
-export type PublicBlog = {
-  id: number
-  slug: string
-  title: string
-  excerpt: string
-  cover_url: string | null
-  published_at: string | null
-  views: number
-  author: string
-  tags: string[]
-}
-
-export type PublicBlogDetail = PublicBlog & { body_html_sanitised: string }
-
 export type PublicEventStatus = 'upcoming' | 'ongoing' | 'completed' | 'cancelled'
 
 export type PublicEventOrganizer = {
@@ -143,7 +129,7 @@ export type PublicMemberProfile = PublicMember & {
 }
 
 export type PublicSearchResult = {
-  type: 'news' | 'blogs' | 'events' | 'projects' | 'members'
+  type: 'news' | 'events' | 'projects' | 'members'
   id: number
   title: string
   url: string
@@ -195,7 +181,6 @@ export type PublicHome = {
   featured_projects: PublicProject[]
   upcoming_events: PublicEvent[]
   latest_news: PublicNews[]
-  latest_blog: PublicBlog[]
 }
 
 export type PublicContact = {
@@ -244,9 +229,6 @@ export const publicApi = {
   news: (params?: Query) => withPagination<PublicNews>(() => apiRequest('/public/news' + queryString(params), { envelope: true })),
   newsDetail: (id: string) => apiRequest<PublicNewsDetail>(`/public/news/${encodeURIComponent(id)}`),
 
-  blogs: (params?: Query) => withPagination<PublicBlog>(() => apiRequest('/public/blogs' + queryString(params), { envelope: true })),
-  blogPost: (slug: string) => apiRequest<PublicBlogDetail>(`/public/blogs/${encodeURIComponent(slug)}`),
-
   events: (params?: Query) => withPagination<PublicEvent>(() => apiRequest('/public/events' + queryString(params), { envelope: true })),
   eventDetail: (id: string) => apiRequest<PublicEventDetail>(`/public/events/${encodeURIComponent(id)}`),
   rsvp: (id: string, input: { fullName: string; email: string; phone: string; studentId?: string; turnstileToken: string }) =>
@@ -276,7 +258,7 @@ export const publicApi = {
 
   members: (params?: Query) => withPagination<PublicMember>(() => apiRequest('/public/members' + queryString(params), { envelope: true })),
   memberProfile: (slug: string) => apiRequest<PublicMemberProfile>(`/public/members/${encodeURIComponent(slug)}`),
-  search: (query: string, types = 'news,blogs,events,projects,members', limit = 5) =>
+  search: (query: string, types = 'news,events,projects,members', limit = 5) =>
     apiRequest<PublicSearchResponse>(
       `/public/search${queryString({ q: query, types, limit })}`,
     ),

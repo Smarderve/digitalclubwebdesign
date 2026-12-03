@@ -125,12 +125,7 @@ export function NewsDetail() {
           <p className="text-[0.8125rem] text-ink-500">
             Posted by {item.author.display_name || 'the club office'}.
           </p>
-          <Link
-            to="/blogs"
-            className="text-[0.75rem] font-semibold text-brand-800 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
-          >
-            Read the blog
-          </Link>
+
         </div>
       </article>
     </div>

@@ -4,7 +4,7 @@ import os
 
 from flask import render_template, request, flash, redirect, url_for, jsonify, current_app, send_from_directory, abort, Response
 from app.routes import main_bp
-from app.models import News, Event, Project, Gallery, Topic, Member, Leader, Newsletter, Blog, RSVP, User, Technology, Quiz, QuizResource, Election, ElectionPosition, ElectionCandidate
+from app.models import News, Event, Project, Gallery, Topic, Member, Leader, Newsletter, RSVP, User, Technology, Quiz, QuizResource, Election, ElectionPosition, ElectionCandidate
 from app import db
 from datetime import datetime, timedelta
 import urllib.parse
@@ -540,44 +540,6 @@ def newsletter_subscribe():
         return jsonify({'success': True, 'message': 'Successfully subscribed to newsletter!'})
     except Exception as e:
         return jsonify({'success': False, 'message': 'Database error. Please try again later.'})
-
-# Blog Routes
-@main_bp.route('/blogs')
-def blogs():
-    page = request.args.get('page', 1, type=int)
-    category = request.args.get('category', '')
-    
-    query = Blog.query.filter_by(is_published=True)
-    
-    if category:
-        query = query.filter_by(category=category)
-    
-    blogs = query.order_by(Blog.published_date.desc()).paginate(
-        page=page, per_page=6, error_out=False
-    )
-    
-    # Get categories for filter
-    categories = db.session.query(Blog.category).filter_by(is_published=True).distinct().all()
-    categories = [cat[0] for cat in categories if cat[0]]
-    
-    return render_template('blogs.html', blogs=blogs, categories=categories, current_category=category)
-
-@main_bp.route('/blogs/<slug>')
-def blog_post(slug):
-    blog = Blog.query.filter_by(slug=slug, is_published=True).first_or_404()
-    
-    # Increment view count
-    blog.views += 1
-    db.session.commit()
-    
-    # Get related posts
-    related_posts = Blog.query.filter(
-        Blog.category == blog.category,
-        Blog.id != blog.id,
-        Blog.is_published == True
-    ).order_by(Blog.published_date.desc()).limit(3).all()
-    
-    return render_template('blog_post.html', blog=blog, related_posts=related_posts)
 
 def _verify_turnstile(response_token, remote_ip=None):
     secret = current_app.config.get('TURNSTILE_SECRET_KEY', '')

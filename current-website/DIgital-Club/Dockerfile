@@ -38,7 +38,6 @@ RUN mkdir -p instance \
     && mkdir -p app/static/uploads/profiles \
     && mkdir -p app/static/uploads/gallery \
     && mkdir -p app/static/uploads/digital_ids \
-    && mkdir -p app/static/uploads/blogs \
     && mkdir -p app/static/uploads/competitions \
     && mkdir -p app/static/uploads/elections/passports \
     && mkdir -p app/static/uploads/quiz_resources

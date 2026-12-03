@@ -31,7 +31,6 @@ const groups = [
     label: 'Stories',
     items: [
       { label: 'News', to: '/news' },
-      { label: 'Blog', to: '/blogs' },
       { label: 'Gallery', to: '/gallery' },
     ],
   },

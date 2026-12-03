@@ -319,7 +319,7 @@ class ExistingFormCompatibilityTests(unittest.TestCase):
         self.assertEqual(self.client.get('/auth/logout').status_code, 405)
 
     def test_public_pages_still_render(self):
-        for path in ('/', '/home', '/events', '/blogs', '/news', '/contact'):
+        for path in ('/', '/home', '/events', '/news', '/contact'):
             response = self.client.get(path)
             self.assertIn(response.status_code, (200, 302), path)
 

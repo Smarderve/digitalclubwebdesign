@@ -33,11 +33,10 @@ export function NotFound() {
                 Contact the club
               </ButtonLink>
             </div>
-            <div className="mt-10 grid gap-2 border-t border-line pt-5 sm:grid-cols-3">
+                          <div className="mt-10 grid gap-2 border-t border-line pt-5 sm:grid-cols-2">
               {[
                 { label: 'Projects', to: '/projects' },
                 { label: 'Events', to: '/events' },
-                { label: 'Blog', to: '/blogs' },
               ].map((item) => (
                 <Link key={item.to} to={item.to} className="text-[0.8125rem] font-medium text-ink-600 hover:text-brand-800">
                   {item.label}
