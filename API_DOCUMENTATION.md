@@ -768,3 +768,18 @@ Rules and caveats:
   a member across every surface is a wider change than this slice.
 - The migration `e20261127130000` adds three empty tables only; nothing existing
   is modified.
+
+## Event lifecycle, archives and post-event galleries
+
+Event payloads now include `ends_at`, `status`, `cancelled_reason`, `organizer`
+and `gallery`. `GET /api/v1/public/events` accepts `scope=upcoming|past|cancelled`;
+past events include cancelled records and stay available at
+`GET /api/v1/public/events/<id>`.
+
+Post-event photographs use the idempotent gallery task endpoints under
+`/api/v1/admin/events/.../gallery` and the public file route
+`/api/v1/public/events/<id>/gallery/photos/<photo_id>`, which only releases
+files from a published gallery. Uploads accept JPEG, PNG and WebP up to 8 MB,
+are decoded and verified server-side, and require caption plus alt text before
+submission. See `EVENT_ARCHIVE_GALLERY_AND_NAVIGATION.md` for the permission
+matrix, workflow states and remaining limitations.
