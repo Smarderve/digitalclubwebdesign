@@ -337,6 +337,7 @@ export type RankingRow = {
   rank: number
   member_id: number
   name: string
+  public_slug?: string | null
   course: string | null
   year: string | null
   points: number
@@ -547,6 +548,7 @@ export type CompetitionLeaderboard = {
   individuals: {
     rank: number
     display_name: string
+    public_slug?: string | null
     avatar_url: string | null
     course: string | null
     year: string | null
@@ -639,6 +641,7 @@ export type TeamSummary = {
 export type TeamMemberRow = {
   member_id: number
   display_name: string
+  public_slug?: string | null
   course: string | null
   year: string | null
   avatar_url: string | null

@@ -59,6 +59,22 @@ export type PublicBlog = {
 
 export type PublicBlogDetail = PublicBlog & { body_html_sanitised: string }
 
+export type PublicEventStatus = 'upcoming' | 'ongoing' | 'completed' | 'cancelled'
+
+export type PublicEventOrganizer = {
+  display_name: string
+  public_slug: string | null
+  avatar_url: string | null
+  course: string | null
+}
+
+export type PublicEventPhoto = {
+  id: number
+  url: string
+  caption: string | null
+  alt_text: string
+}
+
 export type PublicEvent = {
   id: number
   title: string
@@ -70,6 +86,10 @@ export type PublicEvent = {
   cover_url: string | null
   description: string
   target_audience?: string
+  status: PublicEventStatus
+  cancelled_reason: string | null
+  organizer: PublicEventOrganizer | null
+  gallery: { status: 'published' | 'pending'; photos: PublicEventPhoto[] }
   rsvp: { state: 'open' | 'closed'; opens_at: string | null; closes_at: string | null }
 }
 

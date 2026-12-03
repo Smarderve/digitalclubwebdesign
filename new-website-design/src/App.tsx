@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { AuthProvider, homeForRole, useAuth } from './context/AuthContext'
 import { AppErrorProvider, useAppError } from './context/AppErrorContext'
 import { usePublicTheme } from './features/settings/preferences'
@@ -63,6 +63,7 @@ import { Topics } from './pages/public/Topics'
 import { Learn } from './pages/public/Learn'
 import { Leaders } from './pages/public/Leaders'
 import { Events } from './pages/public/Events'
+import { EventDetail } from './pages/public/EventDetail'
 import { EventRsvp } from './pages/public/EventRsvp'
 import { News, NewsDetail } from './pages/public/News'
 import { Blogs, BlogPost } from './pages/public/Blogs'
@@ -130,6 +131,7 @@ import { AdminBlogs } from './pages/admin/Blogs'
 import { AdminLeaders } from './pages/admin/Leaders'
 import { AdminGallery } from './pages/admin/Gallery'
 import { AdminEvents, AdminEventCheckin } from './pages/admin/Events'
+import { AdminEventGallery } from './pages/admin/EventGallery'
 import { AdminRsvps } from './pages/admin/Rsvps'
 import { AdminSessions, AdminSessionReports } from './pages/admin/Sessions'
 import { AdminElections, AdminPositions, AdminElectionDetail } from './pages/admin/Elections'
@@ -331,18 +333,62 @@ function RequireRole({ roles, children }: { roles: string[]; children: React.Rea
   return <>{children}</>
 }
 
-function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+/**
+ * Route-aware scroll restoration.
+ *
+ * The position is recorded for the current history entry while the visitor
+ * scrolls. A POP (browser or navbar back/forward) restores it after the
+ * destination has rendered, retrying briefly while data grows the page; a new
+ * navigation starts at the top. Native restoration is disabled so the two do
+ * not fight over the same scroll position.
+ */
+function ScrollRestoration() {
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const positions = useRef(new Map<string, number>())
+
   useEffect(() => {
-    if (hash) {
-      const element = document.getElementById(hash.slice(1))
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+  }, [])
+
+  useEffect(() => {
+    const key = location.key
+    const save = () => positions.current.set(key, window.scrollY)
+    save()
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [location.key])
+
+  useEffect(() => {
+    if (location.hash) {
+      const element = document.getElementById(location.hash.slice(1))
       if (element) {
         element.scrollIntoView({ behavior: 'smooth', block: 'start' })
         return
       }
     }
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
-  }, [pathname, hash])
+    if (navigationType !== 'POP') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+      return
+    }
+    const target = positions.current.get(location.key) ?? 0
+    let attempt = 0
+    let frame = 0
+    let timer = 0
+    const restore = () => {
+      window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior })
+      attempt += 1
+      if (attempt < 5) timer = window.setTimeout(restore, 90)
+    }
+    frame = window.requestAnimationFrame(restore)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [location.key, location.hash, navigationType])
+
   return null
 }
 
@@ -487,6 +533,7 @@ const adminRoutes: AppRoute[] = [
   { path: 'gallery', element: <AdminGallery /> },
   { path: 'events', element: <AdminEvents /> },
   { path: 'events/:eventId/checkin', element: <AdminEventCheckin /> },
+  { path: 'events/:eventId/gallery', element: <AdminEventGallery /> },
   { path: 'rsvps', element: <AdminRsvps /> },
   { path: 'sessions', element: <AdminSessions /> },
   { path: 'sessions/reports', element: <AdminSessionReports /> },
@@ -561,7 +608,7 @@ export function App() {
             {/* KIUTBOT is mounted once, globally, exactly like the original
                 widget in the site-wide base template. */}
             <KiutbotProvider>
-            <ScrollToTop />
+            <ScrollRestoration />
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<Home />} />
@@ -580,6 +627,7 @@ export function App() {
                 <Route path="/news" element={<News />} />
                 <Route path="/news/:id" element={<NewsDetail />} />
                 <Route path="/events" element={<Events />} />
+                <Route path="/events/:id" element={<EventDetail />} />
                 <Route path="/events/:id/rsvp" element={<EventRsvp />} />
                 <Route path="/blogs" element={<Blogs />} />
                 <Route path="/blogs/:slug" element={<BlogPost />} />

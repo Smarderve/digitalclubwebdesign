@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { CalendarDays, MapPin, Ticket } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { isPremiumFailure } from '../../lib/errors'
@@ -148,7 +149,11 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-[0.9375rem] font-semibold text-ink-950">{event.title}</h2>
+                          <h2 className="text-[0.9375rem] font-semibold text-ink-950">
+                            <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
+                              {event.title}
+                            </Link>
+                          </h2>
                           <StatusBadge status={rsvpLabel(event)} />
                         </div>
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-ink-500">
@@ -234,7 +239,11 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
                 <TBody>
                   {past.map((event) => (
                     <TR key={event.id}>
-                      <TD className="font-medium text-ink-900">{event.title}</TD>
+                      <TD className="font-medium text-ink-900">
+                        <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
+                          {event.title}
+                        </Link>
+                      </TD>
                       <TD className="whitespace-nowrap text-ink-500">{formatDate(event.starts_at)}</TD>
                       <TD className="text-ink-500">{event.venue ?? '—'}</TD>
                       <TD>

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Check, Plus, QrCode, Search, Users } from '../../components/ui/icons'
 import { demoAdminEvents, demoRsvps, demoUsers, demoAdminStats } from '../../data/demo'
@@ -7,8 +7,63 @@ import { Alert, Badge, Button, ButtonLink, Card, CardHeader, Dialog, DialogConte
 import { AdminTable, AdminToolbar, DemoNotice, FilterChips, RowActions, DropdownItem, SmallStat, StatStrip, useAdminList } from './_shared'
 import { useToast } from '../../context/ToastContext'
 import { formatDate, cn } from '../../lib/utils'
+import { eventGalleryApi, type GalleryTask } from '../../lib/eventGalleryApi'
 
 type EventRow = (typeof demoAdminEvents)[number]
+
+function PhotoTasks() {
+  const [tasks, setTasks] = useState<GalleryTask[] | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    eventGalleryApi
+      .tasks()
+      .then((page) => {
+        if (active) setTasks(page.items)
+      })
+      .catch(() => {
+        if (active) setFailed(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  if (failed || !tasks || tasks.length === 0) return null
+
+  return (
+    <Card className="mt-4 border-warning/40">
+      <CardHeader
+        title="Post-event photographs"
+        description="Every completed event needs published photographs or a recorded reason before its gallery task is closed."
+      />
+      <div className="divide-y divide-line">
+        {tasks.map((task) => (
+          <div key={task.event.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <p className="text-[0.8125rem] font-medium text-ink-900">{task.event.title}</p>
+              <p className="text-[0.6875rem] text-ink-500">
+                {task.event.starts_at ? formatDate(task.event.starts_at, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Date not recorded'}
+                {' · '}{task.gallery.status_label}
+                {task.gallery.overdue ? ' · overdue' : ''}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {task.gallery.overdue ? <Badge tone="red" dot>Overdue</Badge> : <Badge tone="amber" dot>{task.gallery.status_label}</Badge>}
+              <Link
+                to={task.manage_path}
+                className="inline-flex h-8 items-center rounded-md border border-ink-200 px-3 text-[0.75rem] font-medium text-ink-800 transition-colors hover:border-ink-300 hover:bg-ink-50"
+              >
+                Manage photos
+              </Link>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
 
 export function AdminEvents() {
   const [rows, setRows] = useState<EventRow[]>(demoAdminEvents)
@@ -34,6 +89,8 @@ export function AdminEvents() {
           </>
         }
       />
+
+      <PhotoTasks />
 
       <StatStrip>
         <SmallStat label="Upcoming events" value={rows.filter((row) => row.status === 'Upcoming').length} hint="On the calendar" tone="brand" />

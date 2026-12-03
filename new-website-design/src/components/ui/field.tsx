@@ -185,12 +185,16 @@ export function FileInput({
   accept,
   hint,
   onChange,
+  onFilesChange,
+  multiple,
   fileName,
 }: {
   id: string
   accept?: string
   hint?: string
   onChange?: (file: File | null) => void
+  onFilesChange?: (files: File[]) => void
+  multiple?: boolean
   fileName?: string | null
 }) {
   return (
@@ -207,8 +211,13 @@ export function FileInput({
           id={id}
           type="file"
           accept={accept}
+          multiple={multiple}
           className="sr-only"
-          onChange={(event) => onChange?.(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            const selected = Array.from(event.target.files ?? [])
+            if (onFilesChange) onFilesChange(selected)
+            else onChange?.(selected[0] ?? null)
+          }}
         />
       </label>
     </div>

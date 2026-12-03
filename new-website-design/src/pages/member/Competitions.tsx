@@ -19,6 +19,7 @@ import { memberApi, type CompetitionEntry } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
+import { MemberLink } from '../../components/app/MemberLink'
 import {
   Alert,
   Badge,
@@ -755,7 +756,15 @@ export function CompetitionLeaderboard() {
                   </TD>
                   <TD>
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-ink-900">{entry.display_name}</span>
+                      <MemberLink
+                        slug={entry.public_slug}
+                        name={entry.display_name}
+                        avatarUrl={entry.avatar_url}
+                        variant="both"
+                        area="member"
+                        className="font-medium text-ink-900"
+                        avatarClassName="h-7 w-7"
+                      />
                       {entry.is_winner ? <Badge tone="green">Winner</Badge> : null}
                     </div>
                   </TD>

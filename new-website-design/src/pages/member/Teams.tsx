@@ -5,6 +5,7 @@ import { memberApi, type TeamMemberRow } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
+import { MemberLink } from '../../components/app/MemberLink'
 import {
   Alert,
   Avatar,
@@ -147,13 +148,21 @@ export function Teams({ embedded = false }: { embedded?: boolean } = {}) {
                         {detail.members.map((member) => (
                           <div key={member.member_id} className="flex items-center justify-between gap-3 py-2.5">
                             <div className="flex items-center gap-2.5">
-                              <Avatar name={member.display_name} size="sm" />
-                              <div>
-                                <p className="text-[0.8125rem] font-medium text-ink-900">{member.display_name}</p>
-                                <p className="text-[0.625rem] text-ink-400">
-                                  {[member.course, member.year].filter(Boolean).join(' · ') || 'Member'}
-                                </p>
-                              </div>
+                              <MemberLink
+                                slug={member.public_slug}
+                                name={member.display_name}
+                                avatarUrl={member.avatar_url}
+                                variant="both"
+                                area="member"
+                                avatarClassName="h-8 w-8"
+                              >
+                                <span className="min-w-0">
+                                  <span className="block text-[0.8125rem] font-medium text-ink-900">{member.display_name}</span>
+                                  <span className="block text-[0.625rem] text-ink-400">
+                                    {[member.course, member.year].filter(Boolean).join(' · ') || 'Member'}
+                                  </span>
+                                </span>
+                              </MemberLink>
                             </div>
                             {member.is_leader ? (
                               <Badge tone="outline">

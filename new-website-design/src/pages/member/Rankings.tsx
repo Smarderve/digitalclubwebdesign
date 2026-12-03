@@ -5,6 +5,7 @@ import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
+import { MemberLink } from '../../components/app/MemberLink'
 import {
   Badge,
   Card,
@@ -83,7 +84,9 @@ export function Rankings({ embedded = false }: { embedded?: boolean } = {}) {
               {member.rank}
             </span>
             <div className="min-w-0">
-              <p className="block truncate text-[0.8125rem] font-semibold text-ink-900">{member.name}</p>
+              <p className="block truncate text-[0.8125rem] font-semibold text-ink-900">
+                <MemberLink slug={member.public_slug} name={member.name} area="member" className="font-semibold text-ink-900" />
+              </p>
               <p className="truncate text-[0.6875rem] text-ink-500">
                 {member.points} points{member.team ? ` · ${member.team}` : ''}
               </p>
@@ -130,7 +133,7 @@ export function Rankings({ embedded = false }: { embedded?: boolean } = {}) {
                 <TR key={member.member_id} className={isMe(member.member_id) ? 'bg-brand-50/50' : undefined}>
                   <TD className="font-semibold tabular text-ink-700">#{member.rank}</TD>
                   <TD>
-                    <span className="font-medium text-ink-900">{member.name}</span>
+                    <MemberLink slug={member.public_slug} name={member.name} area="member" className="font-medium text-ink-900" />
                     {isMe(member.member_id) ? (
                       <Badge tone="green" className="ml-2">
                         You

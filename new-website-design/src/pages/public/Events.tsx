@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { CalendarX2, ClipboardCheck, MailCheck, MapPin, ShieldCheck } from '../../components/ui/icons'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { EventsMasthead } from '../../components/site/mastheads'
@@ -105,7 +106,9 @@ export function Events() {
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-[1.0625rem] font-semibold text-ink-950 group-hover:text-brand-800">
-                              {event.title}
+                              <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
+                                {event.title}
+                              </Link>
                             </h3>
                             <Badge tone={event.rsvp.state === 'open' ? 'green' : 'neutral'}>
                               {event.rsvp.state === 'open' ? 'Registration open' : 'Registration closed'}
@@ -137,9 +140,9 @@ export function Events() {
               </div>
             </div>
 
-            <div>
+            <div id="archive">
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-[0.9375rem] font-semibold text-ink-950">Past events</h3>
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">Past events · archive</h3>
                 <span className="text-[0.6875rem] text-ink-400">Archive</span>
               </div>
               <div className="rounded-lg border border-line bg-canvas/60 p-5">
@@ -147,12 +150,16 @@ export function Events() {
                   filteredPast.map((event) => (
                     <article key={event.id}>
                       <div className="flex items-center justify-between gap-3">
-                        <Badge tone="neutral">Ended</Badge>
+                        <Badge tone={event.status === 'cancelled' ? 'red' : 'neutral'}>{event.status === 'cancelled' ? 'Cancelled' : 'Ended'}</Badge>
                         <span className="text-[0.6875rem] text-ink-400">
                           {event.starts_at ? formatDate(event.starts_at, { day: 'numeric', month: 'long', year: 'numeric' }) : ''}
                         </span>
                       </div>
-                      <h4 className="mt-3 text-h3 text-ink-950">{event.title}</h4>
+                      <h4 className="mt-3 text-h3 text-ink-950">
+                        <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
+                          {event.title}
+                        </Link>
+                      </h4>
                       <p className="mt-1 text-[0.75rem] text-ink-500">
                         {timeOf(event)} · {event.venue ?? 'Venue not recorded'}
                       </p>
@@ -164,6 +171,9 @@ export function Events() {
                       </ul>
                       <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
                         <span className="text-[0.6875rem] text-ink-400">Registration closed</span>
+                        <Link to={`/events/${event.id}`} className="text-[0.6875rem] font-semibold text-brand-800 hover:underline">
+                          Event record
+                        </Link>
                       </div>
                     </article>
                   ))

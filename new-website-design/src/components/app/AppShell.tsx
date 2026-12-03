@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import {
   ArrowLeft,
@@ -54,43 +54,38 @@ function useMediaQuery(query: string) {
   return matches
 }
 
-/** Internal dashboard history. Browser refresh keeps the current page; the
-    stack itself starts fresh, exactly like an application menu. */
-function useAppHistory(homeTo: string) {
-  const location = useLocation()
+/**
+ * Browser history, not a private stack.
+ *
+ * React Router stores its position in `history.state.idx`; moving with
+ * ``navigate(-1)``/``navigate(1)`` therefore stays in step with the browser's
+ * own back/forward buttons. A push or replace truncates the forward entries, so
+ * the furthest index seen is lowered whenever one happens. The homepage is used
+ * only when there genuinely is no earlier entry in this tab.
+ */
+function useBrowserHistory(homeTo: string) {
   const navigate = useNavigate()
-  const entries = useRef<string[]>([`${location.pathname}${location.search}`])
-  const [index, setIndex] = useState(0)
-  const pending = useRef<string | null>(null)
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const currentIndex = Number(window.history.state?.idx ?? 0)
+  const furthest = useRef(currentIndex)
+  const [canForward, setCanForward] = useState(false)
 
   useEffect(() => {
-    const current = `${location.pathname}${location.search}`
-    if (pending.current) {
-      if (pending.current === current) pending.current = null
-      return
+    const index = Number(window.history.state?.idx ?? 0)
+    if (navigationType === 'PUSH' || navigationType === 'REPLACE') {
+      furthest.current = index
+    } else if (index > furthest.current) {
+      furthest.current = index
     }
-    if (entries.current[index] === current) return
-    entries.current = [...entries.current.slice(0, index + 1), current].slice(-40)
-    setIndex(entries.current.length - 1)
-  }, [location.pathname, location.search, index])
-
-  const go = (target: number) => {
-    const next = entries.current[target]
-    if (!next) return
-    pending.current = next
-    setIndex(target)
-    navigate(next)
-  }
-
-  const current = `${location.pathname}${location.search}`
-  const canBack = index > 0 || current !== homeTo
-  const canForward = index < entries.current.length - 1
+    setCanForward(index < furthest.current)
+  }, [location.key, navigationType])
 
   return {
-    canBack,
-    canForward,
-    back: () => (index > 0 ? go(index - 1) : navigate(homeTo)),
-    forward: () => (canForward ? go(index + 1) : undefined),
+    canBack: currentIndex > 0,
+    canForward: canForward && currentIndex < furthest.current,
+    back: () => (currentIndex > 0 ? navigate(-1) : navigate(homeTo)),
+    forward: () => (currentIndex < furthest.current ? navigate(1) : undefined),
   }
 }
 
@@ -407,7 +402,7 @@ export function AppShell({
   const railCollapsed = collapsed || !isDesktop
 
   const settingsTarget = settingsTo ?? (areaTone === 'admin' ? '/admin/settings' : '/member/settings')
-  const history = useAppHistory(homeTo)
+  const history = useBrowserHistory(homeTo)
 
   useEffect(() => {
     setMobileOpen(false)
