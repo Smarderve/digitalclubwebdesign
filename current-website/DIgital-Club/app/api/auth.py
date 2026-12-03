@@ -23,14 +23,8 @@ ROLE_MEMBER = 'student'
 
 
 def _effective_role(user):
-    """Return the role used for access decisions.
-
-    The legacy ``quizmaster`` account type is folded back to ``student`` so the
-    member area and member-level APIs remain reachable for those accounts after
-    the quizmaster role is removed.
-    """
-    role = getattr(user, 'role', None)
-    return 'student' if role == 'quizmaster' else role
+    """Return the account-level role used for access decisions."""
+    return getattr(user, 'role', None)
 
 
 def api_login_required(view):
@@ -54,9 +48,8 @@ def api_login_required(view):
 def api_role_required(*roles):
     """Return 401 when anonymous, 403 when the role is not allowed.
 
-    Legacy ``quizmaster`` accounts are treated as ``student`` here so they
-    continue to reach member-level endpoints after the quizmaster role is
-    removed; every write endpoint still enforces its own, more specific rules.
+    Every write endpoint still enforces its own, more specific rules on top of
+    this account-level check.
     """
 
     allowed = tuple(roles)

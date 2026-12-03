@@ -114,7 +114,7 @@ export function Topics() {
             <h2 className="mt-3 text-display-md text-ink-950">Topics become practice.</h2>
             <p className="mt-3 max-w-[40ch] text-[0.9375rem] leading-7 text-ink-600">
               The club's learning material is delivered through weekly sessions, warmup quizzes, workshops and project
-              work. Published notes appear in the Learn library when a quizmaster releases them.
+              work. Published notes appear in the Learn library when the club releases them.
             </p>
             <div className="mt-5">
               <ButtonLink to="/learn" variant="outline" size="sm" iconRight={<ArrowRight className="h-3.5 w-3.5" />}>

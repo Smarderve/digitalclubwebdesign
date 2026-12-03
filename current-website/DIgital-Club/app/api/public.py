@@ -32,7 +32,6 @@ from app.models import (
     ElectionPosition,
     Event,
     Gallery,
-    Leader,
     Member,
     News,
     Newsletter,
@@ -620,31 +619,6 @@ def public_gallery():
 # ---------------------------------------------------------------------------
 # PU13 / PU14 — leaders, topics
 # ---------------------------------------------------------------------------
-
-@api_bp.route('/public/leaders', methods=['GET'])
-@json_endpoint
-@rate_limit('public_read')
-def public_leaders():
-    items = (
-        Leader.query.order_by(Leader.display_order.asc(), Leader.id.asc()).all()
-    )
-    payload = []
-    for leader in items:
-        member = leader.member
-        payload.append(
-            {
-                'id': leader.id,
-                'name': _display_name(leader.user, member),
-                'position': leader.position,
-                'programme': member.course if member else None,
-                'year': member.year if member else None,
-                'photo_url': profile_avatar_url(member.profile_image) if member else None,
-                'bio': member.bio if member else None,
-                'term': None,
-            }
-        )
-    return _cached(success(payload))
-
 
 @api_bp.route('/public/topics', methods=['GET'])
 @json_endpoint

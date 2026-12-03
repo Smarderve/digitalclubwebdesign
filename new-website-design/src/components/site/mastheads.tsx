@@ -246,34 +246,7 @@ export function MembersMasthead() {
           </figure>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line py-3">
-          <p className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-ink-500">Students · Alumni · Leadership</p>
-          <Link to="/leaders" className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-brand-800">
-            Meet the leadership
-            <ArrowUpRight className="h-3 w-3" aria-hidden />
-          </Link>
-        </div>
-      </div>
-    </header>
-  )
-}
-
-export function LeadersMasthead() {
-  return (
-    <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/60">
-      <div className="container-editorial py-10 lg:py-14">
-        <div>
-          <h1 className="mt-3 max-w-[18ch] text-display-lg text-ink-950">
-            Elected by members. Accountable to members.
-          </h1>
-          <p className="mt-4 max-w-[56ch] text-lead text-ink-600">
-            The executive board, technical leads and department heads who run the club for the current term. Every
-            position is elected annually through a published process.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-[0.75rem] text-ink-500">
-            <span>Roles published by the club</span>
-            <span aria-hidden className="hidden h-3 w-px bg-ink-200 sm:block" />
-            <span>Elections held annually</span>
-          </div>
+          <p className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-ink-500">Students · Alumni</p>
         </div>
       </div>
     </header>

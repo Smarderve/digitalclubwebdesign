@@ -108,7 +108,7 @@ export function Learn() {
             <EmptyState
               icon={<FileText className="h-4 w-4" aria-hidden />}
               title="No published notes yet"
-              description="Learning notes appear here when a quizmaster publishes a quiz with attached material."
+              description="Learning notes appear here when the club publishes material alongside a quiz."
               action={
                 query || field !== 'all' || topic !== 'all' ? (
                   <Button

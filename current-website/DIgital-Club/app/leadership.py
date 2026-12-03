@@ -11,6 +11,7 @@ appointment exists. As soon as an account has an active appointment, its
 permissions come from the position below.
 """
 
+import json
 from functools import wraps
 
 from flask_login import current_user
@@ -168,6 +169,8 @@ def record_audit(action, entity_type, entity_id=None, *, actor=None, before=None
     """
     actor = actor or (current_user if getattr(current_user, 'is_authenticated', False) else None)
     appointment = active_appointment(actor) if actor else None
+    before = json.dumps(before) if isinstance(before, (dict, list)) else before
+    after = json.dumps(after) if isinstance(after, (dict, list)) else after
     event = AuditEvent(
         actor_id=getattr(actor, 'id', None),
         actor_position=appointment.position if appointment else None,

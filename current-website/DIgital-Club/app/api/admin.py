@@ -28,6 +28,7 @@ from app.models import (
     DailyActiveUser,
     Event,
     FinancialPeriod,
+    LeadershipAppointment,
     Member,
     MembershipPayment,
     Newsletter,
@@ -35,6 +36,7 @@ from app.models import (
     Project,
     User,
 )
+from app.api.serializers import member_avatar, profile_avatar_url
 from app.services.members import member_points_and_rank, membership_summary
 from app.services.reconciliation import PaymentError, approve_claim, reject_claim
 from app.time_utils import app_now_naive, utc_now
@@ -114,14 +116,11 @@ def _account_payload(user):
 
     The ``role`` field reflects the account's administrative level: ``admin``
     for appointed or bootstrap administrators, ``student`` for ordinary
-    members. The legacy ``quizmaster`` value is folded back to ``student``
-    here so the member directory no longer exposes a separate quizmaster
-    account type.
+    members. The member's administrative role lives on their
+    ``LeadershipAppointment``, never on this column.
     """
     member = user.member
     role = user.role
-    if role == 'quizmaster':
-        role = 'student'
     return {
         'user_id': user.id,
         'member_id': member.id if member else None,
@@ -334,8 +333,8 @@ def admin_member_update(user_id):
     """Change a member's access (suspend or restore sign-in).
 
     Role and administrative access changes are handled by the Admins area
-    (``/admin/admins``), which uses LeadershipAppointment instead of the
-    legacy ``student``/``quizmaster`` role column.
+    (``/admin/admins``), which uses LeadershipAppointment to record the
+    person's administrative role instead of a second account type.
 
     Access changes require the acting administrator's own password, exactly as
     ``/admin/members/<id>/toggle-active`` does. Super administrators and the

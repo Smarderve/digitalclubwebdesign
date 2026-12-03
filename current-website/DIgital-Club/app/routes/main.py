@@ -4,7 +4,7 @@ import os
 
 from flask import render_template, request, flash, redirect, url_for, jsonify, current_app, send_from_directory, abort, Response
 from app.routes import main_bp
-from app.models import News, Event, Project, Gallery, Topic, Member, Leader, Newsletter, RSVP, User, Technology, Quiz, QuizResource, Election, ElectionPosition, ElectionCandidate
+from app.models import News, Event, Project, Gallery, Topic, Member, Newsletter
 from app import db
 from datetime import datetime, timedelta
 import urllib.parse
@@ -46,21 +46,6 @@ def index():
 @main_bp.route('/about')
 def about():
     return render_template('about.html')
-
-@main_bp.route('/leaders')
-def leaders():
-    try:
-        from sqlalchemy.orm import joinedload
-        leaders = Leader.query.options(joinedload(Leader.user).joinedload(User.member)).order_by(Leader.display_order.asc()).all()
-        active_elections = Election.query.filter(
-            ~Election.status.in_(['draft', 'cancelled', 'archived'])
-        ).order_by(Election.created_at.desc()).limit(3).all()
-    except Exception as e:
-        print(f"Error loading leaders: {e}")
-        leaders = []
-        active_elections = []
-    return render_template('leaders.html', leaders=leaders, active_elections=active_elections)
-
 
 @main_bp.route('/elections')
 def public_elections():

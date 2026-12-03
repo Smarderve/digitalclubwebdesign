@@ -96,17 +96,6 @@ export type PublicGalleryItem = {
   captured_at: string | null
 }
 
-export type PublicLeader = {
-  id: number
-  name: string
-  position: string
-  programme: string | null
-  year: string | null
-  photo_url: string | null
-  bio: string | null
-  term: string | null
-}
-
 export type PublicMember = {
   public_slug: string
   display_name: string
@@ -247,7 +236,6 @@ export const publicApi = {
   projectDetail: (id: string) => apiRequest<PublicProjectDetail>(`/public/projects/${encodeURIComponent(id)}`),
 
   gallery: (params?: Query) => withPagination<PublicGalleryItem>(() => apiRequest('/public/gallery' + queryString(params), { envelope: true })),
-  leaders: () => apiRequest<PublicLeader[]>('/public/leaders'),
   topics: () =>
     apiRequest<{ topics: { id: number; name: string; slug: string; description: string | null }[]; technologies: { id: number; name: string; category: string; icon: string | null }[] }>(
       '/public/topics',

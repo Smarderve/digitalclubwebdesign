@@ -1577,7 +1577,7 @@ const memberSeeds: Array<{
   { name: 'Elias Mwansa', headline: 'Systems and networking', plan: 'premium', streak: 12, joined: '2025-08-19', visibility: 'private' },
   { name: 'Rehema Salum', headline: 'Alumna · design and data', plan: 'premium', streak: 0, joined: '2023-09-11' },
   { name: 'Ibrahim Kondo', headline: 'Alumnus · infrastructure', plan: 'premium', streak: 0, joined: '2022-10-03' },
-  { name: 'Samuel Mwita', headline: 'Quizmaster · web track lead', plan: 'premium', streak: 18, joined: '2025-08-04' },
+  { name: 'Samuel Mwita', headline: 'Web track lead', plan: 'premium', streak: 18, joined: '2025-08-04' },
   { name: 'Daniel Mushi', headline: 'Club administrator', plan: 'premium', streak: 2, joined: '2024-01-15', visibility: 'private' },
   { name: 'Zainab Hamisi', headline: 'Design learner', plan: 'free', streak: 5, joined: '2026-02-08' },
   { name: 'Peter Magesa', headline: 'Networking learner', plan: 'free', streak: 2, joined: '2026-01-19' },

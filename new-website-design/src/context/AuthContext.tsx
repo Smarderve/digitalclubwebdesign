@@ -64,9 +64,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 function toRole(role: string): Role {
-  if (role === 'admin') return 'admin'
-  if (role === 'quizmaster') return 'member'
-  return 'member'
+  return role === 'admin' ? 'admin' : 'member'
 }
 
 function toAuthUser(me: MeResponse): AuthUser {
