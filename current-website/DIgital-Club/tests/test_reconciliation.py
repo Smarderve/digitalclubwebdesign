@@ -261,6 +261,18 @@ class ReconciliationTest(unittest.TestCase):
         )
         self.assertEqual(transaction.paid_at, datetime(2026, 12, 3, 9, 15))
 
+    def test_matching_notifies_the_member(self):
+        from app.models import MemberNotification
+
+        record_received_transaction(
+            self.treasurer,
+            {'provider': 'mixx', 'reference': 'MPNOTE1', 'amount': premium_price(), 'currency': 'TZS'},
+        )
+        submit_claim(self.member, self.member.user, 'mixx', 'mpnote1', 'transaction_id')
+        note = MemberNotification.query.filter_by(member_id=self.member.id).first()
+        self.assertIsNotNone(note)
+        self.assertIn('Premium', note.title)
+
     def test_empty_register_is_a_valid_answer(self):
         response = self._call('api_v1.finance_transactions', self.treasurer)
         self.assertEqual(response.status_code, 200)

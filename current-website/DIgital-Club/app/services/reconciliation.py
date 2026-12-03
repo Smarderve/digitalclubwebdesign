@@ -19,7 +19,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import db
 from app.leadership import record_audit
-from app.models import MembershipPayment, ReceivedTransaction
+from app.models import MemberNotification, MembershipPayment, NotificationBatch, ReceivedTransaction
 from app.services.subscriptions import (
     current_semester,
     premium_price,
@@ -269,6 +269,7 @@ def approve_claim(actor, payment, transaction=None):
     payment.received_transaction_id = transaction.id
     payment.rejection_reason = None
 
+    _notify_verified(payment, actor, transaction)
     record_audit(
         'finance.payment.approve', 'membership_payment', payment.id,
         actor=actor,
@@ -284,6 +285,35 @@ def approve_claim(actor, payment, transaction=None):
             code='TRANSACTION_UNAVAILABLE',
         )
     return payment, True
+
+
+def _notify_verified(payment, actor, transaction):
+    """Tell the member their payment matched and Premium is active.
+
+    The notification is in-app only: this project has no SMS gateway wired to
+    payment verification, and pretending to send one would be misleading.
+    """
+    member = payment.member
+    if member is None:
+        return
+    title = 'Premium subscription activated'
+    message = (
+        f'Your payment of {int(round(float(transaction.amount)))} TZS '
+        f'(reference {transaction.reference}) was verified against the '
+        "transaction the club received. Digital Club Premium is now active."
+    )
+    batch = NotificationBatch(
+        sender_user_id=actor.id,
+        title=title,
+        message=message,
+        audience_type='individual',
+        recipient_count=1,
+    )
+    db.session.add(batch)
+    db.session.flush()
+    db.session.add(
+        MemberNotification(batch_id=batch.id, member_id=member.id, title=title, message=message)
+    )
 
 
 def submit_claim(member, actor, provider, reference, claim_type, evidence_path=None):
