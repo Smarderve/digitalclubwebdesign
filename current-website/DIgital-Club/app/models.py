@@ -447,6 +447,7 @@ class Event(db.Model):
     title = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
     event_date = db.Column(db.DateTime, nullable=False)
+    ends_at = db.Column(db.DateTime)  # Optional explicit end; see effective_end()
     location = db.Column(db.String(200))
     category = db.Column(db.String(50), default='workshop')  # hackathon, workshop, tech_talk, social_event
     image = db.Column(db.String(200))  # Event banner image
@@ -454,8 +455,42 @@ class Event(db.Model):
     target_audience = db.Column(db.String(20), default='everyone', nullable=False)  # everyone, members, paid_members
     allows_check_in = db.Column(db.Boolean, default=True)  # Enable attendance tracking
     check_in_points = db.Column(db.Integer, default=0)  # Points awarded for attending
+    # Lifecycle: 'scheduled' or 'cancelled'. Completed/ongoing/upcoming are
+    # derived from the dates so a stored status can never disagree with them.
+    status = db.Column(db.String(20), default='scheduled', nullable=False)
+    cancelled_reason = db.Column(db.Text)
+    organizer_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    
+
+    organizer = db.relationship('Member', foreign_keys=[organizer_id])
+
+    def effective_end(self):
+        """The end used for lifecycle rules.
+
+        Club events rarely record an end time, so an event without one is treated
+        as running for two hours from its start. Recording ``ends_at`` overrides
+        that default.
+        """
+        if self.ends_at is not None:
+            return self.ends_at
+        if self.event_date is None:
+            return None
+        return self.event_date + timedelta(hours=2)
+
+    def lifecycle_status(self, now=None):
+        """Backend-authoritative lifecycle: cancelled wins over every date."""
+        if (self.status or 'scheduled') == 'cancelled':
+            return 'cancelled'
+        if self.event_date is None:
+            return 'upcoming'
+        now = now or _schedule_now()
+        if now < self.event_date:
+            return 'upcoming'
+        end = self.effective_end()
+        if end is not None and now <= end:
+            return 'ongoing'
+        return 'completed'
+
     def is_upcoming(self):
         """Whether the (local, naive) ``event_date`` is still ahead of now."""
         return self.event_date > _schedule_now()
@@ -481,6 +516,65 @@ class Event(db.Model):
     
     def __repr__(self):
         return f'<Event {self.title}>'
+
+
+class EventGallery(db.Model):
+    """The mandatory post-event photo task and its review workflow.
+
+    One row per event. ``status`` is the gallery workflow only; the event's own
+    lifecycle stays on ``Event`` and the two must be read separately.
+    """
+
+    __tablename__ = 'event_gallery'
+
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey('event.id'), nullable=False, unique=True, index=True)
+    # awaiting_submission, awaiting_review, changes_requested, published, no_photos
+    status = db.Column(db.String(30), default='awaiting_submission', nullable=False)
+    submitted_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    submitted_at = db.Column(db.DateTime)
+    reviewed_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    reviewed_at = db.Column(db.DateTime)
+    review_note = db.Column(db.Text)
+    no_photos_reason = db.Column(db.Text)
+    no_photos_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    no_photos_at = db.Column(db.DateTime)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    event = db.relationship('Event', backref=db.backref('gallery', uselist=False))
+    submitter = db.relationship('User', foreign_keys=[submitted_by])
+    reviewer = db.relationship('User', foreign_keys=[reviewed_by])
+
+    def __repr__(self):
+        return f'<EventGallery event={self.event_id} {self.status}>'
+
+
+class EventPhoto(db.Model):
+    """A photograph prepared for one event gallery.
+
+    Files live on disk; only the generated name is stored here. Nothing is
+    public until the gallery itself is published.
+    """
+
+    __tablename__ = 'event_photo'
+
+    id = db.Column(db.Integer, primary_key=True)
+    gallery_id = db.Column(db.Integer, db.ForeignKey('event_gallery.id'), nullable=False, index=True)
+    filename = db.Column(db.String(160), nullable=False)
+    original_name = db.Column(db.String(200))
+    caption = db.Column(db.String(200))
+    alt_text = db.Column(db.String(200))
+    position = db.Column(db.Integer, default=0, nullable=False)
+    created_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    gallery = db.relationship('EventGallery', backref=db.backref('photos', lazy='dynamic', order_by='EventPhoto.position, EventPhoto.id'))
+    creator = db.relationship('User', foreign_keys=[created_by])
+
+    def __repr__(self):
+        return f'<EventPhoto {self.filename}>'
+
 
 class Project(db.Model):
     id = db.Column(db.Integer, primary_key=True)

@@ -13,6 +13,7 @@ api_bp = Blueprint('api_v1', __name__, url_prefix='/api/v1')
 # Imported for their side effect: each module registers its routes on api_bp.
 from app.api import accounts as _accounts  # noqa: E402,F401
 from app.api import admin as _admin  # noqa: E402,F401
+from app.api import event_galleries as _event_galleries  # noqa: E402,F401
 from app.api import finance as _finance  # noqa: E402,F401
 from app.api import judging as _judging  # noqa: E402,F401
 from app.api import leadership as _leadership  # noqa: E402,F401

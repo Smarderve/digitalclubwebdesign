@@ -138,26 +138,69 @@ def _blog_payload(item):
 
 def _event_rsvp_state(item):
     now = app_now_naive()
+    open_for_registration = (
+        item.lifecycle_status(now=now) == 'upcoming'
+        and bool(item.event_date)
+        and item.event_date > now
+    )
     return {
-        'state': 'open' if item.event_date and item.event_date > now else 'closed',
+        'state': 'open' if open_for_registration else 'closed',
         'opens_at': None,
         'closes_at': _iso(item.event_date),
     }
 
 
-def _event_payload(item):
+def _event_organizer(item):
+    member = getattr(item, 'organizer', None)
+    if member is None:
+        return None
+    public = member.is_profile_public()
+    return {
+        'display_name': member.full_name,
+        'public_slug': _member_slug(member) if public else None,
+        'avatar_url': _media_url(member.profile_image) if public and member.profile_image else None,
+        'course': member.course if public else None,
+    }
+
+
+def _event_gallery_public(item):
+    """Only the published gallery leaves the server; drafts stay private."""
+    gallery = getattr(item, 'gallery', None)
+    if gallery is None or gallery.status != 'published':
+        return {'status': 'pending', 'photos': []}
+    photos = gallery.photos
+    return {
+        'status': 'published',
+        'photos': [
+            {
+                'id': photo.id,
+                'url': f'/api/v1/public/events/{item.id}/gallery/photos/{photo.id}',
+                'caption': photo.caption,
+                'alt_text': photo.alt_text or photo.caption or f'{item.title} photograph',
+            }
+            for photo in photos
+        ],
+    }
+
+
+def _event_payload(item, *, full=False):
+    gallery = _event_gallery_public(item)
     return {
         'id': item.id,
         'title': item.title,
         'slug': f'event-{item.id}',
         'starts_at': _iso(item.event_date),
-        'ends_at': _iso(item.event_date),
+        'ends_at': _iso(item.effective_end()),
         'venue': item.location,
         'category': item.category,
         'cover_url': _media_url(item.image),
-        'description': plain_text(item.description, 280),
+        'description': (item.description or '').strip() if full else plain_text(item.description, 280),
         'rsvp': _event_rsvp_state(item),
         'target_audience': item.target_audience,
+        'status': item.lifecycle_status(),
+        'cancelled_reason': item.cancelled_reason if item.lifecycle_status() == 'cancelled' else None,
+        'organizer': _event_organizer(item),
+        'gallery': gallery,
     }
 
 
@@ -421,11 +464,16 @@ def public_events():
     scope = (request.args.get('scope') or 'upcoming').strip().lower()
     query = Event.query.filter(Event.target_audience == 'everyone')
     if scope == 'past':
-        query = query.filter(Event.event_date < now).order_by(Event.event_date.desc())
+        # Cancelled events stay in the archive at their original date.
+        query = query.filter(Event.event_date < now).order_by(Event.event_date.desc(), Event.id.desc())
     elif scope == 'upcoming':
-        query = query.filter(Event.event_date >= now).order_by(Event.event_date.asc())
+        query = query.filter(Event.event_date >= now, Event.status != 'cancelled').order_by(
+            Event.event_date.asc(), Event.id.asc()
+        )
+    elif scope == 'cancelled':
+        query = query.filter(Event.status == 'cancelled').order_by(Event.event_date.desc())
     else:
-        raise ValidationError({'scope': 'Choose upcoming or past.'})
+        raise ValidationError({'scope': 'Choose upcoming, past or cancelled.'})
     category = (request.args.get('category') or '').strip()
     if category:
         query = query.filter(Event.category == category)
@@ -458,7 +506,7 @@ def _public_event_or_404(event_id):
 @rate_limit('public_read')
 def public_event_detail(event_id):
     item = _public_event_or_404(event_id)
-    payload = _event_payload(item)
+    payload = _event_payload(item, full=True)
     payload.update(
         {
             'description': item.description or '',

@@ -29,6 +29,7 @@ points accrual and eligibility are computed here, never accepted from the body.
 
 import json
 import os
+import re
 import secrets
 import time
 from datetime import datetime, timedelta
@@ -151,6 +152,14 @@ def _avatar_url(member):
     return _media_url(member.profile_image) if member and member.profile_image else None
 
 
+def _public_slug(member):
+    """Canonical public profile slug, or None when the member keeps it private."""
+    if member is None or not member.is_profile_public():
+        return None
+    base = re.sub(r'[^a-z0-9]+', '-', (member.full_name or '').lower()).strip('-') or 'member'
+    return f'{base}-{member.id}'
+
+
 def _require_member():
     member = getattr(current_user, 'member', None)
     if member is None:
@@ -241,7 +250,9 @@ def _member_event_payload(event, rsvp):
         'title': event.title,
         'description': event.description,
         'starts_at': _iso(event.event_date),
-        'ends_at': None,
+        'ends_at': _iso(event.effective_end()),
+        'status': event.lifecycle_status(),
+        'cancelled_reason': event.cancelled_reason if event.lifecycle_status() == 'cancelled' else None,
         'venue': event.location,
         'category': event.category,
         'cover_url': _media_url(event.image),
@@ -1102,6 +1113,7 @@ def member_rankings():
             'rank': index,
             'member_id': row_member.id,
             'name': row_member.full_name,
+            'public_slug': _public_slug(row_member),
             'course': row_member.course,
             'year': row_member.year,
             'points': int(points or 0),
@@ -1563,6 +1575,7 @@ def member_competition_leaderboard(competition_id):
             {
                 'rank': index,
                 'display_name': submission.member.full_name if submission.member else 'Member',
+                'public_slug': _public_slug(submission.member),
                 'avatar_url': _avatar_url(submission.member),
                 'course': submission.member.course if submission.member else None,
                 'year': submission.member.year if submission.member else None,
@@ -1906,6 +1919,7 @@ def member_team_detail(team_id):
                     {
                         'member_id': membership.member_id,
                         'display_name': membership.member.full_name if membership.member else '',
+                        'public_slug': _public_slug(membership.member),
                         'course': membership.member.course if membership.member else None,
                         'year': membership.member.year if membership.member else None,
                         'avatar_url': _avatar_url(membership.member),

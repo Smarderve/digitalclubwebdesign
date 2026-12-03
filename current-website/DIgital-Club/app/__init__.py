@@ -387,6 +387,8 @@ def create_app():
     app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'uploads')
     # Payment evidence is private: kept out of the publicly served static tree.
     app.config['PAYMENT_EVIDENCE_FOLDER'] = os.path.join(app.instance_path, 'payment_evidence')
+    # Event gallery photographs stay private until their gallery is published.
+    app.config['EVENT_GALLERY_FOLDER'] = os.path.join(app.instance_path, 'event_galleries')
     app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
     app.config['TURNSTILE_SITE_KEY'] = os.environ.get('TURNSTILE_SITE_KEY', '')
     app.config['TURNSTILE_SECRET_KEY'] = os.environ.get('TURNSTILE_SECRET_KEY', '')
