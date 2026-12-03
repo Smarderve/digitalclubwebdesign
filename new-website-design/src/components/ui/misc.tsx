@@ -1,36 +1,65 @@
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Info, SearchX, TriangleAlert } from './icons'
-import { cn, initials } from '../../lib/utils'
+import { cn } from '../../lib/utils'
+import { avatarBackground, fallbackAvatar } from '../../lib/avatar'
+import type { MemberAvatar } from '../../lib/avatar'
+import { AvatarArt } from './AvatarArt'
 
 export function Avatar({
   name,
   src,
+  avatar,
   size = 'md',
   className,
 }: {
   name: string
   src?: string | null
+  /** Server-resolved avatar. Photo wins, then icon, then gender default. */
+  avatar?: MemberAvatar | null
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   className?: string
 }) {
   const sizes = {
-    xs: 'h-6 w-6 text-[0.625rem]',
-    sm: 'h-8 w-8 text-[0.6875rem]',
-    md: 'h-10 w-10 text-[0.8125rem]',
-    lg: 'h-14 w-14 text-[1rem]',
-    xl: 'h-20 w-20 text-[1.35rem]',
+    xs: 'h-6 w-6',
+    sm: 'h-8 w-8',
+    md: 'h-10 w-10',
+    lg: 'h-14 w-14',
+    xl: 'h-20 w-20',
   }
+  const resolved = avatar ?? fallbackAvatar(name)
+  const photo = avatar ? (avatar.kind === 'photo' ? avatar.url : null) : src
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    setFailed(false)
+  }, [photo])
+
+  const showPhoto = Boolean(photo) && !failed
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-50 font-semibold tracking-wide text-brand-800 ring-1 ring-inset ring-brand-100',
+        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full text-white ring-1 ring-inset ring-black/10',
         sizes[size],
         className,
       )}
-      aria-hidden={!name}
+      style={showPhoto ? undefined : { background: avatarBackground(resolved.theme) }}
+      role="img"
+      aria-label={name}
     >
-      {src ? <img src={src} alt={name} className="h-full w-full object-cover" /> : initials(name)}
+      {showPhoto ? (
+        <img
+          src={photo ?? undefined}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <AvatarArt icon={resolved.icon} variant={resolved.variant} />
+      )}
     </span>
   )
 }

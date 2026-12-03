@@ -7,6 +7,7 @@
  */
 
 import { apiRequest } from './api'
+import type { MemberAvatar } from './avatar'
 
 export type PublicStats = {
   members: { total: number; students: number; alumni: number }
@@ -65,6 +66,7 @@ export type PublicEventOrganizer = {
   display_name: string
   public_slug: string | null
   avatar_url: string | null
+  avatar?: MemberAvatar | null
   course: string | null
 }
 
@@ -126,6 +128,7 @@ export type PublicMember = {
   year: string | null
   status: string | null
   avatar_url: string | null
+  avatar?: MemberAvatar | null
 }
 
 export type PublicMemberProfile = PublicMember & {
@@ -149,6 +152,7 @@ export type PublicSearchResult = {
   year?: string | null
   status?: string | null
   avatar_url?: string | null
+  avatar?: MemberAvatar | null
 }
 
 export type PublicSearchResponse = {
@@ -278,7 +282,7 @@ export const publicApi = {
     ),
 
   verifyId: (memberNumber: string) =>
-    apiRequest<{ valid: boolean; member?: { display_name: string; course: string | null; year: string | null; status: string | null; member_since: string | null; id_valid_until: string | null } }>(
+    apiRequest<{ valid: boolean; member?: { display_name: string; avatar?: MemberAvatar | null; course: string | null; year: string | null; status: string | null; member_since: string | null; id_valid_until: string | null } }>(
       `/public/verify-id/${encodeURIComponent(memberNumber)}`,
     ),
 

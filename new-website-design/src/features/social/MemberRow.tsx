@@ -22,7 +22,7 @@ export function MemberRow({
 }) {
   return (
     <div className={cn('flex items-start gap-3', compact ? 'py-2' : 'py-3', className)}>
-      <Avatar name={member.displayName} src={member.avatarUrl ?? undefined} size={compact ? 'sm' : 'md'} />
+      <Avatar name={member.displayName} src={member.avatarUrl ?? undefined} avatar={member.avatar} size={compact ? 'sm' : 'md'} />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <Link

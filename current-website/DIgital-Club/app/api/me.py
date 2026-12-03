@@ -18,6 +18,7 @@ from app.api.auth import api_login_required, api_role_required
 from app.api.errors import json_endpoint
 from app.api.ratelimit import rate_limit
 from app.api.responses import no_store, success
+from app.api.serializers import member_avatar
 from app.member_requirements import is_allowed_course
 from app.services.accounts import account_status, ensure_member_profile, username_for_user
 from app.services.members import member_points_and_rank, membership_summary, tier_state
@@ -105,6 +106,7 @@ def build_me_payload(user):
             'role': user.role,
             'status': account_status(user),
             'is_super_admin': bool(getattr(user, 'is_super_admin', False)),
+            'avatar': member_avatar(member) if member else None,
         },
         'member': None
         if member is None

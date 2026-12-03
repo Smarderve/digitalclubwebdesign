@@ -167,6 +167,9 @@ def register():
     course = get_string(payload, 'course', max_length=100)
     year = get_string(payload, 'year', max_length=20)
     phone = get_string(payload, 'phone', max_length=20)
+    gender = payload.get('gender')
+    if gender is not None:
+        gender = get_string(payload, 'gender', max_length=20)
 
     blocked = _require_turnstile(payload)
     if blocked is not None:
@@ -180,6 +183,7 @@ def register():
             phone=phone,
             course=course,
             year=year,
+            gender=gender,
         )
     except AccountError as exc:
         if exc.code == 'EMAIL_IN_USE':

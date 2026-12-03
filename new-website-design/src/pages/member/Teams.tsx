@@ -152,6 +152,7 @@ export function Teams({ embedded = false }: { embedded?: boolean } = {}) {
                                 slug={member.public_slug}
                                 name={member.display_name}
                                 avatarUrl={member.avatar_url}
+                                avatar={member.avatar}
                                 variant="both"
                                 area="member"
                                 avatarClassName="h-8 w-8"
@@ -360,7 +361,7 @@ export function Teams({ embedded = false }: { embedded?: boolean } = {}) {
                 {teams.leader_requests.map((request) => (
                   <div key={request.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <Avatar name={request.display_name} size="sm" />
+                      <Avatar name={request.display_name} avatar={request.avatar} size="sm" />
                       <div>
                         <p className="text-[0.8125rem] font-medium text-ink-900">{request.display_name}</p>
                         <p className="text-[0.6875rem] text-ink-500">

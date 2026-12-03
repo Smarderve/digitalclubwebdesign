@@ -20,7 +20,7 @@ from app import db
 from app.api import api_bp
 from app.api.errors import ApiError, json_endpoint
 from app.api.ratelimit import rate_limit
-from app.api.serializers import profile_avatar_url
+from app.api.serializers import member_avatar, profile_avatar_url
 from app.api.responses import error, no_store, success
 from app.api.sanitize import plain_text, sanitize_html
 from app.api.validation import ValidationError, get_pagination, get_string, require_json
@@ -160,6 +160,7 @@ def _event_organizer(item):
         'display_name': member.full_name,
         'public_slug': _member_slug(member) if public else None,
         'avatar_url': profile_avatar_url(member.profile_image) if public and member.profile_image else None,
+        'avatar': member_avatar(member) if public else None,
         'course': member.course if public else None,
     }
 
@@ -959,6 +960,7 @@ def public_verify_id(member_number):
                 'valid': True,
                 'member': {
                     'display_name': member.full_name,
+                    'avatar': member_avatar(member),
                     'course': member.course,
                     'year': member.year,
                     'status': member.status,
@@ -1180,6 +1182,7 @@ def public_search():
                     'year': member.year,
                     'status': member.status,
                     'avatar_url': profile_avatar_url(member.profile_image),
+                    'avatar': member_avatar(member),
                 }
             )
 

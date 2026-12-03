@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react'
 import { api, ApiError, markSessionEstablished, setCsrfToken } from '../lib/api'
 import type { MeResponse } from '../lib/api'
+import type { Gender, MemberAvatar } from '../lib/avatar'
 
 /**
  * Identity comes from the server session, never from browser storage.
@@ -25,6 +26,7 @@ export type AuthUser = {
   memberId: string
   course: string
   year: string
+  avatar: MemberAvatar | null
   /** Server-derived permissions, used only to avoid showing doomed actions. */
   capabilities: string[]
 }
@@ -50,6 +52,7 @@ type AuthContextValue = {
     phone: string
     course: string
     year: string
+    gender: Gender
     turnstileToken: string
   }) => Promise<AuthResult>
   logout: () => Promise<void>
@@ -75,6 +78,7 @@ function toAuthUser(me: MeResponse): AuthUser {
     memberId: me.member?.member_number ?? String(me.user.id),
     course: me.member?.course ?? '',
     year: me.member?.year ?? '',
+    avatar: me.user.avatar ?? null,
     capabilities: me.capabilities ?? [],
   }
 }
@@ -179,6 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       phone: string
       course: string
       year: string
+      gender: Gender
       turnstileToken: string
     }) => {
       try {

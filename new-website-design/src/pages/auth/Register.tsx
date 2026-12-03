@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from '../../components/ui/icons'
 import { COURSES, YEARS } from '../../data/site'
+import { GENDER_OPTIONS } from '../../lib/avatar'
+import type { Gender } from '../../lib/avatar'
 import { useAuth } from '../../context/AuthContext'
 import { Alert, Field, Input, Progress, Select } from '../../components/ui'
 import { Button } from '../../components/ui/button'
@@ -16,6 +18,7 @@ type RegisterValues = {
   phone: string
   course: string
   year: string
+  gender: Gender | ''
   password: string
   confirmPassword: string
   confirm: boolean
@@ -85,6 +88,7 @@ export function Register() {
             phone: values.phone,
             course: values.course,
             year: values.year,
+            gender: values.gender as Gender,
             turnstileToken,
           })
 
@@ -99,6 +103,7 @@ export function Register() {
                 phone: 'phone',
                 course: 'course',
                 year: 'year',
+                gender: 'gender',
               }
               for (const [field, message] of Object.entries(result.fieldErrors)) {
                 const key = fields[field]
@@ -176,6 +181,26 @@ export function Register() {
                 {YEARS.map((year) => (
                   <option key={year} value={year}>
                     {year}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field
+              label="Gender"
+              htmlFor="register-gender"
+              required
+              hint="Used only to choose your default profile avatar. You can change it in Edit profile, and it is never shown publicly."
+              error={errors.gender?.message}
+            >
+              <Select
+                id="register-gender"
+                aria-invalid={Boolean(errors.gender)}
+                {...register('gender', { required: 'Choose Male, Female or Rather not say.' })}
+              >
+                <option value="">Select an option</option>
+                {GENDER_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
               </Select>

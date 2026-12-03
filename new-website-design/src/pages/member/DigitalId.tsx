@@ -159,7 +159,7 @@ export function DigitalId({ embedded = false }: { embedded?: boolean } = {}) {
 
                 <div className="flex items-end justify-between gap-4">
                   <div className="flex items-end gap-3">
-                    <Avatar name={data.display_name} size="lg" className="ring-2 ring-white/20" />
+                    <Avatar name={data.display_name} avatar={data.avatar} size="lg" className="ring-2 ring-white/20" />
                     <div>
                       <p className="text-[1.0625rem] font-semibold leading-tight sm:text-[1.25rem]">{data.display_name}</p>
                       <p className="mt-0.5 font-mono text-[0.6875rem] text-brand-300">

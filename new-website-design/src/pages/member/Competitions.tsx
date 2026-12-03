@@ -760,6 +760,7 @@ export function CompetitionLeaderboard() {
                         slug={entry.public_slug}
                         name={entry.display_name}
                         avatarUrl={entry.avatar_url}
+                        avatar={entry.avatar}
                         variant="both"
                         area="member"
                         className="font-medium text-ink-900"

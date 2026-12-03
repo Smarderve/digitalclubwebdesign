@@ -17,7 +17,7 @@ function MemberCard({ member }: { member: PublicMember }) {
       to={`/members/${member.public_slug}`}
       className="group flex items-start gap-3 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand-300 hover:bg-brand-50/30"
     >
-      <Avatar name={member.display_name} src={member.avatar_url} size="lg" />
+      <Avatar name={member.display_name} src={member.avatar_url} avatar={member.avatar} size="lg" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[0.9375rem] font-semibold text-ink-950 group-hover:text-brand-800">{member.display_name}</p>
         <p className="mt-0.5 truncate text-[0.75rem] text-ink-500">

@@ -29,6 +29,7 @@ function toSearchItem(member: SocialMember): MemberSearchItem {
     countsVisible: true,
     followers: null,
     avatarUrl: member.avatar_url,
+    avatar: member.avatar,
   }
 }
 

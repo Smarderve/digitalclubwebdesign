@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { UserRound } from '../ui/icons'
 import { cn } from '../../lib/utils'
+import type { MemberAvatar } from '../../lib/avatar'
+import { Avatar } from '../ui/misc'
 
 /**
  * A member identity that always points at the member's real profile.
@@ -15,6 +16,7 @@ export function MemberLink({
   slug,
   name,
   avatarUrl,
+  avatar,
   variant = 'name',
   area = 'public',
   className,
@@ -24,6 +26,7 @@ export function MemberLink({
   slug?: string | null
   name: string
   avatarUrl?: string | null
+  avatar?: MemberAvatar | null
   variant?: 'name' | 'avatar' | 'both'
   /** Member dashboard routes keep the dashboard frame; public routes use the site. */
   area?: 'public' | 'member'
@@ -38,24 +41,13 @@ export function MemberLink({
   const content = (
     <>
       {showAvatar ? (
-        avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt=""
-            loading="lazy"
-            className={cn('h-9 w-9 shrink-0 rounded-full object-cover', avatarClassName)}
-          />
-        ) : (
-          <span
-            aria-hidden
-            className={cn(
-              'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-500',
-              avatarClassName,
-            )}
-          >
-            <UserRound className="h-4 w-4" />
-          </span>
-        )
+        <Avatar
+          name={name}
+          src={avatarUrl}
+          avatar={avatar}
+          size="md"
+          className={cn('h-9 w-9', avatarClassName)}
+        />
       ) : null}
       {showName ? <span className={cn('min-w-0 truncate', variant === 'both' && 'font-medium text-ink-900')}>{label}</span> : null}
     </>

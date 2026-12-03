@@ -74,6 +74,7 @@ def _account_payload(user):
         'is_super_admin': bool(user.is_super_admin),
         'member_number': member.member_id_number if member else None,
         'avatar_url': profile_avatar_url(member.profile_image) if member else None,
+        'avatar': member_avatar(member) if member else None,
         'registered_at': iso(user.created_at),
     }
 

@@ -92,3 +92,51 @@ browser cache can keep serving the previous photograph.
   photo save; a failed regeneration is logged.
 - The demo preview remains read-only by design and now says so instead of
   presenting a broken editor.
+
+## Default avatars, gender selection and profile icons
+
+Members never see initials as a fallback. The API resolves one avatar
+descriptor and every surface renders it through the shared `Avatar` component:
+
+1. uploaded photograph (`profile_image`);
+2. the member's chosen icon (`avatar_icon`);
+3. the gender-based default (`male` / `female`);
+4. the neutral default (no gender, "Rather not say", or unknown).
+
+The descriptor looks like
+`{kind: 'photo'|'icon'|'default', url, icon, variant, theme}`. `gender` itself is
+only returned in the member's own profile, never in public or social payloads.
+
+### Data model
+
+`member` gained three nullable columns (migration
+`i20261203120000_member_avatar_identity`):
+
+- `gender` — `male`, `female`, `rather_not_say` or null;
+- `avatar_icon` — one of ten curated icon ids or null;
+- `avatar_theme` — one of eight curated palette ids or null.
+
+`PATCH /api/v1/member/profile` accepts `gender`, `avatar_icon` and
+`avatar_theme`. Each is changed only when the request includes it, so unrelated
+profile edits never reset an avatar. Invalid ids and colours return `422`.
+Passing `avatar_icon: null` restores the gender-based default. Selecting an icon
+does not touch the uploaded photo; removing the photo reveals the icon again.
+
+Registration (`POST /api/v1/auth/register` and the HTML `/register` form)
+accepts `gender` and stores it on the member. The SPA and Jinja forms both
+require a choice, with "Rather not say" preselected nowhere.
+
+### Theme stability
+
+With no explicit palette, the API derives a stable theme from the member row
+id. Colours are never random per render. The curated palette is forest, jade,
+slate, ocean, teal, clay, indigo and stone; icons are one flat SVG family
+(developer, geometric, line, minimal, circuit, analyst, builder, creator,
+mentor, community).
+
+### Tests
+
+`tests.test_profile_avatar` covers gender defaults, icon priority, photo
+priority and removal, stable themes, persistence across unrelated edits,
+restoring the default, invalid icon/theme/gender rejection, and registration
+gender validation.

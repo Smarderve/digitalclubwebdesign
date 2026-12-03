@@ -298,7 +298,7 @@ export function GlobalSearch({
                                   active === index ? 'bg-ink-50' : 'hover:bg-ink-50/60',
                                 )}
                               >
-                                <Avatar name={member.displayName} size="sm" />
+                                <Avatar name={member.displayName} src={member.avatarUrl ?? undefined} avatar={member.avatar} size="sm" />
                                 <span className="min-w-0 flex-1">
                                   <span className="flex min-w-0 items-center gap-2">
                                     <span className="truncate text-[0.8125rem] font-medium text-ink-900">
@@ -431,6 +431,7 @@ function toSearchItem(item: PublicSearchResult): MemberSearchItem {
     countsVisible: true,
     followers: null,
     avatarUrl: item.avatar_url ?? null,
+    avatar: item.avatar ?? null,
   }
 }
 

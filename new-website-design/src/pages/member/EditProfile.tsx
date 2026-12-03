@@ -6,6 +6,8 @@ import { COURSES, YEARS } from '../../data/site'
 import { api, ApiError } from '../../lib/api'
 import { isPreviewPath } from '../../lib/previewData'
 import type { ProfileCompletion, SelfProfile } from '../../lib/memberApi'
+import { AVATAR_ICONS, AVATAR_THEMES, GENDER_OPTIONS, avatarBackground } from '../../lib/avatar'
+import type { AvatarIcon, AvatarTheme, Gender, MemberAvatar } from '../../lib/avatar'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
@@ -128,11 +130,16 @@ function EditProfileForm({
   const [removeArmed, setRemoveArmed] = useState(false)
   const [visibility, setVisibility] = useState(profile.privacy.profile_visibility)
   const [savingVisibility, setSavingVisibility] = useState(false)
+  const [gender, setGender] = useState<Gender>(profile.gender ?? 'rather_not_say')
+  const [avatarIcon, setAvatarIcon] = useState<AvatarIcon | null>(profile.avatar_icon ?? null)
+  const [avatarTheme, setAvatarTheme] = useState<AvatarTheme | null>(profile.avatar_theme ?? null)
+  const [savingAppearance, setSavingAppearance] = useState(false)
 
   const {
     register,
     handleSubmit,
     setError,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<ProfileValues>({
     defaultValues: {
@@ -208,7 +215,7 @@ function EditProfileForm({
       setAvatar(null)
       setPendingPhoto(null)
       setRemoveArmed(false)
-      push({ tone: 'success', title: 'Photo removed', description: 'Your initials are shown until you add another photo.' })
+      push({ tone: 'success', title: 'Photo removed', description: 'Your selected icon or default avatar is shown again.' })
       await refresh().catch(() => undefined)
       onSaved()
     } catch (err) {
@@ -233,6 +240,57 @@ function EditProfileForm({
       })
     } finally {
       setSavingVisibility(false)
+    }
+  }
+
+  const appearancePreview: MemberAvatar = {
+    kind: avatarIcon ? 'icon' : 'default',
+    url: null,
+    icon: avatarIcon,
+    variant: gender === 'male' ? 'male' : gender === 'female' ? 'female' : 'neutral',
+    theme: avatarTheme ?? profile.avatar.theme,
+  }
+  const currentAvatar: MemberAvatar | null = photoPreview
+    ? { ...appearancePreview, kind: 'photo', url: photoPreview }
+    : avatar
+      ? { ...appearancePreview, kind: 'photo', url: avatar }
+      : appearancePreview
+
+  async function saveAppearance() {
+    setSavingAppearance(true)
+    try {
+      const values = getValues()
+      await memberApi.updateProfile({
+        full_name: values.full_name,
+        title: values.title || null,
+        phone: values.phone,
+        course: values.course,
+        year: values.year,
+        bio: values.bio || null,
+        github: values.github || null,
+        linkedin: values.linkedin || null,
+        areas_of_interest: fromList(values.interests),
+        gender,
+        avatar_icon: avatarIcon,
+        avatar_theme: avatarTheme,
+      })
+      push({
+        tone: 'success',
+        title: 'Avatar saved',
+        description: avatarIcon
+          ? 'Your chosen icon is active whenever you have no profile photo.'
+          : 'Your gender-based default avatar is active again.',
+      })
+      await refresh().catch(() => undefined)
+      onSaved()
+    } catch (err) {
+      push({
+        tone: 'error',
+        title: 'Avatar not saved',
+        description: err instanceof ApiError ? err.message : 'Check your connection and try again.',
+      })
+    } finally {
+      setSavingAppearance(false)
     }
   }
 
@@ -296,7 +354,7 @@ function EditProfileForm({
             <CardBody className="space-y-4">
               <div className="rounded-md border border-line bg-canvas/40 p-4">
                 <div className="flex flex-wrap items-start gap-4">
-                  <Avatar name={profile.full_name} src={photoPreview ?? avatar} size="xl" />
+                  <Avatar name={profile.full_name} avatar={currentAvatar} size="xl" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[0.8125rem] font-semibold text-ink-900">Profile photo</p>
                     <p className="mt-0.5 text-[0.6875rem] leading-5 text-ink-500">
@@ -371,6 +429,131 @@ function EditProfileForm({
                       </p>
                     ) : null}
                   </div>
+                </div>
+              </div>
+
+              <div className="rounded-md border border-line p-4">
+                <div className="flex flex-wrap items-start gap-4">
+                  <Avatar name={profile.full_name} avatar={appearancePreview} size="lg" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[0.8125rem] font-semibold text-ink-900">Profile appearance</p>
+                    <p className="mt-0.5 text-[0.6875rem] leading-5 text-ink-500">
+                      Choose how you appear when you have no profile photo. An uploaded photo always takes priority, and
+                      changing this never deletes your photo.
+                    </p>
+                  </div>
+                </div>
+
+                <fieldset className="mt-4">
+                  <legend className="text-[0.75rem] font-medium text-ink-700">Gender-based default</legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={!avatarIcon}
+                      onClick={() => setAvatarIcon(null)}
+                      className={`flex items-center gap-2 rounded-sm border px-2.5 py-1.5 text-[0.75rem] transition-colors ${
+                        !avatarIcon ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-line text-ink-600 hover:bg-ink-50'
+                      }`}
+                    >
+                      <Avatar name="Default avatar" avatar={{ ...appearancePreview, kind: 'default', icon: null }} size="xs" />
+                      Default
+                    </button>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {GENDER_OPTIONS.map((option) => (
+                      <label
+                        key={option.value}
+                        className={`inline-flex cursor-pointer items-center gap-2 rounded-sm border px-2.5 py-1.5 text-[0.75rem] ${
+                          gender === option.value ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-line text-ink-600'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="profile-gender"
+                          value={option.value}
+                          checked={gender === option.value}
+                          onChange={() => setGender(option.value)}
+                          className="h-3.5 w-3.5 accent-brand-700"
+                        />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className="mt-4">
+                  <legend className="text-[0.75rem] font-medium text-ink-700">Or choose an icon</legend>
+                  <div className="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-10">
+                    {AVATAR_ICONS.map((option) => {
+                      const active = avatarIcon === option.id
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          title={option.label}
+                          aria-label={`${option.label} avatar`}
+                          aria-pressed={active}
+                          onClick={() => setAvatarIcon(option.id)}
+                          className={`flex flex-col items-center gap-1 rounded-sm p-1.5 transition-colors ${
+                            active ? 'bg-brand-50 ring-1 ring-inset ring-brand-700' : 'hover:bg-ink-50'
+                          }`}
+                        >
+                          <Avatar
+                            name={option.label}
+                            avatar={{ ...appearancePreview, kind: 'icon', icon: option.id }}
+                            size="sm"
+                          />
+                          <span className="w-full truncate text-center text-[0.5625rem] text-ink-500">{option.label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </fieldset>
+
+                <fieldset className="mt-4">
+                  <legend className="text-[0.75rem] font-medium text-ink-700">Background</legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {AVATAR_THEMES.map((theme) => {
+                      const active = (avatarTheme ?? profile.avatar.theme) === theme.id
+                      return (
+                        <button
+                          key={theme.id}
+                          type="button"
+                          title={theme.label}
+                          aria-label={`${theme.label} background`}
+                          aria-pressed={active}
+                          onClick={() => setAvatarTheme(theme.id)}
+                          className={`h-7 w-7 rounded-full ring-offset-2 transition-shadow ${
+                            active ? 'ring-2 ring-brand-700' : 'ring-1 ring-black/10 hover:ring-ink-300'
+                          }`}
+                          style={{ background: avatarBackground(theme.id) }}
+                        />
+                      )
+                    })}
+                  </div>
+                  <p className="mt-2 text-[0.6875rem] text-ink-400">
+                    Colours are limited to this curated palette so avatars stay legible in light and dark themes.
+                  </p>
+                </fieldset>
+
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  {avatar && !avatarIcon ? (
+                    <p className="text-[0.6875rem] text-ink-500">Your photo is active. This icon appears if you remove it.</p>
+                  ) : avatar ? (
+                    <p className="text-[0.6875rem] text-ink-500">Your photo stays saved and active until you remove it.</p>
+                  ) : (
+                    <span />
+                  )}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    loading={savingAppearance}
+                    disabled={savingAppearance}
+                    onClick={() => void saveAppearance()}
+                  >
+                    Save appearance
+                  </Button>
                 </div>
               </div>
 

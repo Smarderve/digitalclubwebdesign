@@ -105,7 +105,7 @@ export function VerifyId() {
 
                     <div className="mt-4 rounded-md border border-line">
                       <div className="flex items-center gap-4 border-b border-line p-4">
-                        <Avatar name={record.display_name} size="lg" />
+                        <Avatar name={record.display_name} avatar={record.avatar} size="lg" />
                         <div className="min-w-0">
                           <p className="text-[1rem] font-semibold text-ink-950">{record.display_name}</p>
                           <p className="text-[0.75rem] text-ink-500">{query}</p>

@@ -784,6 +784,19 @@ are decoded and verified server-side, and require caption plus alt text before
 submission. See `EVENT_ARCHIVE_GALLERY_AND_NAVIGATION.md` for the permission
 matrix, workflow states and remaining limitations.
 
+## Member avatars and gender
+
+`Member` stores `gender` (`male`/`female`/`rather_not_say`/null), `avatar_icon`
+(one of ten curated ids) and `avatar_theme` (one of eight curated palette ids).
+Every member payload includes an `avatar` descriptor resolved server-side:
+uploaded photo, then chosen icon, then gender default, then neutral. `gender`
+itself is returned only by `GET/PATCH /member/profile`, not by public, social or
+admin list payloads.
+
+`PATCH /member/profile` accepts `gender`, `avatar_icon` and `avatar_theme`;
+unsupported values return `422`. `avatar_icon: null` restores the default.
+Registration accepts an optional `gender` validated against the same list.
+
 ## Member profile photo and editor
 
 `GET /api/v1/member/profile` and `PATCH /api/v1/member/profile` are the

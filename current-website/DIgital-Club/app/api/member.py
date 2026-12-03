@@ -48,7 +48,8 @@ from app.api.errors import ApiError, json_endpoint
 from app.api.me import _profile_completion
 from app.api.ratelimit import rate_limit
 from app.api.responses import no_store, success
-from app.api.serializers import profile_avatar_url
+from app.api.serializers import member_avatar, profile_avatar_url
+from app.services.avatars import normalize_avatar_icon, normalize_avatar_theme, normalize_gender
 from app.api.validation import (
     ValidationError,
     get_bool,
@@ -204,6 +205,7 @@ def _digital_id_payload(member):
     return {
         'member_number': number,
         'display_name': member.full_name,
+        'avatar': member_avatar(member),
         'course': member.course,
         'year': member.year,
         'status': 'active' if member.digital_id_path else 'pending',
@@ -226,6 +228,7 @@ def _member_summary(member):
         'course': member.course,
         'year': member.year,
         'avatar_url': _avatar_url(member),
+        'avatar': member_avatar(member),
     }
 
 
@@ -416,6 +419,10 @@ def _self_profile(member):
         'year': member.year,
         'status': member.status,
         'avatar_url': _avatar_url(member),
+        'avatar': member_avatar(member),
+        'gender': member.gender,
+        'avatar_icon': member.avatar_icon,
+        'avatar_theme': member.avatar_theme,
         'github': member.github,
         'linkedin': member.linkedin,
         'areas_of_interest': member.get_areas_list(),
@@ -486,6 +493,24 @@ def member_profile_update():
         if not isinstance(projects, list):
             raise ValidationError({'projects': 'Expected a list of projects.'})
         member.set_projects(projects)
+
+    # Avatar identity. Each field is changed only when the request names it, so
+    # editing unrelated profile details can never reset an icon or theme.
+    if 'gender' in payload:
+        try:
+            member.gender = normalize_gender(payload.get('gender'))
+        except ValueError as exc:
+            raise ValidationError({'gender': str(exc)})
+    if 'avatar_icon' in payload:
+        try:
+            member.avatar_icon = normalize_avatar_icon(payload.get('avatar_icon'))
+        except ValueError as exc:
+            raise ValidationError({'avatar_icon': str(exc)})
+    if 'avatar_theme' in payload:
+        try:
+            member.avatar_theme = normalize_avatar_theme(payload.get('avatar_theme'))
+        except ValueError as exc:
+            raise ValidationError({'avatar_theme': str(exc)})
 
     db.session.commit()
     return no_store(success(_self_profile(member)))
@@ -1060,6 +1085,11 @@ def member_sessions_instructors():
                     if session.instructor and getattr(session.instructor, 'member', None)
                     else None
                 ),
+                'avatar': (
+                    member_avatar(session.instructor.member)
+                    if session.instructor and getattr(session.instructor, 'member', None)
+                    else None
+                ),
                 'sessions': [],
             },
         )
@@ -1580,6 +1610,7 @@ def member_competition_leaderboard(competition_id):
                 'display_name': submission.member.full_name if submission.member else 'Member',
                 'public_slug': _public_slug(submission.member),
                 'avatar_url': _avatar_url(submission.member),
+                'avatar': member_avatar(submission.member),
                 'course': submission.member.course if submission.member else None,
                 'year': submission.member.year if submission.member else None,
                 'final_score': submission.final_score,
@@ -1885,6 +1916,7 @@ def member_teams():
                         'team_id': request_row.team_id,
                         'member_id': request_row.member_id,
                         'display_name': request_row.member.full_name if request_row.member else '',
+                        'avatar': member_avatar(request_row.member),
                         'course': request_row.member.course if request_row.member else None,
                         'year': request_row.member.year if request_row.member else None,
                         'requested_at': _iso(request_row.requested_at),
@@ -1926,6 +1958,7 @@ def member_team_detail(team_id):
                         'course': membership.member.course if membership.member else None,
                         'year': membership.member.year if membership.member else None,
                         'avatar_url': _avatar_url(membership.member),
+                        'avatar': member_avatar(membership.member),
                         'is_leader': bool(membership.is_leader),
                     }
                     for membership in memberships

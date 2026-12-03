@@ -17,6 +17,7 @@ from app.member_requirements import (
     is_allowed_year,
 )
 from app.models import Member, User
+from app.services.avatars import normalize_gender
 
 EMAIL_PATTERN = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 MIN_PASSWORD_LENGTH = 8
@@ -152,7 +153,7 @@ def ensure_member_profile(user):
     return member
 
 
-def create_student_account(*, email, password, full_name, phone, course, year):
+def create_student_account(*, email, password, full_name, phone, course, year, gender=None):
     """Create a ``User`` + ``Member`` pair and commit.
 
     Validation is deliberately explicit rather than trusting the caller: both
@@ -166,6 +167,11 @@ def create_student_account(*, email, password, full_name, phone, course, year):
     phone = (phone or '').strip()
     course = (course or '').strip()
     year = (year or '').strip()
+
+    try:
+        gender = normalize_gender(gender)
+    except ValueError as exc:
+        raise AccountError(str(exc), 'gender')
 
     if not all([email, password, full_name, phone, course, year]):
         raise AccountError('Please fill in all required fields.', 'form')
@@ -193,6 +199,7 @@ def create_student_account(*, email, password, full_name, phone, course, year):
         phone=phone,
         course=course,
         year=year,
+        gender=gender,
     )
     db.session.add(member)
     db.session.commit()

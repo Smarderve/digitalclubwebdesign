@@ -93,7 +93,7 @@ export function MemberProfile() {
               <Card>
                 <CardBody>
                   <div className="flex items-start gap-4">
-                    <Avatar name={profile.full_name} src={profile.avatar_url} size="xl" />
+                    <Avatar name={profile.full_name} avatar={profile.avatar} size="xl" />
                     <div className="min-w-0">
                       <h2 className="text-[1.0625rem] font-semibold text-ink-950">{profile.full_name}</h2>
                       <p className="text-[0.75rem] text-ink-500">{profile.title ?? 'Member'}</p>

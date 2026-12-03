@@ -1,3 +1,5 @@
+import type { MemberAvatar } from '../../lib/avatar'
+
 export type ProfileVisibility = 'public' | 'private'
 
 /** Fields that a member can expose or hide individually. These are the only
@@ -212,6 +214,7 @@ export type MemberSearchItem = {
   username: string
   publicSlug?: string
   avatarUrl?: string | null
+  avatar?: MemberAvatar | null
   displayName: string
   tagline: string | null
   skills: string[]

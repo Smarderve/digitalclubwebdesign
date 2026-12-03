@@ -12,6 +12,7 @@
  */
 
 import { describeFailure } from './errors'
+import type { MemberAvatar } from './avatar'
 import type { ErrorKind } from './errors'
 import {
   isPreviewPath,
@@ -212,6 +213,7 @@ export type MeResponse = {
     role: 'student' | 'quizmaster' | 'admin'
     status: 'approved' | 'pending' | 'inactive'
     is_super_admin: boolean
+    avatar?: MemberAvatar | null
   }
   member: null | {
     id: number
@@ -261,6 +263,7 @@ export const api = {
     phone: string
     course: string
     year: string
+    gender: 'male' | 'female' | 'rather_not_say'
     turnstileToken: string
   }) =>
     apiRequest<{ user: { id: number; email: string; status: 'approved'; can_sign_in: boolean } }>(
@@ -274,6 +277,7 @@ export const api = {
           phone: input.phone,
           course: input.course,
           year: input.year,
+          gender: input.gender,
           turnstile_token: input.turnstileToken,
         },
       },

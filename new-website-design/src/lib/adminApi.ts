@@ -1,4 +1,5 @@
 import { apiRequest } from './api'
+import type { MemberAvatar } from './avatar'
 
 export type AdminDashboard = {
   members: { total: number; approved: number; pending_approval: number; deactivated: number }
@@ -33,6 +34,7 @@ export type AdminMember = {
   is_super_admin: boolean
   member_number: string | null
   avatar_url: string | null
+  avatar?: MemberAvatar | null
   registered_at: string | null
 }
 

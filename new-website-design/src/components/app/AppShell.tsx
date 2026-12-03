@@ -675,7 +675,7 @@ export function AppShell({
                   className="rail-block flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-1 transition-shadow hover:ring-2 hover:ring-brand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:h-14 sm:w-14 sm:p-1.5"
                   aria-label="Account menu"
                 >
-                  <Avatar name={preview?.name ?? user?.name ?? 'Member'} size="sm" />
+                  <Avatar name={preview?.name ?? user?.name ?? 'Member'} avatar={user?.avatar} size="sm" />
                 </button>
               </DropdownTrigger>
               <DropdownContent>

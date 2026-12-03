@@ -102,6 +102,7 @@ def register():
         phone = (request.form.get('phone') or '').strip()
         course = (request.form.get('course') or '').strip()
         year = (request.form.get('year') or '').strip()
+        gender = (request.form.get('gender') or '').strip()
         
         # Validation
         if not all([email, password, confirm_password, full_name, phone, course, year]):
@@ -118,6 +119,10 @@ def register():
 
         if not is_allowed_year(year):
             flash('Please select a valid year from the list.', 'error')
+            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
+
+        if gender not in ('male', 'female', 'rather_not_say'):
+            flash('Please choose Male, Female or Rather not say.', 'error')
             return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS)
         
         if User.query.filter_by(email=email).first():
@@ -140,6 +145,7 @@ def register():
                 phone=phone,
                 course=course,
                 year=year,
+                gender=gender,
             )
         except AccountError as exc:
             flash(exc.message, 'error')

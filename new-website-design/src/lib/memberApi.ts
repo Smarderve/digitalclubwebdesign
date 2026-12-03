@@ -11,6 +11,7 @@
  */
 
 import { apiRequest } from './api'
+import type { MemberAvatar } from './avatar'
 
 export type PaginationMeta = {
   page: number
@@ -88,6 +89,10 @@ export type SelfProfile = {
   year: string | null
   status: string | null
   avatar_url: string | null
+  avatar: MemberAvatar
+  gender: 'male' | 'female' | 'rather_not_say' | null
+  avatar_icon: import('./avatar').AvatarIcon | null
+  avatar_theme: import('./avatar').AvatarTheme | null
   github: string | null
   linkedin: string | null
   areas_of_interest: string[]
@@ -113,6 +118,7 @@ export type SocialMember = {
   course: string | null
   year: string | null
   avatar_url: string | null
+  avatar?: MemberAvatar | null
   followed_at?: string | null
 }
 
@@ -141,6 +147,9 @@ export type ProfileUpdateInput = {
   linkedin?: string | null
   areas_of_interest?: string[]
   projects?: string[]
+  gender?: 'male' | 'female' | 'rather_not_say' | null
+  avatar_icon?: string | null
+  avatar_theme?: string | null
 }
 
 /* ---------------------------------------------------------- MD6 / MD8 */
@@ -148,6 +157,7 @@ export type ProfileUpdateInput = {
 export type DigitalId = {
   member_number: string | null
   display_name: string
+  avatar?: MemberAvatar | null
   course: string | null
   year: string | null
   status: 'active' | 'pending'
@@ -314,6 +324,7 @@ export type Instructor = {
   id: number | null
   display_name: string
   avatar_url: string | null
+  avatar?: MemberAvatar | null
   sessions: { id: number; date: string; start_time: string | null; topic: string }[]
 }
 
@@ -550,6 +561,7 @@ export type CompetitionLeaderboard = {
     display_name: string
     public_slug?: string | null
     avatar_url: string | null
+    avatar?: MemberAvatar | null
     course: string | null
     year: string | null
     final_score: number | null
@@ -645,6 +657,7 @@ export type TeamMemberRow = {
   course: string | null
   year: string | null
   avatar_url: string | null
+  avatar?: MemberAvatar | null
   is_leader: boolean
 }
 
@@ -664,6 +677,7 @@ export type TeamsData = {
     team_id: number
     member_id: number
     display_name: string
+    avatar?: MemberAvatar | null
     course: string | null
     year: string | null
     requested_at: string | null

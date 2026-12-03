@@ -77,7 +77,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
       <header className="border-b border-line pb-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
-            <Avatar name={profile.display_name} src={profile.avatar_url} size="xl" />
+            <Avatar name={profile.display_name} src={profile.avatar_url} avatar={profile.avatar} size="xl" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink-950 sm:text-[1.75rem]">

@@ -22,6 +22,8 @@ from flask_login import login_user  # noqa: E402
 from app import create_app, db  # noqa: E402
 from app.api.errors import ApiError  # noqa: E402
 from app.models import Member, User  # noqa: E402
+from app.api.serializers import member_avatar  # noqa: E402
+from app.services.accounts import AccountError, create_student_account  # noqa: E402
 
 
 def image_bytes(fmt='PNG', width=400, height=300):
@@ -187,6 +189,126 @@ class ProfileEditorTest(unittest.TestCase):
         }
         response = self._post_json('api_v1.member_profile_update', payload)
         self.assertEqual(getattr(response, 'status', getattr(response, 'status_code', None)), 422)
+
+    # --- Avatar identity -------------------------------------------------
+
+    def test_default_avatar_follows_gender_and_falls_back_to_neutral(self):
+        row = self._member_row()
+        self.assertEqual(member_avatar(row)['variant'], 'neutral')
+        row.gender = 'male'
+        self.assertEqual(member_avatar(row)['variant'], 'male')
+        row.gender = 'female'
+        self.assertEqual(member_avatar(row)['variant'], 'female')
+        row.gender = 'rather_not_say'
+        self.assertEqual(member_avatar(row)['variant'], 'neutral')
+        row.gender = None
+        self.assertEqual(member_avatar(row)['variant'], 'neutral')
+
+    def test_selected_icon_takes_priority_over_gender_default(self):
+        row = self._member_row()
+        row.gender = 'female'
+        row.avatar_icon = 'developer'
+        row.avatar_theme = 'ocean'
+        avatar = member_avatar(row)
+        self.assertEqual(avatar['kind'], 'icon')
+        self.assertEqual(avatar['icon'], 'developer')
+        self.assertEqual(avatar['theme'], 'ocean')
+
+    def test_photo_takes_priority_and_removal_restores_icon(self):
+        row = self._member_row()
+        row.avatar_icon = 'mentor'
+        row.profile_image = 'stored.png'
+        self.assertEqual(member_avatar(row)['kind'], 'photo')
+        row.profile_image = None
+        avatar = member_avatar(row)
+        self.assertEqual(avatar['kind'], 'icon')
+        self.assertEqual(avatar['icon'], 'mentor')
+
+    def test_default_theme_is_stable(self):
+        row = self._member_row()
+        self.assertEqual(member_avatar(row)['theme'], member_avatar(row)['theme'])
+        self.assertIn(member_avatar(row)['theme'], (
+            'forest', 'jade', 'slate', 'ocean', 'teal', 'clay', 'indigo', 'stone',
+        ))
+
+    def test_profile_update_saves_avatar_selection_and_survives_unrelated_edit(self):
+        base = {
+            'full_name': 'Amina Juma',
+            'phone': '0712345678',
+            'course': 'Bachelor of Computer Science',
+            'year': 'Year 2',
+        }
+        response = self._post_json('api_v1.member_profile_update', {
+            **base,
+            'gender': 'female',
+            'avatar_icon': 'creator',
+            'avatar_theme': 'teal',
+        })
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()['data']
+        self.assertEqual(data['avatar']['kind'], 'icon')
+        self.assertEqual(data['avatar']['icon'], 'creator')
+        self.assertEqual(data['gender'], 'female')
+
+        response = self._post_json('api_v1.member_profile_update', {
+            'full_name': 'Amina Juma',
+            'phone': '0712345678',
+            'course': 'Bachelor of Computer Science',
+            'year': 'Year 2',
+            'bio': 'Unrelated edit.',
+        })
+        self.assertEqual(response.status_code, 200)
+        row = self._member_row()
+        self.assertEqual(row.avatar_icon, 'creator')
+        self.assertEqual(row.avatar_theme, 'teal')
+        self.assertEqual(row.gender, 'female')
+
+    def test_avatar_default_can_be_restored(self):
+        base = {
+            'full_name': 'Amina Juma',
+            'phone': '0712345678',
+            'course': 'Bachelor of Computer Science',
+            'year': 'Year 2',
+        }
+        self._post_json('api_v1.member_profile_update', {**base, 'avatar_icon': 'analyst'})
+        response = self._post_json('api_v1.member_profile_update', {**base, 'avatar_icon': None})
+        self.assertEqual(response.get_json()['data']['avatar']['kind'], 'default')
+
+    def test_invalid_avatar_values_are_rejected(self):
+        for payload in (
+            {'avatar_icon': 'not-an-icon'},
+            {'avatar_theme': '#ff00ff'},
+            {'gender': 'unknown'},
+        ):
+            response = self._post_json('api_v1.member_profile_update', payload)
+            self.assertEqual(getattr(response, 'status', getattr(response, 'status_code', None)), 422)
+        row = self._member_row()
+        self.assertIsNone(row.avatar_icon)
+        self.assertIsNone(row.avatar_theme)
+        self.assertIsNone(row.gender)
+
+    def test_registration_stores_gender_and_rejects_invalid_values(self):
+        user = create_student_account(
+            email='new.male@example.com',
+            password='test-password-123',
+            full_name='New Member',
+            phone='0712345678',
+            course='Bachelor of Computer Science',
+            year='Year 1',
+            gender='male',
+        )
+        self.assertEqual(user.member.gender, 'male')
+        self.assertEqual(member_avatar(user.member)['variant'], 'male')
+        with self.assertRaises(AccountError):
+            create_student_account(
+                email='new.invalid@example.com',
+                password='test-password-123',
+                full_name='New Member',
+                phone='0712345678',
+                course='Bachelor of Computer Science',
+                year='Year 1',
+                gender='robot',
+            )
 
 
 if __name__ == '__main__':

@@ -135,6 +135,7 @@ export function EventDetail() {
               slug={event.organizer.public_slug}
               name={event.organizer.display_name}
               avatarUrl={event.organizer.avatar_url}
+              avatar={event.organizer.avatar}
               variant="both"
               className="font-medium text-ink-900"
               avatarClassName="h-6 w-6"

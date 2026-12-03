@@ -188,7 +188,7 @@ function ProfileMenu() {
           open && 'border-ink-300 text-ink-950',
         )}
       >
-        <Avatar name={user.name} size="xs" />
+        <Avatar name={user.name} avatar={user.avatar} size="xs" />
         <span className="hidden sm:inline">{user.name.split(' ')[0]}</span>
         <ChevronDown className={cn('hidden h-3 w-3 text-ink-400 transition-transform sm:block', open && 'rotate-180')} aria-hidden />
       </button>
@@ -200,7 +200,7 @@ function ProfileMenu() {
           className="glass-pop absolute right-0 top-[calc(100%+20px)] z-50 w-[248px] origin-top-right animate-palette-in overflow-hidden rounded-2xl p-1.5 max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-[4.75rem] max-sm:w-auto max-sm:origin-top"
         >
           <div className="flex items-center gap-2.5 px-2.5 py-2">
-            <Avatar name={user.name} size="sm" />
+            <Avatar name={user.name} avatar={user.avatar} size="sm" />
             <div className="min-w-0">
               <p className="truncate text-[0.8125rem] font-semibold text-ink-900">{user.name}</p>
               <p className="truncate text-[0.6875rem] text-ink-500">{user.email}</p>

@@ -80,6 +80,11 @@ class Member(db.Model):
         db.Boolean, nullable=False, default=False, server_default=db.text('0')
     )
     privacy_sections = db.Column(db.Text)  # JSON map of section -> bool
+    # Avatar identity. The photo stays in profile_image; these columns record
+    # the member's chosen alternative and are only used when no photo exists.
+    gender = db.Column(db.String(20))  # male | female | rather_not_say | null
+    avatar_icon = db.Column(db.String(40))  # one of AVATAR_ICONS, or null
+    avatar_theme = db.Column(db.String(40))  # one of AVATAR_THEMES, or null
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     # Digital ID fields
