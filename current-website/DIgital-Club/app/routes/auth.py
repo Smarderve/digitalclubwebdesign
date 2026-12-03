@@ -89,11 +89,60 @@ def _verify_turnstile(response_token, remote_ip=None):
     except Exception:
         return False
 
+def _render_register(*, allowed_courses, allowed_years, turnstile_site_key, preserve_fields=False, **fields):
+    """Render the compact registration form, optionally preserving entered values.
+
+    ``preserve_fields`` keeps the user's input on validation failures so they only
+    re-enter what failed. Password and confirm password are preserved for
+    convenience, but never exposed in URLs (they travel only through the hash
+    fragment the template reads).
+    """
+    if preserve_fields:
+        safe = {
+            'email': fields.get('email', ''),
+            'full_name': fields.get('full_name', ''),
+            'phone': fields.get('phone', ''),
+            'course': fields.get('course', ''),
+            'year': fields.get('year', ''),
+            'gender': fields.get('gender', ''),
+            'password': fields.get('password', ''),
+            'confirm_password': fields.get('confirm_password', ''),
+        }
+        encoded = encode_fields_hash(safe)
+        return render_template(
+            'auth/register.html',
+            allowed_courses=allowed_courses,
+            allowed_years=allowed_years,
+            turnstile_site_key=turnstile_site_key,
+            preserve_fields_hash=encoded,
+        )
+    return render_template(
+        'auth/register.html',
+        allowed_courses=allowed_courses,
+        allowed_years=allowed_years,
+        turnstile_site_key=turnstile_site_key,
+    )
+
+
+def encode_fields_hash(fields):
+    """Encode preserved form fields into a URL-safe hash fragment the template can read.
+
+    This keeps entered values on the current page without ever putting them in the
+    query string or server logs. Values are JSON-encoded, then base64url-encoded.
+    """
+    import base64
+    import json
+
+    payload = json.dumps(fields, separators=(',', ':'))
+    encoded = base64.urlsafe_b64encode(payload.encode('utf-8')).decode('ascii').rstrip('=')
+    return encoded
+
+
 @auth_bp.route('/register', methods=['GET', 'POST'])
 def register():
     if current_user.is_authenticated:
         return redirect(url_for('main.index'))
-    
+
     if request.method == 'POST':
         email = (request.form.get('email') or '').strip().lower()
         password = request.form.get('password')
@@ -103,40 +152,45 @@ def register():
         course = (request.form.get('course') or '').strip()
         year = (request.form.get('year') or '').strip()
         gender = (request.form.get('gender') or '').strip()
-        
-        # Validation
+
+        # Validation. The only things required to create the account are the
+        # backend-required fields; gender is optional and only affects the default
+        # avatar until the member chooses otherwise.
         if not all([email, password, confirm_password, full_name, phone, course, year]):
             flash('Please fill in all required fields.', 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
-        
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''), preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
+
         if password != confirm_password:
             flash('Passwords do not match.', 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS)
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''), preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
 
         if not is_allowed_course(course):
             flash('Please select a valid course from the list.', 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS)
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''), preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
 
         if not is_allowed_year(year):
             flash('Please select a valid year from the list.', 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''), preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
 
-        if gender not in ('male', 'female', 'rather_not_say'):
+        if gender and gender not in ('male', 'female', 'rather_not_say'):
             flash('Please choose Male, Female or Rather not say.', 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS)
-        
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''), preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
+
         if User.query.filter_by(email=email).first():
             flash('Email already registered.', 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''), preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
 
-        if not current_app.config.get('TURNSTILE_SITE_KEY') or not current_app.config.get('TURNSTILE_SECRET_KEY'):
+        turnstile_site_key = current_app.config.get('TURNSTILE_SITE_KEY', '')
+        turnstile_secret_key = current_app.config.get('TURNSTILE_SECRET_KEY', '')
+
+        if not turnstile_site_key or not turnstile_secret_key:
             flash('Cloudflare Turnstile is not configured yet. Please contact admin.', 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key='')
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key='', preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
 
         if not _verify_turnstile((request.form.get('cf-turnstile-response') or '').strip(), request.remote_addr):
             flash('Please complete the human verification and try again.', 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
-        
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=turnstile_site_key, preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
+
         try:
             user = create_student_account(
                 email=email,
@@ -145,11 +199,11 @@ def register():
                 phone=phone,
                 course=course,
                 year=year,
-                gender=gender,
+                gender=gender or None,
             )
         except AccountError as exc:
             flash(exc.message, 'error')
-            return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
+            return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=turnstile_site_key, preserve_fields=True, email=email, full_name=full_name, phone=phone, course=course, year=year, gender=gender, password=password, confirm_password=confirm_password)
 
         try:
             notification_service = get_notification_service()
@@ -159,8 +213,8 @@ def register():
             current_app.logger.exception('Failed to send account-ready notifications')
         flash('Registration successful! Your account is ready. Please log in.', 'success')
         return redirect(url_for('auth.login'))
-    
-    return render_template('auth/register.html', allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
+
+    return _render_register(allowed_courses=ALLOWED_COURSES, allowed_years=ALLOWED_YEARS, turnstile_site_key=current_app.config.get('TURNSTILE_SITE_KEY', ''))
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():

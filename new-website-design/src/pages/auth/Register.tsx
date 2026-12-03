@@ -21,7 +21,6 @@ type RegisterValues = {
   gender: Gender | ''
   password: string
   confirmPassword: string
-  confirm: boolean
 }
 
 function passwordScore(password: string) {
@@ -31,18 +30,6 @@ function passwordScore(password: string) {
   if (/[0-9]/.test(password)) score += 1
   if (/[^A-Za-z0-9]/.test(password)) score += 1
   return score
-}
-
-function Section({ index, title, children }: { index: string; title: string; children: ReactNode }) {
-  return (
-    <section className="pt-6">
-      <div className="flex items-center gap-3 border-t border-line pt-5">
-        <span className="font-mono text-[0.625rem] tracking-[0.1em] text-ink-300">{index}</span>
-        <h2 className="text-[0.8125rem] font-semibold text-ink-900">{title}</h2>
-      </div>
-      <div className="mt-4 space-y-4">{children}</div>
-    </section>
-  )
 }
 
 export function Register() {
@@ -70,7 +57,6 @@ export function Register() {
 
       <div className="mt-6">
         <AuthHeading
-          label="Registration"
           title="Create your account"
           description="Use the email address you want to sign in with."
         />
@@ -120,43 +106,43 @@ export function Register() {
           navigate('/auth/login', { state: { registeredEmail: values.email.trim() } })
         })}
       >
-        <div className="space-y-6">
-          <Section index="01" title="Personal details">
-            <Field label="Full name" htmlFor="register-name" required error={errors.fullName?.message}>
-              <Input
-                id="register-name"
-                placeholder="Enter your full name"
-                autoComplete="name"
-                aria-invalid={Boolean(errors.fullName)}
-                {...register('fullName', { required: 'Enter your full name.' })}
-              />
-            </Field>
-            <Field label="Email address" htmlFor="register-email" required error={errors.email?.message}>
-              <Input
-                id="register-email"
-                type="email"
-                placeholder="your.email@kiut.ac.tz"
-                autoComplete="email"
-                aria-invalid={Boolean(errors.email)}
-                {...register('email', {
-                  required: 'Enter your email address.',
-                  pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email address.' },
-                })}
-              />
-            </Field>
-            <Field label="Phone number" htmlFor="register-phone" required error={errors.phone?.message}>
-              <Input
-                id="register-phone"
-                type="tel"
-                placeholder="+255 XXX XXX XXX"
-                autoComplete="tel"
-                aria-invalid={Boolean(errors.phone)}
-                {...register('phone', { required: 'Enter a phone number.' })}
-              />
-            </Field>
-          </Section>
+        <div className="space-y-5">
+          <Field label="Full name" htmlFor="register-name" required error={errors.fullName?.message}>
+            <Input
+              id="register-name"
+              placeholder="Enter your full name"
+              autoComplete="name"
+              aria-invalid={Boolean(errors.fullName)}
+              {...register('fullName', { required: 'Enter your full name.' })}
+            />
+          </Field>
 
-          <Section index="02" title="Study details">
+          <Field label="Email address" htmlFor="register-email" required error={errors.email?.message}>
+            <Input
+              id="register-email"
+              type="email"
+              placeholder="your.email@kiut.ac.tz"
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email)}
+              {...register('email', {
+                required: 'Enter your email address.',
+                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email address.' },
+              })}
+            />
+          </Field>
+
+          <Field label="Phone number" htmlFor="register-phone" required error={errors.phone?.message}>
+            <Input
+              id="register-phone"
+              type="tel"
+              placeholder="+255 XXX XXX XXX"
+              autoComplete="tel"
+              aria-invalid={Boolean(errors.phone)}
+              {...register('phone', { required: 'Enter a phone number.' })}
+            />
+          </Field>
+
+          <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Course" htmlFor="register-course" required error={errors.course?.message}>
               <Select
                 id="register-course"
@@ -171,6 +157,7 @@ export function Register() {
                 ))}
               </Select>
             </Field>
+
             <Field label="Year of study" htmlFor="register-year" required error={errors.year?.message}>
               <Select
                 id="register-year"
@@ -185,89 +172,75 @@ export function Register() {
                 ))}
               </Select>
             </Field>
-            <Field
-              label="Gender"
-              htmlFor="register-gender"
-              required
-              hint="Used only to choose your default profile avatar. You can change it in Edit profile, and it is never shown publicly."
-              error={errors.gender?.message}
+          </div>
+
+          <Field
+            label="Gender"
+            htmlFor="register-gender"
+            hint="Used only to choose your default profile avatar. You can change it in Edit profile, and it is never shown publicly."
+            error={errors.gender?.message}
+          >
+            <Select
+              id="register-gender"
+              aria-invalid={Boolean(errors.gender)}
+              {...register('gender', { required: 'Choose Male, Female or Rather not say.' })}
             >
-              <Select
-                id="register-gender"
-                aria-invalid={Boolean(errors.gender)}
-                {...register('gender', { required: 'Choose Male, Female or Rather not say.' })}
-              >
-                <option value="">Select an option</option>
-                {GENDER_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </Section>
+              <option value="">Select an option</option>
+              {GENDER_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
 
-          <Section index="03" title="Security">
-            <Field label="Password" htmlFor="register-password" required error={errors.password?.message}>
-              <div className="relative">
-                <Input
-                  id="register-password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Create a strong password"
-                  autoComplete="new-password"
-                  className="pr-10"
-                  aria-invalid={Boolean(errors.password)}
-                  {...register('password', {
-                    required: 'Create a password.',
-                    minLength: { value: 8, message: 'Use at least 8 characters.' },
-                  })}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-sm text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-                </button>
-              </div>
-              {password ? (
-                <div className="mt-2">
-                  <Progress value={score} max={4} tone={score >= 3 ? 'brand' : score >= 2 ? 'amber' : 'neutral'} />
-                  <p className="mt-1 text-[0.6875rem] text-ink-400">
-                    Strength: <span className="font-medium text-ink-600">{strength}</span>. Use a mix of letters, numbers
-                    and symbols.
-                  </p>
-                </div>
-              ) : null}
-            </Field>
-
-            <Field label="Confirm password" htmlFor="register-confirm" required error={errors.confirmPassword?.message}>
+          <Field label="Password" htmlFor="register-password" required error={errors.password?.message}>
+            <div className="relative">
               <Input
-                id="register-confirm"
+                id="register-password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Confirm your password"
+                placeholder="Create a strong password"
                 autoComplete="new-password"
-                aria-invalid={Boolean(errors.confirmPassword)}
-                {...register('confirmPassword', {
-                  required: 'Confirm your password.',
-                  validate: (value) => value === password || 'Passwords do not match.',
+                className="pr-10"
+                aria-invalid={Boolean(errors.password)}
+                {...register('password', {
+                  required: 'Create a password.',
+                  minLength: { value: 8, message: 'Use at least 8 characters.' },
                 })}
               />
-            </Field>
-          </Section>
-        </div>
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-sm text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+              </button>
+            </div>
+            {password ? (
+              <div className="mt-2">
+                <Progress value={score} max={4} tone={score >= 3 ? 'brand' : score >= 2 ? 'amber' : 'neutral'} />
+                <p className="mt-1 text-[0.6875rem] text-ink-400">
+                  Strength: <span className="font-medium text-ink-600">{strength}</span>. Use a mix of letters, numbers
+                  and symbols.
+                </p>
+              </div>
+            ) : null}
+          </Field>
 
-        <div className="mt-6">
-          <label className="flex items-start gap-2 text-[0.75rem] leading-5 text-ink-600">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-700"
-              {...register('confirm', { required: 'Confirm that your details are accurate.' })}
+          <Field label="Confirm password" htmlFor="register-confirm" required error={errors.confirmPassword?.message}>
+            <Input
+              id="register-confirm"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Confirm your password"
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.confirmPassword)}
+              {...register('confirmPassword', {
+                required: 'Confirm your password.',
+                validate: (value) => value === password || 'Passwords do not match.',
+              })}
             />
-            <span>I confirm that the details above are accurate and that I am a KIUT student or staff member.</span>
-          </label>
-          {errors.confirm ? <p className="mt-1 text-[0.6875rem] text-danger">{errors.confirm.message}</p> : null}
+          </Field>
         </div>
 
         <Turnstile className="mt-5" onToken={setTurnstileToken} resetSignal={attempt} />
