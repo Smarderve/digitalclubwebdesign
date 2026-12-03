@@ -45,10 +45,6 @@
                 <span>Warmup</span>
             </a>
 
-                <i class="fas fa-robot"></i>
-                <span>Quizmaster</span>
-            </a>
-            {% endif %}
 
             <a href="{{ url_for('member.sessions_timetable') }}" class="admin-nav-item {% if request.endpoint in ['member.sessions_timetable', 'member.sessions_instructors', 'member.session_report_submit'] %}active{% endif %}">
                 <i class="fas fa-chalkboard-teacher"></i>

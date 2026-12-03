@@ -39,7 +39,6 @@ from app.models import (
     RSVP,
     SessionWeek,
     SystemSettings,
-    Technology,
     Topic,
     Trophy,
     User,
@@ -375,10 +374,6 @@ def public_news_detail(news_id):
 
 
 # ---------------------------------------------------------------------------
-# PU5 / PU6 — blog
-# ---------------------------------------------------------------------------
-
-# ---------------------------------------------------------------------------
 # PU7 / PU8 / PU9 — events
 # ---------------------------------------------------------------------------
 
@@ -635,17 +630,6 @@ def public_topics():
                         'description': item.description,
                     }
                     for item in Topic.query.order_by(Topic.name.asc()).all()
-                ],
-                'technologies': [
-                    {
-                        'id': item.id,
-                        'name': item.name,
-                        'category': item.category,
-                        'icon': item.icon,
-                    }
-                    for item in Technology.query.filter(Technology.is_active.is_(True))
-                    .order_by(Technology.name.asc())
-                    .all()
                 ],
             }
         )

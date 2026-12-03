@@ -237,7 +237,7 @@ export const publicApi = {
 
   gallery: (params?: Query) => withPagination<PublicGalleryItem>(() => apiRequest('/public/gallery' + queryString(params), { envelope: true })),
   topics: () =>
-    apiRequest<{ topics: { id: number; name: string; slug: string; description: string | null }[]; technologies: { id: number; name: string; category: string; icon: string | null }[] }>(
+    apiRequest<{ topics: { id: number; name: string; slug: string; description: string | null }[] }>(
       '/public/topics',
     ),
 

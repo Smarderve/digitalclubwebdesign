@@ -1,6 +1,6 @@
 """Minimal allow-list HTML sanitiser for public content.
 
-Blog bodies are authored in the existing admin editor and stored as HTML. The
+Bodies are authored in the existing admin editor and stored as HTML. The
 React SPA renders the sanitised string, so the server — not the browser — decides
 which tags and attributes survive. Anything not on the allow-list is dropped,
 and ``script``/``style``/``iframe``/``object`` blocks are removed with their

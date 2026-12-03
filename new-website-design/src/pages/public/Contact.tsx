@@ -20,7 +20,6 @@ const subjects = [
   { value: 'mentee', label: 'Mentorship — join as mentee' },
   { value: 'mentor', label: 'Mentorship — become a mentor' },
   { value: 'partnership', label: 'Partnership or sponsorship' },
-  { value: 'blog', label: 'Blog or article pitch' },
   { value: 'media', label: 'Gallery or media' },
   { value: 'tools', label: 'Development tools access' },
   { value: 'leadership', label: 'Leadership & elections' },
