@@ -27,6 +27,25 @@ def media_url(value):
     return '/static/uploads/' + value.lstrip('/')
 
 
+def profile_avatar_url(value):
+    """Public URL for a member photograph.
+
+    Member photographs are stored as a bare filename inside ``uploads/profiles``
+    (the HTML templates add that prefix themselves), while other media helpers
+    resolve to ``uploads``. Keeping this mapping here means every API surface
+    points at the real file instead of the uploads root.
+    """
+    if not value:
+        return None
+    value = str(value).strip()
+    if not value:
+        return None
+    if value.startswith(('http://', 'https://', '/static/', '/')):
+        return value
+    name = value.replace(chr(92), '/').split('/')[-1]
+    return '/static/uploads/profiles/' + name
+
+
 def pagination_meta(paging, total):
     """The ``meta.pagination`` block used by list endpoints."""
     per_page = paging['per_page']

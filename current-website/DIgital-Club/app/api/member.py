@@ -27,6 +27,7 @@ a specific 409 code when a window has closed. Quiz scoring, election tallying,
 points accrual and eligibility are computed here, never accepted from the body.
 """
 
+import io
 import json
 import os
 import re
@@ -38,6 +39,7 @@ from flask import current_app, request, send_file
 from flask_login import current_user
 from sqlalchemy import func
 from werkzeug.utils import secure_filename
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app import db
 from app.api import api_bp
@@ -46,6 +48,7 @@ from app.api.errors import ApiError, json_endpoint
 from app.api.me import _profile_completion
 from app.api.ratelimit import rate_limit
 from app.api.responses import no_store, success
+from app.api.serializers import profile_avatar_url
 from app.api.validation import (
     ValidationError,
     get_bool,
@@ -149,7 +152,7 @@ def _media_url(value):
 
 
 def _avatar_url(member):
-    return _media_url(member.profile_image) if member and member.profile_image else None
+    return profile_avatar_url(member.profile_image) if member and member.profile_image else None
 
 
 def _public_slug(member):
@@ -1980,8 +1983,101 @@ def member_search():
 # MD4 avatar
 # ---------------------------------------------------------------------------
 
-AVATAR_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.gif')
+AVATAR_FORMATS = {
+    'JPEG': ('.jpg', 'JPEG'),
+    'PNG': ('.png', 'PNG'),
+    'WEBP': ('.webp', 'WEBP'),
+}
 AVATAR_MAX_BYTES = 2 * 1024 * 1024
+AVATAR_MIN_DIMENSION = 64
+AVATAR_MAX_DIMENSION = 6000
+
+
+def _avatar_directory():
+    return os.path.join(current_app.config['UPLOAD_FOLDER'], 'profiles')
+
+
+def _stored_avatar_path(filename):
+    """Resolve a stored avatar to a path inside the profiles directory only."""
+    if not filename:
+        return None
+    name = os.path.basename(str(filename).replace(chr(92), '/'))
+    if name != str(filename) or name in ('.', '..'):
+        # Legacy rows may hold a URL or a nested path; never follow those.
+        return None
+    return os.path.join(_avatar_directory(), name)
+
+
+def _remove_avatar_file(filename):
+    path = _stored_avatar_path(filename)
+    if path and os.path.isfile(path):
+        try:
+            os.remove(path)
+        except OSError:
+            current_app.logger.warning('Could not remove a profile photo', exc_info=True)
+
+
+def _store_avatar(member, file):
+    """Validate the uploaded bytes and write one normalised image.
+
+    The declared filename and extension are never trusted: Pillow decodes the
+    file, confirms the real format, enforces dimensions and re-encodes it, which
+    also drops EXIF metadata and embedded payloads.
+    """
+    filename = secure_filename(file.filename or '')
+    extension = os.path.splitext(filename)[1].lower()
+    if extension not in ('.png', '.jpg', '.jpeg', '.webp'):
+        raise ValidationError({'avatar': 'Upload a PNG, JPG or WebP image.'})
+
+    blob = file.read(AVATAR_MAX_BYTES + 1)
+    if not blob:
+        raise ValidationError({'avatar': 'The uploaded file is empty.'})
+    if len(blob) > AVATAR_MAX_BYTES:
+        raise ApiError(
+            'The image is larger than the 2 MB limit.',
+            status=413,
+            code='PAYLOAD_TOO_LARGE',
+        )
+
+    try:
+        with Image.open(io.BytesIO(blob)) as probe:
+            probe.verify()
+        with Image.open(io.BytesIO(blob)) as image:
+            image.load()
+            actual = (image.format or '').upper()
+            if actual not in AVATAR_FORMATS:
+                raise ValidationError({'avatar': 'Upload a PNG, JPG or WebP image.'})
+            width, height = image.size
+            if width < AVATAR_MIN_DIMENSION or height < AVATAR_MIN_DIMENSION:
+                raise ValidationError(
+                    {'avatar': f'Use an image at least {AVATAR_MIN_DIMENSION} by {AVATAR_MIN_DIMENSION} pixels.'}
+                )
+            if width > AVATAR_MAX_DIMENSION or height > AVATAR_MAX_DIMENSION:
+                raise ValidationError(
+                    {'avatar': f'Use an image no larger than {AVATAR_MAX_DIMENSION} pixels on either side.'}
+                )
+            image = ImageOps.exif_transpose(image)
+            target_extension, save_format = AVATAR_FORMATS[actual]
+            if save_format == 'JPEG':
+                if image.mode not in ('RGB', 'L'):
+                    image = image.convert('RGB')
+            elif image.mode not in ('RGB', 'RGBA', 'L'):
+                image = image.convert('RGBA')
+
+            os.makedirs(_avatar_directory(), exist_ok=True)
+            stored = f'{member.user_id}_{secrets.token_hex(8)}{target_extension}'
+            destination = os.path.join(_avatar_directory(), stored)
+            options = {'quality': 88, 'optimize': True} if save_format in ('JPEG', 'WEBP') else {'optimize': True}
+            image.save(destination, format=save_format, **options)
+            return stored
+    except ValidationError:
+        raise
+    except (UnidentifiedImageError, SyntaxError, ValueError):
+        raise ValidationError({'avatar': 'That file is not a readable image.'})
+    except Image.DecompressionBombError:
+        raise ValidationError({'avatar': 'That image is too large to process.'})
+    except OSError:
+        raise ValidationError({'avatar': 'That image could not be read. Try another file.'})
 
 
 @api_bp.route('/member/profile/avatar', methods=['POST'])
@@ -1993,36 +2089,13 @@ def member_avatar_upload():
     file = request.files.get('avatar') or request.files.get('profile_image')
     if file is None or not (file.filename or '').strip():
         raise ValidationError({'avatar': 'An image file is required.'})
-    filename = secure_filename(file.filename)
-    extension = os.path.splitext(filename)[1].lower()
-    if extension not in AVATAR_EXTENSIONS:
-        raise ValidationError({'avatar': 'Upload a PNG, JPG, JPEG or GIF image.'})
-    blob = file.read(AVATAR_MAX_BYTES + 1)
-    if not blob:
-        raise ValidationError({'avatar': 'The uploaded file is empty.'})
-    if len(blob) > AVATAR_MAX_BYTES:
-        raise ApiError(
-            'The image is larger than the 2 MB limit.',
-            status=413,
-            code='PAYLOAD_TOO_LARGE',
-        )
 
-    directory = os.path.join(current_app.config['UPLOAD_FOLDER'], 'profiles')
-    os.makedirs(directory, exist_ok=True)
-    stored = f"{current_user.id}_{int(time.time())}{extension}"
-    with open(os.path.join(directory, stored), 'wb') as handle:
-        handle.write(blob)
-
+    stored = _store_avatar(member, file)
     previous = member.profile_image
     member.profile_image = stored
     db.session.commit()
     if previous and previous != stored:
-        old_path = os.path.join(directory, previous)
-        if os.path.exists(old_path):
-            try:
-                os.remove(old_path)
-            except OSError:
-                current_app.logger.warning('Could not remove previous avatar')
+        _remove_avatar_file(previous)
 
     # Keep the printed ID card in step with the new photo; never fail the upload.
     try:
@@ -2035,6 +2108,26 @@ def member_avatar_upload():
         current_app.logger.exception('Digital ID regeneration after avatar upload failed')
 
     return no_store(success({'avatar_url': _avatar_url(member)}, status=201))
+
+
+@api_bp.route('/member/profile/avatar', methods=['DELETE'])
+@json_endpoint
+@rate_limit('member_write')
+@api_login_required
+def member_avatar_delete():
+    """Remove the signed-in member's profile photo.
+
+    Resolves the member from the session only, so there is no member id to
+    tamper with. The stored file is removed only when it lives directly inside
+    the profiles directory.
+    """
+    member = _require_member()
+    previous = member.profile_image
+    if previous:
+        member.profile_image = None
+        db.session.commit()
+        _remove_avatar_file(previous)
+    return no_store(success({'avatar_url': None}))
 
 
 # ---------------------------------------------------------------------------

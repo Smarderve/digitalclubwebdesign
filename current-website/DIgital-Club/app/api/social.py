@@ -69,7 +69,7 @@ def _summary(member):
         'display_name': member.full_name,
         'course': member.course,
         'year': member.year,
-        'avatar_url': media_url(member.profile_image),
+        'avatar_url': profile_avatar_url(member.profile_image),
     }
 
 
