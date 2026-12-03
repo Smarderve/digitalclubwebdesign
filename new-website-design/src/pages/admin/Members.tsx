@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Download, Eye, RefreshCw, ShieldCheck, ShieldOff, UserMinus, UserRound } from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
+import { Avatar } from '../../components/ui/misc'
 import { ProfileSkeleton, TableSkeleton } from '../../components/app/LoadingStates'
 import {
   Alert,
@@ -246,9 +247,12 @@ export function AdminMembers() {
                 header: 'Member',
                 sortValue: (row) => row.display_name ?? row.email,
                 cell: (row) => (
-                  <Link to={`/admin/members/${row.user_id}`} className="group block">
-                    <p className="font-medium text-ink-900 group-hover:text-brand-800">{row.display_name ?? 'No profile name'}</p>
-                    <p className="text-[0.6875rem] text-ink-400">{row.email}</p>
+                  <Link to={`/admin/members/${row.user_id}`} className="group flex items-center gap-2.5">
+                    <Avatar name={row.display_name ?? row.email} avatar={row.avatar} size="sm" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-ink-900 group-hover:text-brand-800">{row.display_name ?? 'No profile name'}</span>
+                      <span className="block truncate text-[0.6875rem] text-ink-400">{row.email}</span>
+                    </span>
                   </Link>
                 ),
               },
