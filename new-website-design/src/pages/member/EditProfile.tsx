@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Eye, Plus, Save, ShieldCheck } from '../../components/ui/icons'
 import { COURSES, YEARS } from '../../data/site'
 import { api, ApiError } from '../../lib/api'
+import { isPreviewPath } from '../../lib/previewData'
 import type { ProfileCompletion, SelfProfile } from '../../lib/memberApi'
 import { memberApi } from '../../lib/memberApi'
 import { useMemberData } from '../../lib/useMemberData'
@@ -35,16 +36,48 @@ function fromList(value: string) {
 
 const FIELD_KEYS: Record<string, keyof ProfileValues> = {
   full_name: 'full_name',
+  title: 'title',
   phone: 'phone',
   course: 'course',
   year: 'year',
+  bio: 'bio',
+  github: 'github',
+  linkedin: 'linkedin',
+  areas_of_interest: 'interests',
 }
+
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 export function EditProfile() {
   const { data, loading, error, reload } = useMemberData(
     () => Promise.all([memberApi.profile(), api.me()]).then(([profile, me]) => ({ profile, me })),
     [],
   )
+
+  /* The public dashboard preview has no session and refuses every write. Say
+     that plainly instead of asking the API for a profile that cannot exist. */
+  if (isPreviewPath()) {
+    return (
+      <>
+        <PageHeader title="Edit profile" breadcrumbs={[{ label: 'Member', to: '/member' }, { label: 'Profile', to: '/member/profile' }, { label: 'Edit' }]} />
+        <Card>
+          <CardBody className="space-y-3">
+            <Alert tone="info" title="Editing needs a signed-in member">
+              This is the demonstration preview: it has sample records and no account, so nothing here can be edited or
+              saved. Sign in with your member account to load your own profile and update your photo.
+            </Alert>
+            <Link
+              to="/auth/login?next=%2Fmember%2Fedit-profile"
+              className="inline-flex h-9 items-center rounded-sm bg-brand-800 px-3 text-[0.8125rem] font-medium text-white hover:bg-brand-900"
+            >
+              Sign in to edit your profile
+            </Link>
+          </CardBody>
+        </Card>
+      </>
+    )
+  }
 
   if (loading && !data) {
     return (
@@ -87,7 +120,14 @@ function EditProfileForm({
   const { refresh } = useAuth()
   const fileInput = useRef<HTMLInputElement | null>(null)
   const [avatar, setAvatar] = useState(profile.avatar_url)
+  const [pendingPhoto, setPendingPhoto] = useState<File | null>(null)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoError, setPhotoError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  const [removeArmed, setRemoveArmed] = useState(false)
+  const [visibility, setVisibility] = useState(profile.privacy.profile_visibility)
+  const [savingVisibility, setSavingVisibility] = useState(false)
 
   const {
     register,
@@ -108,23 +148,91 @@ function EditProfileForm({
     },
   })
 
-  async function uploadAvatar(file: File) {
+  useEffect(() => {
+    if (!pendingPhoto) {
+      setPhotoPreview(null)
+      return
+    }
+    const url = URL.createObjectURL(pendingPhoto)
+    setPhotoPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [pendingPhoto])
+
+  function choosePhoto(file: File | null) {
+    setPhotoError(null)
+    setRemoveArmed(false)
+    if (!file) return
+    if (!PHOTO_TYPES.includes(file.type)) {
+      setPhotoError('Choose a JPEG, PNG or WebP image.')
+      if (fileInput.current) fileInput.current.value = ''
+      return
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoError('The image is larger than the 2 MB limit.')
+      if (fileInput.current) fileInput.current.value = ''
+      return
+    }
+    setPendingPhoto(file)
+  }
+
+  async function savePhoto() {
+    if (!pendingPhoto) return
     setUploading(true)
+    setPhotoError(null)
     try {
-      const result = await memberApi.uploadAvatar(file)
+      const result = await memberApi.uploadAvatar(pendingPhoto)
       setAvatar(result.avatar_url)
-      push({ tone: 'success', title: 'Photo updated', description: 'Your profile photo and digital ID now use this image.' })
-      await refresh()
+      setPendingPhoto(null)
+      push({ tone: 'success', title: 'Photo updated', description: 'Your profile and digital ID now use this image.' })
+      // The upload is already committed. A failed identity refresh must not be
+      // reported as a failed photo save.
+      await refresh().catch(() => undefined)
+      onSaved()
+    } catch (err) {
+      const fieldMessage = err instanceof ApiError ? err.details.avatar : undefined
+      setPhotoError(fieldMessage ?? (err instanceof ApiError ? err.message : 'The image could not be uploaded.'))
+      // The rejected bytes never become the photo; drop the preview so the
+      // current avatar is visible again while the member picks another file.
+      setPendingPhoto(null)
+    } finally {
+      setUploading(false)
+      if (fileInput.current) fileInput.current.value = ''
+    }
+  }
+
+  async function removePhoto() {
+    setRemoving(true)
+    setPhotoError(null)
+    try {
+      await memberApi.removeAvatar()
+      setAvatar(null)
+      setPendingPhoto(null)
+      setRemoveArmed(false)
+      push({ tone: 'success', title: 'Photo removed', description: 'Your initials are shown until you add another photo.' })
+      await refresh().catch(() => undefined)
+      onSaved()
+    } catch (err) {
+      setPhotoError(err instanceof ApiError ? err.details.avatar ?? err.message : 'The photo could not be removed.')
+    } finally {
+      setRemoving(false)
+    }
+  }
+
+  async function saveVisibility() {
+    setSavingVisibility(true)
+    try {
+      const privacy = await memberApi.updatePrivacy({ profile_visibility: visibility })
+      setVisibility(privacy.profile_visibility)
+      push({ tone: 'success', title: 'Profile visibility saved' })
       onSaved()
     } catch (err) {
       push({
         tone: 'error',
-        title: 'Photo not saved',
-        description: err instanceof ApiError ? err.message : 'The image could not be uploaded.',
+        title: 'Visibility not saved',
+        description: err instanceof ApiError ? err.message : 'Check your connection and try again.',
       })
     } finally {
-      setUploading(false)
-      if (fileInput.current) fileInput.current.value = ''
+      setSavingVisibility(false)
     }
   }
 
@@ -186,33 +294,84 @@ function EditProfileForm({
             noValidate
           >
             <CardBody className="space-y-4">
-              <div className="flex flex-wrap items-center gap-4 rounded-md border border-line bg-canvas/40 p-4">
-                <Avatar name={profile.full_name} src={avatar} size="lg" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.8125rem] font-semibold text-ink-900">Profile photo</p>
-                  <p className="mt-0.5 text-[0.6875rem] text-ink-500">PNG, JPG or GIF up to 2 MB. Your digital ID is rebuilt with it.</p>
+              <div className="rounded-md border border-line bg-canvas/40 p-4">
+                <div className="flex flex-wrap items-start gap-4">
+                  <Avatar name={profile.full_name} src={photoPreview ?? avatar} size="xl" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[0.8125rem] font-semibold text-ink-900">Profile photo</p>
+                    <p className="mt-0.5 text-[0.6875rem] leading-5 text-ink-500">
+                      JPEG, PNG or WebP up to 2 MB. It appears on your profile, teams, rankings and digital ID.
+                    </p>
+                    <input
+                      ref={fileInput}
+                      type="file"
+                      accept={PHOTO_TYPES.join(',')}
+                      className="sr-only"
+                      id="profile-photo"
+                      disabled={uploading || removing}
+                      onChange={(event) => choosePhoto(event.target.files?.[0] ?? null)}
+                    />
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        loading={uploading}
+                        disabled={uploading || removing}
+                        onClick={() => fileInput.current?.click()}
+                        iconLeft={<Plus className="h-3.5 w-3.5" />}
+                      >
+                        {avatar || photoPreview ? 'Change photo' : 'Add photo'}
+                      </Button>
+                      {pendingPhoto ? (
+                        <>
+                          <Button type="button" size="sm" loading={uploading} onClick={() => void savePhoto()}>
+                            Save photo
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={uploading}
+                            onClick={() => {
+                              setPendingPhoto(null)
+                              setPhotoError(null)
+                              if (fileInput.current) fileInput.current.value = ''
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        </>
+                      ) : null}
+                      {avatar && !pendingPhoto ? (
+                        removeArmed ? (
+                          <>
+                            <Button type="button" size="sm" variant="outline" loading={removing} onClick={() => void removePhoto()}>
+                              Confirm remove
+                            </Button>
+                            <Button type="button" size="sm" variant="ghost" disabled={removing} onClick={() => setRemoveArmed(false)}>
+                              Keep photo
+                            </Button>
+                          </>
+                        ) : (
+                          <Button type="button" size="sm" variant="ghost" disabled={uploading || removing} onClick={() => setRemoveArmed(true)}>
+                            Remove photo
+                          </Button>
+                        )
+                      ) : null}
+                    </div>
+                    {pendingPhoto ? (
+                      <p role="status" className="mt-2 text-[0.6875rem] font-medium text-brand-800">
+                        {uploading ? 'Uploading your photo...' : 'Preview ready. Save to apply it.'}
+                      </p>
+                    ) : null}
+                    {photoError ? (
+                      <p role="alert" className="mt-2 text-[0.6875rem] font-medium text-danger">
+                        {photoError}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
-                <input
-                  ref={fileInput}
-                  type="file"
-                  accept="image/png,image/jpeg,image/gif"
-                  className="sr-only"
-                  id="profile-photo"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0]
-                    if (file) void uploadAvatar(file)
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  loading={uploading}
-                  onClick={() => fileInput.current?.click()}
-                  iconLeft={<Plus className="h-3.5 w-3.5" />}
-                >
-                  Change photo
-                </Button>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -334,6 +493,33 @@ function EditProfileForm({
                   ? `Still needed: ${completion.missing_fields.join(', ')}.`
                   : 'Every required field is filled in.'}
               </p>
+            </CardBody>
+          </Card>
+
+          <Card>
+            <CardBody className="space-y-3">
+              <p className="text-[0.8125rem] font-semibold text-ink-900">Profile visibility</p>
+              <Field label="Who can open your profile" htmlFor="profile-visibility">
+                <Select
+                  id="profile-visibility"
+                  value={visibility}
+                  disabled={savingVisibility}
+                  onChange={(event) => setVisibility(event.target.value as 'public' | 'private')}
+                >
+                  <option value="public">Public — anyone with the link</option>
+                  <option value="private">Private — approved followers only</option>
+                </Select>
+              </Field>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                loading={savingVisibility}
+                disabled={savingVisibility || visibility === profile.privacy.profile_visibility}
+                onClick={() => void saveVisibility()}
+              >
+                Save visibility
+              </Button>
             </CardBody>
           </Card>
 

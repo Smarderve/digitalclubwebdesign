@@ -700,6 +700,8 @@ export const memberApi = {
       body,
     })
   },
+  removeAvatar: () =>
+    apiRequest<{ avatar_url: string | null }>('/member/profile/avatar', { method: 'DELETE' }),
 
   updatePrivacy: (input: {
     profile_visibility?: PrivacySettings['profile_visibility']
