@@ -35,7 +35,7 @@ export type DirectoryMember = {
   memberId: string
   displayName: string
   email: string
-  role: 'member' | 'admin' | 'quizmaster'
+  role: 'member' | 'admin'
   course: string
   year: string
   joined: string

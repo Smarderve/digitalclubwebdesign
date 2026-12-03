@@ -181,7 +181,7 @@ export function Warmups({ embedded = false }: { embedded?: boolean } = {}) {
       </div>
 
       <p className="mt-3 text-[0.6875rem] leading-5 text-ink-400">
-        Warmups are published by quizmasters. The highest completed score is used for points. Do not share questions with members who
+        Warmups are published by club session leaders. The highest completed score is used for points. Do not share questions with members who
         have not attempted the warmup.
       </p>
     </>
@@ -362,7 +362,7 @@ export function WarmupDetail() {
           ) : null}
 
           <Alert tone="info" title="Academic honesty">
-            Warmups are individual work unless the quizmaster says otherwise. Sharing answers or using another person's account is
+            Warmups are individual work unless the session leader says otherwise. Sharing answers or using another person's account is
             treated as misconduct.
           </Alert>
         </div>
@@ -502,7 +502,7 @@ export function WarmupTake() {
     return (
       <Card>
         <div className="p-4">
-          <EmptyState title="This warmup has no questions" description="Ask the quizmaster to publish the questions for this warmup." />
+          <EmptyState title="This warmup has no questions" description="The questions for this warmup are not available yet." />
         </div>
       </Card>
     )
@@ -767,7 +767,7 @@ export function WarmupResult() {
               <EmptyState
                 compact
                 title="No review available"
-                description="The quizmaster has not released the answers for this attempt."
+                description="The answers for this attempt have not been released yet."
               />
             </div>
           )}
@@ -862,7 +862,7 @@ export function WarmupLeaderboard() {
       </Card>
 
       <p className="mt-4 text-[0.6875rem] leading-5 text-ink-400">
-        Only completed attempts appear. If your attempt is missing, contact the quizmaster.
+        Only completed attempts appear. If your attempt is missing, contact a club session leader.
       </p>
     </>
   )

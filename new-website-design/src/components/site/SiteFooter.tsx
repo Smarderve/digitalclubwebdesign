@@ -11,7 +11,6 @@ const columns = [
     title: 'Club',
     links: [
       { label: 'About us', to: '/about' },
-      { label: 'Leadership', to: '/leaders' },
       { label: 'Members', to: '/members' },
       { label: 'Elections', to: '/elections' },
     ],

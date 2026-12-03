@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Download, Eye, RefreshCw, ShieldCheck, ShieldOff, UserMinus, UserRound } from '../../components/ui/icons'
+import {
+  ArrowLeft,
+  Download,
+  Eye,
+  RefreshCw,
+  ShieldCheck,
+  ShieldOff,
+  UserMinus,
+} from '../../components/ui/icons'
 import { PageHeader } from '../../components/app/primitives'
 import { Avatar } from '../../components/ui/misc'
 import { ProfileSkeleton, TableSkeleton } from '../../components/app/LoadingStates'
@@ -12,14 +20,13 @@ import {
   Card,
   CardHeader,
   ConfirmDialog,
-  DetailList,
   Dialog,
   DialogContent,
   EmptyState,
   Field,
   Input,
-  StatusBadge,
   StatusText,
+  Select,
   TableWrap,
   TBody,
   TD,
@@ -40,7 +47,13 @@ import {
 } from './_shared'
 import { useToast } from '../../context/ToastContext'
 import { ApiError } from '../../lib/api'
-import { adminApi, type AdminMember, type AdminMemberDetail } from '../../lib/adminApi'
+import {
+  adminApi,
+  ADMIN_POSITIONS,
+  type AdminMember,
+  type AdminMemberDetail,
+  type AdminPosition,
+} from '../../lib/adminApi'
 import { formatDate } from '../../lib/utils'
 
 function errorText(error: unknown) {
@@ -49,13 +62,23 @@ function errorText(error: unknown) {
     : 'The request could not be completed. Check your connection and try again.'
 }
 
+/**
+ * The member directory lists ordinary members (non-administrators).
+ *
+ * Every person first registers as a normal member. An authorised administrator
+ * opens the member's record and appoints them to an administrative role, which
+ * reuses the existing account — no new identity, registration or profile is
+ * created. The role must be chosen explicitly before the appointment is saved.
+ */
 export function AdminMembers() {
   const [rows, setRows] = useState<AdminMember[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<'all' | 'student' | 'alumni' | 'inactive'>('all')
   const [approval, setApproval] = useState<'any' | 'approved' | 'pending'>('any')
   const [pending, setPending] = useState<
-    { type: 'role'; row: AdminMember; role: 'student' | 'quizmaster' } | { type: 'access'; row: AdminMember } | null
+    | { type: 'appoint'; row: AdminMember; position: AdminPosition | null; note: string }
+    | { type: 'access'; row: AdminMember }
+    | null
   >(null)
   const [password, setPassword] = useState('')
   const [saving, setSaving] = useState(false)
@@ -66,6 +89,8 @@ export function AdminMembers() {
     setRows(null)
     try {
       const data = await adminApi.members({ per_page: 100, role: 'any', approval })
+      // Only ordinary members appear here. Administrators are managed from the
+      // Admins section, where each one's role and permissions are shown.
       setRows(data.items.filter((row) => row.role !== 'admin'))
     } catch (problem) {
       setError(errorText(problem))
@@ -95,26 +120,35 @@ export function AdminMembers() {
     if (!pending) return
     setSaving(true)
     try {
-      const updated =
-          pending.type === 'role'
-          ? await adminApi.updateMember(pending.row.user_id, { role: pending.role })
-          : await adminApi.updateMember(pending.row.user_id, {
-              is_active: !pending.row.is_active,
-              password,
-            })
-      setRows((current) => current?.map((row) => (row.user_id === updated.user_id ? { ...row, ...updated } : row)) ?? current)
-      push({
-        tone: 'success',
-        title:
-          pending.type === 'role'
-            ? pending.role === 'quizmaster'
-              ? 'Quizmaster role granted'
-              : 'Quizmaster role removed'
-            : updated.is_active
-              ? 'Member access restored'
-              : 'Member access suspended',
-        description: `${updated.display_name ?? updated.email} — saved by the server.`,
-      })
+      if (pending.type === 'appoint') {
+        if (!pending.position) {
+          push({ tone: 'error', title: 'Change not saved', description: 'Choose a role for this appointment.' })
+          return
+        }
+        const updated = await adminApi.appointAdmin(pending.row.user_id, pending.position, pending.note || undefined)
+        setRows((current) =>
+          current?.map((row) => (row.user_id === updated.user_id ? { ...row, ...updated } : row)) ?? current,
+        )
+        push({
+          tone: 'success',
+          title: 'Administrator appointed',
+          description:
+            `${updated.display_name ?? updated.email} is now a ${updated.position_label ?? pending.position} — the same account, with the selected role.`,
+        })
+      } else {
+        const updated = await adminApi.updateMember(pending.row.user_id, {
+          is_active: !pending.row.is_active,
+          password,
+        })
+        setRows((current) =>
+          current?.map((row) => (row.user_id === updated.user_id ? { ...row, ...updated } : row)) ?? current,
+        )
+        push({
+          tone: 'success',
+          title: updated.is_active ? 'Member access restored' : 'Member access suspended',
+          description: `${updated.display_name ?? updated.email} — saved by the server.`,
+        })
+      }
       setPending(null)
       setPassword('')
     } catch (problem) {
@@ -159,6 +193,9 @@ export function AdminMembers() {
             <ButtonLink to="/admin/member-ids" size="sm">
               Member IDs
             </ButtonLink>
+            <ButtonLink to="/admin/admins" size="sm" variant="outline">
+              Admins
+            </ButtonLink>
           </>
         }
       />
@@ -172,9 +209,9 @@ export function AdminMembers() {
           hint="Retained records"
         />
         <SmallStat
-          label="Quizmasters"
-          value={rows ? directory.filter((row) => row.role === 'quizmaster').length : '—'}
-          hint="Warmup access"
+          label="Administrators"
+          value={rows ? directory.filter((row) => row.role === 'admin').length : '—'}
+          hint="Appointed members only"
         />
       </StatStrip>
 
@@ -227,18 +264,18 @@ export function AdminMembers() {
         </AdminToolbar>
         {rows === null && !error ? (
           <div className="p-4">
-            <TableSkeleton
-              label="Loading members"
-              columns={6}
-              rows={8}
-              widths={['2fr', '1.2fr', '1fr', '1fr', '0.9fr', '0.6fr']}
-            />
+            <TableSkeleton label="Loading members" columns={6} rows={8} widths={['2fr', '1.2fr', '1fr', '1fr', '0.9fr', '0.6fr']} />
           </div>
         ) : (
           <AdminTable
             rows={list.visible}
             keyOf={(row) => row.user_id}
-            pagination={{ page: list.page, pageCount: list.pageCount, onChange: list.setPage, totalLabel: `${list.total} members` }}
+            pagination={{
+              page: list.page,
+              pageCount: list.pageCount,
+              onChange: list.setPage,
+              totalLabel: `${list.total} members`,
+            }}
             emptyTitle="No members match these filters"
             emptyDescription={rows && rows.length ? 'Clear the search or choose a different status.' : 'No member records exist yet.'}
             columns={[
@@ -250,7 +287,9 @@ export function AdminMembers() {
                   <Link to={`/admin/members/${row.user_id}`} className="group flex items-center gap-2.5">
                     <Avatar name={row.display_name ?? row.email} avatar={row.avatar} size="sm" />
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-ink-900 group-hover:text-brand-800">{row.display_name ?? 'No profile name'}</span>
+                      <span className="block truncate font-medium text-ink-900 group-hover:text-brand-800">
+                        {row.display_name ?? 'No profile name'}
+                      </span>
                       <span className="block truncate text-[0.6875rem] text-ink-400">{row.email}</span>
                     </span>
                   </Link>
@@ -277,17 +316,23 @@ export function AdminMembers() {
                 header: 'Joined',
                 align: 'right',
                 sortValue: (row) => row.registered_at ?? '',
-                cell: (row) => <span className="whitespace-nowrap text-ink-500">{row.registered_at ? formatDate(row.registered_at) : '—'}</span>,
+                cell: (row) => (
+                  <span className="whitespace-nowrap text-ink-500">
+                    {row.registered_at ? formatDate(row.registered_at) : '—'}
+                  </span>
+                ),
               },
               {
                 id: 'status',
                 header: 'Status',
                 cell: (row) => (
                   <div className="flex flex-wrap items-center gap-1">
-                    <Badge tone={row.student_status === 'alumni' ? 'outline' : 'green'}>{row.student_status ?? 'member'}</Badge>
+                    <Badge tone={row.student_status === 'alumni' ? 'outline' : 'green'}>
+                      {row.student_status ?? 'member'}
+                    </Badge>
                     {!row.is_approved ? <Badge tone="amber">pending approval</Badge> : null}
                     {!row.is_active ? <Badge tone="red">no access</Badge> : null}
-                    {row.role === 'quizmaster' ? <Badge tone="outline">quizmaster</Badge> : null}
+                    {row.role === 'admin' ? <Badge tone="outline">admin</Badge> : null}
                   </div>
                 ),
               },
@@ -300,16 +345,19 @@ export function AdminMembers() {
                     <DropdownItem to={`/admin/members/${row.user_id}`} icon={<Eye className="h-3.5 w-3.5" />}>
                       Open record
                     </DropdownItem>
-                    {row.role === 'quizmaster' ? (
-                      <DropdownItem icon={<ShieldOff className="h-3.5 w-3.5" />} onSelect={() => setPending({ type: 'role', row, role: 'student' })}>
-                        Remove quizmaster
-                      </DropdownItem>
-                    ) : (
-                      <DropdownItem icon={<ShieldCheck className="h-3.5 w-3.5" />} onSelect={() => setPending({ type: 'role', row, role: 'quizmaster' })}>
-                        Make quizmaster
-                      </DropdownItem>
-                    )}
-                    <DropdownItem icon={<UserMinus className="h-3.5 w-3.5" />} destructive onSelect={() => setPending({ type: 'access', row })}>
+                    <DropdownItem
+                      icon={<ShieldCheck className="h-3.5 w-3.5" />}
+                      onSelect={() =>
+                        setPending({ type: 'appoint', row, position: null, note: '' })
+                      }
+                    >
+                      Make admin
+                    </DropdownItem>
+                    <DropdownItem
+                      icon={<UserMinus className="h-3.5 w-3.5" />}
+                      destructive
+                      onSelect={() => setPending({ type: 'access', row })}
+                    >
                       {row.is_active ? 'Suspend access' : 'Restore access'}
                     </DropdownItem>
                   </RowActions>
@@ -320,16 +368,68 @@ export function AdminMembers() {
         )}
       </Card>
 
-      <ConfirmDialog
-        open={pending?.type === 'role'}
+      {/* Make admin: choose the administrative role before saving. */}
+      <Dialog
+        open={pending?.type === 'appoint'}
         onOpenChange={(open) => !open && setPending(null)}
-        title={pending?.type === 'role' && pending.role === 'quizmaster' ? 'Grant quizmaster role?' : 'Remove quizmaster role?'}
-        description="Roles control access to the quizmaster workspace. The change is saved on the server."
-        confirmLabel={pending?.type === 'role' && pending.role === 'quizmaster' ? 'Grant role' : 'Remove role'}
-        destructive={pending?.type === 'role' && pending.role === 'student'}
-        onConfirm={() => void apply()}
-      />
+      >
+        <DialogContent
+          title="Make this member an administrator"
+          description="This reuses the member's existing account — their name, login, profile and history stay the same. Choose the administrative role they should receive; the change is saved on the server and takes effect immediately."
+          size="md"
+          footer={
+            <>
+              <Button variant="outline" size="sm" onClick={() => setPending(null)}>
+                Cancel
+              </Button>
+              <Button size="sm" loading={saving} disabled={pending?.type !== 'appoint' || !pending.position} onClick={() => void apply()}>
+                Appoint
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <Field label="Administrative role" required>
+              <Select
+                value={pending?.type === 'appoint' ? pending.position ?? '' : ''}
+                onChange={(event) =>
+                  setPending((previous) =>
+                    previous && previous.type === 'appoint' ? { ...previous, position: event.target.value as AdminPosition | null } : previous,
+                  )
+                }
+              >
+                <option value="">Choose a role…</option>
+                {ADMIN_POSITIONS.map((position) => (
+                  <option key={position.value} value={position.value}>
+                    {position.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <p className="text-[0.75rem] leading-relaxed text-ink-500">
+              Each role grants a specific, limited set of permissions. For example, a Treasurer manages finance but cannot
+              create learning courses, and a Project Manager manages projects and competitions but does not receive finance
+              access. The person remains the same member account.
+            </p>
+            <Field
+              label="Note"
+              htmlFor="appoint-note"
+              hint="An optional internal note about this appointment."
+            >
+              <Input
+                id="appoint-note"
+                value={pending?.type === 'appoint' ? pending.note : ''}
+                onChange={(event) =>
+                  setPending((previous) => (previous && previous.type === 'appoint' ? { ...previous, note: event.target.value } : previous))
+                }
+                placeholder="Why this role was chosen"
+              />
+            </Field>
+          </div>
+        </DialogContent>
+      </Dialog>
 
+      {/* Suspend / restore sign-in access. */}
       <Dialog
         open={pending?.type === 'access'}
         onOpenChange={(open) => {
@@ -353,7 +453,12 @@ export function AdminMembers() {
             </>
           }
         >
-          <Field label="Your password" htmlFor="admin-access-password" required hint="Checked by the server; never stored in the browser.">
+          <Field
+            label="Your password"
+            htmlFor="admin-access-password"
+            required
+            hint="Checked by the server; never stored in the browser."
+          >
             <Input
               id="admin-access-password"
               type="password"
@@ -368,12 +473,21 @@ export function AdminMembers() {
   )
 }
 
+/**
+ * The member's own record. From here an administrator can appoint the member
+ * to an administrative role (if they are not already an administrator), or
+ * suspend or restore their sign-in access.
+ */
 export function AdminMemberDetail() {
   const { id } = useParams()
   const userId = Number(id)
   const [member, setMember] = useState<AdminMemberDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [confirm, setConfirm] = useState<'role' | 'access' | null>(null)
+  const [pending, setPending] = useState<
+    | { type: 'appoint'; position: AdminPosition | null; note: string }
+    | { type: 'access' }
+    | null
+  >(null)
   const [password, setPassword] = useState('')
   const [saving, setSaving] = useState(false)
   const { push } = useToast()
@@ -393,16 +507,35 @@ export function AdminMemberDetail() {
   }, [load])
 
   async function apply() {
-    if (!member || !confirm) return
+    if (!member || !pending) return
     setSaving(true)
     try {
-      const updated =
-        confirm === 'role'
-          ? await adminApi.updateMember(member.user_id, { role: member.role === 'quizmaster' ? 'student' : 'quizmaster' })
-          : await adminApi.updateMember(member.user_id, { is_active: !member.is_active, password })
-      setMember((current) => (current ? { ...current, ...updated } : current))
-      push({ tone: 'success', title: 'Member updated', description: 'The change was saved by the server.' })
-      setConfirm(null)
+      if (pending.type === 'appoint') {
+        if (!pending.position) {
+          push({ tone: 'error', title: 'Change not saved', description: 'Choose a role for this appointment.' })
+          return
+        }
+        const updated = await adminApi.appointAdmin(member.user_id, pending.position, pending.note || undefined)
+        setMember((current) => (current ? { ...current, ...updated } : current))
+        push({
+          tone: 'success',
+          title: 'Administrator appointed',
+          description:
+            `${member.display_name ?? member.email} is now a ${updated.position_label ?? pending.position} — the same account.`,
+        })
+      } else {
+        const updated = await adminApi.updateMember(member.user_id, {
+          is_active: !member.is_active,
+          password,
+        })
+        setMember((current) => (current ? { ...current, ...updated } : current))
+        push({
+          tone: 'success',
+          title: updated.is_active ? 'Member access restored' : 'Member access suspended',
+          description: 'The change was saved by the server.',
+        })
+      }
+      setPending(null)
       setPassword('')
     } catch (problem) {
       push({ tone: 'error', title: 'Change not saved', description: errorText(problem) })
@@ -420,11 +553,7 @@ export function AdminMemberDetail() {
             <EmptyState
               title="This member record could not be loaded"
               description={error}
-              action={
-                <Button variant="outline" size="sm" onClick={() => void load()}>
-                  Try again
-                </Button>
-              }
+              action={<Button variant="outline" size="sm" onClick={() => void load()}>Try again</Button>}
             />
           </div>
         </Card>
@@ -445,6 +574,8 @@ export function AdminMemberDetail() {
     )
   }
 
+  const isAlreadyAdmin = member.role === 'admin'
+
   return (
     <>
       <Link to="/admin/members" className="mb-4 inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-500 hover:text-ink-900">
@@ -461,10 +592,16 @@ export function AdminMemberDetail() {
                 Verify digital ID
               </ButtonLink>
             ) : null}
-            <Button variant="outline" size="sm" onClick={() => setConfirm('role')}>
-              {member.role === 'quizmaster' ? 'Remove quizmaster' : 'Make quizmaster'}
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setConfirm('access')}>
+            {isAlreadyAdmin ? (
+              <ButtonLink to="/admin/admins" variant="outline" size="sm">
+                View in Admins
+              </ButtonLink>
+            ) : (
+              <Button variant="outline" size="sm" onClick={() => setPending({ type: 'appoint', position: null, note: '' })}>
+                Make admin
+              </Button>
+            )}
+            <Button variant="outline" size="sm" onClick={() => setPending({ type: 'access' })}>
               {member.is_active ? 'Suspend access' : 'Restore access'}
             </Button>
           </>
@@ -476,18 +613,42 @@ export function AdminMemberDetail() {
           <Card>
             <CardHeader title="Profile" description="Information supplied by the member" />
             <div className="p-4">
-              <DetailList
-                items={[
-                  { label: 'Member ID', value: <span className="font-mono">{member.member_number ?? 'Not issued'}</span> },
-                  { label: 'Email', value: member.email },
-                  { label: 'Course', value: member.course ?? '—' },
-                  { label: 'Year of study', value: member.year ?? '—' },
-                  { label: 'Member since', value: member.registered_at ? formatDate(member.registered_at) : '—' },
-                  { label: 'Points balance', value: <span className="tabular">{member.points?.total ?? '—'}</span> },
-                  { label: 'Rank', value: <span className="tabular">{member.points?.rank ?? '—'}</span> },
-                  { label: 'Quizmaster', value: member.role === 'quizmaster' ? 'Yes' : 'No' },
-                ]}
-              />
+              <dl className="grid gap-3 p-4">
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <dt className="text-[0.75rem] text-ink-500">Member ID</dt>
+                  <dd className="font-mono text-[0.8125rem]">{member.member_number ?? 'Not issued'}</dd>
+                </div>
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <dt className="text-[0.75rem] text-ink-500">Email</dt>
+                  <dd className="text-[0.8125rem]">{member.email}</dd>
+                </div>
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <dt className="text-[0.75rem] text-ink-500">Course</dt>
+                  <dd className="text-[0.8125rem]">{member.course ?? '—'}</dd>
+                </div>
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <dt className="text-[0.75rem] text-ink-500">Year of study</dt>
+                  <dd className="text-[0.8125rem]">{member.year ?? '—'}</dd>
+                </div>
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <dt className="text-[0.75rem] text-ink-500">Member since</dt>
+                  <dd className="text-[0.8125rem]">{member.registered_at ? formatDate(member.registered_at) : '—'}</dd>
+                </div>
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <dt className="text-[0.75rem] text-ink-500">Points balance</dt>
+                  <dd className="tabular text-[0.8125rem]">{member.points?.total ?? '—'}</dd>
+                </div>
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <dt className="text-[0.75rem] text-ink-500">Rank</dt>
+                  <dd className="tabular text-[0.8125rem]">{member.points?.rank ?? '—'}</dd>
+                </div>
+                <div className="grid grid-cols-[1fr_auto] gap-2">
+                  <dt className="text-[0.75rem] text-ink-500">Role</dt>
+                  <dd className="text-[0.8125rem]">
+                    {isAlreadyAdmin ? 'Administrator' : 'Member'}
+                  </dd>
+                </div>
+              </dl>
             </div>
           </Card>
 
@@ -525,19 +686,25 @@ export function AdminMemberDetail() {
             <div className="space-y-3 p-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[0.75rem] text-ink-500">Access</p>
-                <Badge tone={member.is_active ? 'green' : 'red'}>{member.is_active ? 'Can sign in' : 'Suspended'}</Badge>
+                <Badge tone={member.is_active ? 'green' : 'red'}>
+                  {member.is_active ? 'Can sign in' : 'Suspended'}
+                </Badge>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[0.75rem] text-ink-500">Registration</p>
                 <Badge tone="green">Automatic</Badge>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[0.75rem] text-ink-500">Role</p>
-                <span className="text-[0.75rem] font-medium capitalize text-ink-900">{member.role}</span>
+                <p className="text-[0.75rem] text-ink-500">Administrative role</p>
+                <span className="text-[0.75rem] font-medium text-ink-900">
+                  {isAlreadyAdmin ? 'Administrator' : 'None'}
+                </span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[0.75rem] text-ink-500">Membership</p>
-                <StatusBadge status={member.membership?.state ?? 'none'} />
+                <Badge tone={member.membership?.state === 'active' ? 'green' : 'neutral'}>
+                  {member.membership?.state ?? 'none'}
+                </Badge>
               </div>
               {member.membership?.valid_until ? (
                 <div className="flex items-center justify-between gap-3">
@@ -552,16 +719,12 @@ export function AdminMemberDetail() {
             <CardHeader
               title="Membership payments"
               description="Recorded membership fees"
-              action={
-                <ButtonLink to="/admin/payments" variant="ghost" size="sm">
-                  Payments
-                </ButtonLink>
-              }
+              action={<ButtonLink to="/admin/payments" variant="ghost" size="sm">Payments</ButtonLink>}
             />
             <div className="p-4">
               <EmptyState
                 compact
-                icon={<UserRound className="h-4 w-4" aria-hidden />}
+                icon={<Eye className="h-4 w-4" aria-hidden />}
                 title="Payment records are not exposed here yet"
                 description="The payments page is still being connected to the club database. No payment totals are shown rather than guessed."
               />
@@ -575,23 +738,84 @@ export function AdminMemberDetail() {
         </div>
       </div>
 
-      <ConfirmDialog
-        open={confirm === 'role'}
-        onOpenChange={(open) => !open && setConfirm(null)}
-        title={member.role === 'quizmaster' ? 'Remove quizmaster role?' : 'Grant quizmaster role?'}
-        description="The change is saved on the server and takes effect immediately."
-        confirmLabel={member.role === 'quizmaster' ? 'Remove role' : 'Grant role'}
-        destructive={member.role === 'quizmaster'}
-        onConfirm={() => void apply()}
-      />
+      {!isAlreadyAdmin && (
+        <Dialog open={pending?.type === 'appoint'} onOpenChange={(open) => !open && setPending(null)}>
+          <DialogContent
+            title="Make this member an administrator"
+            description="This reuses the member's existing account — their name, login, profile and history stay the same. Choose the administrative role they should receive; the change is saved on the server and takes effect immediately."
+            size="md"
+            footer={
+              <>
+                <Button variant="outline" size="sm" onClick={() => setPending(null)}>
+                  Cancel
+                </Button>
+                <Button size="sm" loading={saving} disabled={pending?.type !== 'appoint' || !pending.position} onClick={() => void apply()}>
+                  Appoint
+                </Button>
+              </>
+            }
+          >
+            <div className="space-y-4">
+              <Field label="Administrative role" required>
+                <Select
+                  value={pending?.type === 'appoint' ? pending.position ?? '' : ''}
+                  onChange={(event) =>
+                    setPending((previous) =>
+                      previous && previous.type === 'appoint'
+                        ? { ...previous, position: event.target.value as AdminPosition | null }
+                        : previous,
+                    )
+                  }
+                >
+                  <option value="">Choose a role…</option>
+                  {ADMIN_POSITIONS.map((position) => (
+                    <option key={position.value} value={position.value}>
+                      {position.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <p className="text-[0.75rem] leading-relaxed text-ink-500">
+                Each role grants a specific, limited set of permissions. For example, a Treasurer manages finance but cannot
+                create learning courses, and a Project Manager manages projects and competitions but does not receive finance
+                access. The person remains the same member account.
+              </p>
+              <Field
+                label="Note"
+                htmlFor="detail-appoint-note"
+                hint="An optional internal note about this appointment."
+              >
+                <Input
+                  id="detail-appoint-note"
+                  value={pending?.type === 'appoint' ? pending.note : ''}
+                  onChange={(event) =>
+                    setPending((previous) =>
+                      previous && previous.type === 'appoint' ? { ...previous, note: event.target.value } : previous,
+                    )
+                  }
+                  placeholder="Why this role was chosen"
+                />
+              </Field>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
-      <Dialog open={confirm === 'access'} onOpenChange={(open) => !open && setConfirm(null)}>
+      <Dialog
+        open={pending?.type === 'access'}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPending(null)
+            setPassword('')
+          }
+        }}
+      >
         <DialogContent
           title={member.is_active ? 'Suspend member access?' : 'Restore member access?'}
           description="Confirm with your administrator password."
           footer={
             <>
-              <Button variant="outline" size="sm" onClick={() => setConfirm(null)}>
+              <Button variant="outline" size="sm" onClick={() => setPending(null)}>
                 Cancel
               </Button>
               <Button size="sm" loading={saving} disabled={!password} onClick={() => void apply()}>
@@ -600,7 +824,12 @@ export function AdminMemberDetail() {
             </>
           }
         >
-          <Field label="Your password" htmlFor="detail-access-password" required hint="Checked by the server; never stored in the browser.">
+          <Field
+            label="Your password"
+            htmlFor="detail-access-password"
+            required
+            hint="Checked by the server; never stored in the browser."
+          >
             <Input
               id="detail-access-password"
               type="password"

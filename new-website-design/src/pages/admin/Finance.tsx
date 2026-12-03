@@ -1,26 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowDownRight, ArrowUpRight, Download, Plus, Trash2 } from '../../components/ui/icons'
+import { ArrowLeft, ArrowDownRight, ArrowUpRight, Download, Plus, Trash2, ShieldCheck } from '../../components/ui/icons'
+import { X } from '../../components/ui/icons'
 import { demoFinancial } from '../../data/demo'
 import { PageHeader } from '../../components/app/primitives'
 import { Alert, Badge, Button, ButtonLink, Card, CardHeader, ConfirmDialog, Dialog, DialogContent, EmptyState, Field, Input, Select, StatusBadge, TableWrap, TBody, TD, TH, THead, TR } from '../../components/ui'
 import { DemoNotice, SmallStat, StatStrip, downloadCsv } from './_shared'
 import { useToast } from '../../context/ToastContext'
 import { cn, currency, formatDate } from '../../lib/utils'
+import { financeApi, type FinanceTransaction, type FinanceClaim } from '../../lib/financeApi'
 
 const period = demoFinancial.period
-
-function FinanceSummary() {
-  const net = demoFinancial.revenue - demoFinancial.expenses
-  return (
-    <StatStrip>
-      <SmallStat label="Revenue" value={currency(demoFinancial.revenue)} hint={`${period.name} · ${period.status}`} tone="brand" />
-      <SmallStat label="Expenses" value={currency(demoFinancial.expenses)} hint={`${period.name} · ${period.status}`} />
-      <SmallStat label="Net position" value={currency(net)} hint={net >= 0 ? 'Surplus' : 'Deficit'} tone={net >= 0 ? 'neutral' : 'danger'} />
-      <SmallStat label="Transactions" value={demoFinancial.transactions.length} hint="Recorded in this period" />
-    </StatStrip>
-  )
-}
 
 export function AdminFinance() {
   const { push } = useToast()
@@ -40,7 +30,7 @@ export function AdminFinance() {
         }
       />
 
-      <FinanceSummary />
+      <IncomingTransactions />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Card>
@@ -130,6 +120,401 @@ export function AdminFinance() {
       </div>
 
       <DemoNotice />
+    </>
+  )
+}
+
+function IncomingTransactions() {
+  const [transactions, setTransactions] = useState<FinanceTransaction[]>([])
+  const [claims, setClaims] = useState<FinanceClaim[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
+  const [provider, setProvider] = useState('')
+  const [status, setStatus] = useState('')
+  const [receivedOn, setReceivedOn] = useState('')
+  const [claimStatus, setClaimStatus] = useState('')
+  const [createOpen, setCreateOpen] = useState(false)
+  const [createForm, setCreateForm] = useState({ provider: 'mpesa', reference: '', amount: '', paid_at: new Date().toISOString().slice(0, 16), recipient: '', note: '' })
+  const [createErrors, setCreateErrors] = useState<Record<string, string>>({})
+  const [creating, setCreating] = useState(false)
+  const [matchOpen, setMatchOpen] = useState(false)
+  const [matchId, setMatchId] = useState<number | null>(null)
+  const [matching, setMatching] = useState(false)
+  const [providers, setProviders] = useState<{ id: string; label: string }[]>([])
+  const { push } = useToast()
+
+  const load = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [t, c] = await Promise.all([
+        financeApi.transactions({ query: query || undefined, provider: provider || undefined, status: status || undefined, date: receivedOn || undefined }),
+        financeApi.claims({ status: claimStatus || undefined }),
+      ])
+      setTransactions(t.items)
+      setClaims(c.items)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to load finance data.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { void load() }, [query, provider, status, receivedOn, claimStatus])
+
+  useEffect(() => {
+    financeApi.overview().then((r) => setProviders(r.providers || [])).catch(() => {})
+  }, [])
+
+  function openCreate() {
+    setCreateForm({
+      provider: providers[0]?.id ?? 'mpesa',
+      reference: '',
+      amount: '',
+      paid_at: new Date().toISOString().slice(0, 16),
+      recipient: '',
+      note: '',
+    })
+    setCreateErrors({})
+    setCreateOpen(true)
+  }
+
+  async function saveCreate() {
+    const next: Record<string, string> = {}
+    if (!providers.find((p) => p.id === createForm.provider)) next.provider = 'Choose a payment channel.'
+    if (!createForm.reference.trim()) next.reference = 'Enter the transaction reference.'
+    if (!createForm.amount || Number(createForm.amount) <= 0) next.amount = 'Enter the amount received.'
+    if (!createForm.paid_at) next.paid_at = 'Choose the date and time received.'
+    setCreateErrors(next)
+    if (Object.keys(next).length) return
+    setCreating(true)
+    try {
+      const r = await financeApi.createTransaction({
+        provider: createForm.provider,
+        reference: createForm.reference.trim(),
+        amount: Number(createForm.amount),
+        currency: 'TZS',
+        paid_at: new Date(createForm.paid_at).toISOString(),
+        recipient: createForm.recipient.trim() || undefined,
+        note: createForm.note.trim() || undefined,
+      })
+      push({ tone: 'success', title: 'Incoming transaction recorded', description: r.matched ? 'The transaction was matched to a pending claim automatically.' : 'The transaction is available for future matching.' })
+      setCreateOpen(false)
+      setCreateForm({ provider: 'mpesa', reference: '', amount: '', paid_at: new Date().toISOString().slice(0, 16), recipient: '', note: '' })
+      await load()
+    } catch (e) {
+      push({ tone: 'error', title: 'Transaction not saved', description: e instanceof Error ? e.message : 'The server rejected the transaction.' })
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  async function matchSelected() {
+    if (!matchId) return
+    setMatching(true)
+    try {
+      const r = await financeApi.matchTransaction(matchId)
+      push({ tone: 'success', title: 'Matching checked', description: r.matched ? 'The transaction was matched to the pending claim.' : 'No matching pending claim was found for this transaction.' })
+      setMatchOpen(false)
+      setMatchId(null)
+      await load()
+    } catch (e) {
+      push({ tone: 'error', title: 'Matching failed', description: e instanceof Error ? e.message : 'The server could not match this transaction.' })
+    } finally {
+      setMatching(false)
+    }
+  }
+
+  const filtered = useMemo(() => {
+    return transactions.filter((t) => {
+      if (query && !t.reference.toLowerCase().includes(query.toLowerCase())) return false
+      if (provider && t.provider !== provider) return false
+      if (status && t.status !== status) return false
+      if (receivedOn && (!t.paid_at || t.paid_at.slice(0, 10) !== receivedOn)) return false
+      return true
+    })
+  }, [transactions, query, provider, status, receivedOn])
+
+  const pendingClaims = useMemo(() => {
+    return claims.filter((c) => c.status === 'pending' || c.status === 'awaiting_reconciliation')
+  }, [claims])
+
+  const statusColors: Record<string, string> = {
+    available: 'text-brand-700',
+    claimed: 'text-amber-700',
+    matched: 'text-green-700',
+    consumed: 'text-green-700',
+    reversed: 'text-danger',
+    disputed: 'text-danger',
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Incoming Transactions"
+        description="Payments the club received independently, before they are matched to members."
+        breadcrumbs={[{ label: 'Admin', to: '/admin' }, { label: 'Finance', to: '/admin/financial' }, { label: 'Incoming Transactions' }]}
+        actions={
+          <Button size="sm" iconLeft={<Plus className="h-3.5 w-3.5" />} onClick={() => openCreate()}>
+            Record incoming transaction
+          </Button>
+        }
+      />
+
+      <Card className="mt-4">
+        <CardHeader title="Transaction register" description="Search by transaction ID, provider, date and status." />
+        <div className="p-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Field label="Transaction ID / reference">
+              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ABC123456XYZ" />
+            </Field>
+            <div className="w-px h-8 bg-line" />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Field label="Provider">
+                <Select value={provider} onChange={(e) => setProvider(e.target.value)}>
+                  <option value="">All channels</option>
+                  {providers.map((p) => (
+                    <option key={p.id} value={p.id}>{p.label}</option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Date received">
+                <Input type="date" value={receivedOn} onChange={(e) => setReceivedOn(e.target.value)} />
+              </Field>
+              <Field label="Status">
+                <Select value={status} onChange={(e) => setStatus(e.target.value)}>
+                  <option value="">All statuses</option>
+                  <option value="available">Available</option>
+                  <option value="claimed">Claimed</option>
+                  <option value="consumed">Consumed</option>
+                  <option value="reversed">Reversed</option>
+                  <option value="disputed">Disputed</option>
+                </Select>
+              </Field>
+            </div>
+          </div>
+        </div>
+
+        {loading && !transactions.length && !error ? (
+          <div className="p-5 text-center text-[0.8125rem] text-ink-400">Loading the transaction register…</div>
+        ) : error ? (
+          <div className="p-5">
+            <EmptyState
+              title="Transaction register unavailable"
+              description={error}
+              action={<Button variant="outline" size="sm" onClick={() => void load()}>Retry</Button>}
+            />
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              title="No incoming transactions yet"
+              description="Record a transaction received by the club without identifying the sender."
+              action={<Button size="sm" iconLeft={<Plus className="h-3.5 w-3.5" />} onClick={() => openCreate()}>Record incoming transaction</Button>}
+            />
+          </div>
+        ) : (
+          <TableWrap>
+            <THead>
+              <TR>
+                <TH>Reference</TH>
+                <TH>Provider</TH>
+                <TH>Amount</TH>
+                <TH>Date</TH>
+                <TH>Status</TH>
+                <TH>Matched member</TH>
+                <TH className="text-right">Actions</TH>
+              </TR>
+            </THead>
+            <TBody>
+              {filtered.map((t) => (
+                <TR key={t.id}>
+                  <TD className="font-mono text-ink-900">{t.reference}</TD>
+                  <TD>
+                    <span className="text-[0.75rem]">{t.provider_label ?? t.provider}</span>
+                  </TD>
+                  <TD className="tabular font-semibold">{currency(t.amount)}</TD>
+                  <TD className="text-ink-500">{t.paid_at ? formatDate(t.paid_at) : '—'}</TD>
+                  <TD>
+                    {t.status === 'available' && (
+                      <span className={cn('inline-flex items-center gap-1 text-[0.75rem]', statusColors[t.status])}>
+                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Available
+                      </span>
+                    )}
+                    {t.status === 'claimed' && (
+                      <span className={cn('inline-flex items-center gap-1 text-[0.75rem]', statusColors[t.status])}>
+                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Claimed
+                      </span>
+                    )}
+                    {t.status === 'consumed' && (
+                      <span className={cn('inline-flex items-center gap-1 text-[0.75rem]', statusColors[t.status])}>
+                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Consumed
+                      </span>
+                    )}
+                    {t.status === 'reversed' && (
+                      <span className={cn('inline-flex items-center gap-1 text-[0.75rem]', statusColors[t.status])}>
+                        <X className="h-3.5 w-3.5" aria-hidden /> Reversed
+                      </span>
+                    )}
+                    {t.status === 'disputed' && (
+                      <span className={cn('inline-flex items-center gap-1 text-[0.75rem]', statusColors[t.status])}>
+                        <X className="h-3.5 w-3.5" aria-hidden /> Disputed
+                      </span>
+                    )}
+                  </TD>
+                  <TD className="text-ink-600">
+                    {t.member
+                      ? `${t.member.name}${t.member.member_number ? ` · ${t.member.member_number}` : ''}`
+                      : '—'}
+                  </TD>
+                  <TD className="text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      {(t.status === 'available' || t.status === 'claimed') && (
+                        <Button variant="outline" size="sm" onClick={() => { setMatchId(t.id); setMatchOpen(true) }}>
+                          Match to claim
+                        </Button>
+                      )}
+                      {t.status !== 'available' && (
+                        <Button variant="ghost" size="sm" disabled>Matched</Button>
+                      )}
+                    </div>
+                  </TD>
+                </TR>
+              ))}
+            </TBody>
+          </TableWrap>
+        )}
+      </Card>
+
+      <Card className="mt-4">
+        <CardHeader
+          title="Member payment claims"
+          description="Transaction IDs members have submitted. Pending claims wait for the money to arrive; verified claims have activated Premium."
+          action={
+            <div className="flex items-center gap-2">
+              <Badge tone="amber">{pendingClaims.length} pending</Badge>
+              <Select value={claimStatus} onChange={(e) => setClaimStatus(e.target.value)} aria-label="Filter claims by status">
+                <option value="">All claims</option>
+                <option value="pending">Pending</option>
+                <option value="verified">Verified</option>
+                <option value="rejected">Rejected</option>
+              </Select>
+            </div>
+          }
+        />
+        {claims.length === 0 ? (
+          <div className="p-5 text-center text-[0.8125rem] text-ink-400">
+            No member claims recorded yet. A member claim appears here once a transaction ID is submitted on the Premium page.
+          </div>
+        ) : (
+          <TableWrap>
+            <THead>
+              <TR>
+                <TH>Member</TH>
+                <TH>Reference</TH>
+                <TH>Provider</TH>
+                <TH>Amount</TH>
+                <TH>Submitted</TH>
+                <TH>Status</TH>
+                <TH className="text-right">Actions</TH>
+              </TR>
+            </THead>
+            <TBody>
+              {claims.map((c) => (
+                <TR key={c.id}>
+                  <TD className="font-medium text-ink-900">{c.member?.name ?? '—'}</TD>
+                  <TD className="font-mono text-ink-900">{c.reference ?? '—'}</TD>
+                  <TD className="text-ink-500">{c.provider_label ?? c.provider ?? '—'}</TD>
+                  <TD className="tabular">{currency(c.amount)}</TD>
+                  <TD className="text-ink-500">{c.submitted_at ? formatDate(c.submitted_at) : '—'}</TD>
+                  <TD>
+                    <Badge
+                      tone={
+                        c.status === 'verified' || c.status === 'approved'
+                          ? 'green'
+                          : c.status === 'rejected'
+                            ? 'red'
+                            : 'amber'
+                      }
+                    >
+                      {c.status === 'verified' || c.status === 'approved'
+                        ? 'Verified'
+                        : c.status === 'rejected'
+                          ? 'Rejected'
+                          : 'Pending'}
+                    </Badge>
+                  </TD>
+                  <TD className="text-right">
+                    <Button variant="outline" size="sm" disabled>Claim detail</Button>
+                  </TD>
+                </TR>
+              ))}
+            </TBody>
+          </TableWrap>
+        )}
+      </Card>
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent
+          title="Record incoming transaction"
+          description="Record a payment the club received independently. Do not enter a member name — the transaction is matched to a member later when they submit the same reference."
+          footer={
+            <>
+              <Button variant="outline" size="sm" onClick={() => setCreateOpen(false)}>Cancel</Button>
+              <Button size="sm" loading={creating} onClick={() => void saveCreate()}>Record transaction</Button>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <Field label="Transaction ID / reference" htmlFor="tx-ref" required error={createErrors.reference}>
+              <Input id="tx-ref" value={createForm.reference} onChange={(e) => setCreateForm({ ...createForm, reference: e.target.value })} placeholder="ABC123456XYZ" />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Amount received (TZS)" htmlFor="tx-amount" required error={createErrors.amount}>
+                <Input id="tx-amount" type="number" min={1} value={createForm.amount} onChange={(e) => setCreateForm({ ...createForm, amount: e.target.value })} />
+              </Field>
+              <Field label="Provider" required error={createErrors.provider}>
+                <Select id="tx-provider" value={createForm.provider} onChange={(e) => setCreateForm({ ...createForm, provider: e.target.value })}>
+                  {providers.map((p) => (
+                    <option key={p.id} value={p.id}>{p.label}</option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Date and time received" htmlFor="tx-paid" required error={createErrors.paid_at}>
+                <Input id="tx-paid" type="datetime-local" value={createForm.paid_at} onChange={(e) => setCreateForm({ ...createForm, paid_at: e.target.value })} />
+              </Field>
+              <Field label="Payment provider note" hint="Channel-specific note, if applicable.">
+                <Input value={createForm.provider === 'mpesa' ? 'M-Pesa' : createForm.provider === 'mixx' ? 'Mixx by Yas' : ''} readOnly className="bg-ink-50" />
+              </Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Recipient (optional)">
+                <Input id="tx-recipient" value={createForm.recipient} onChange={(e) => setCreateForm({ ...createForm, recipient: e.target.value })} placeholder="Account name on the receipt" />
+              </Field>
+              <Field label="Notes (optional)">
+                <Input id="tx-note" value={createForm.note} onChange={(e) => setCreateForm({ ...createForm, note: e.target.value })} placeholder="Internal note" />
+              </Field>
+            </div>
+            <p className="text-[0.75rem] leading-5 text-ink-500">
+              There is no required member selection here. The Treasurer records the transaction; the member matches it later by submitting the same reference on the Premium subscription page.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={matchOpen}
+        onOpenChange={setMatchOpen}
+        title="Match this transaction now?"
+        description={matchId
+          ? `This will attempt to match reference ${transactions.find((t) => t.id === matchId)?.reference ?? '…'} to a pending member claim. If the amount, provider and status are correct, the member's Premium subscription will be activated automatically.`
+          : ''}
+        confirmLabel="Match transaction"
+        onConfirm={() => void matchSelected()}
+      />
     </>
   )
 }

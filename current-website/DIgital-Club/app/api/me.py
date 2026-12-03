@@ -68,8 +68,6 @@ def capabilities_for(user):
                 'member.teams.write',
             ]
         )
-    if user.role == 'quizmaster':
-        capabilities.append('quizmaster.author')
     if user.role == 'admin':
         capabilities.append('admin.panel')
     return capabilities
@@ -103,7 +101,7 @@ def build_me_payload(user):
             'full_name': (member.full_name if member else '') or user.email.split('@')[0],
             'email': user.email,
             'username': username_for_user(user),
-            'role': user.role,
+            'role': 'student' if user.role == 'quizmaster' else user.role,
             'status': account_status(user),
             'is_super_admin': bool(getattr(user, 'is_super_admin', False)),
             'avatar': member_avatar(member) if member else None,

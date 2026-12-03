@@ -40,9 +40,61 @@ from app.services.reconciliation import PaymentError, approve_claim, reject_clai
 from app.time_utils import app_now_naive, utc_now
 
 ADMIN_ONLY = api_role_required('admin')
-# Roles an administrator can assign from the member directory. Administrator
-# promotion and demotion stay on the dedicated Jinja routes.
-MEMBER_ROLES = ('student', 'quizmaster')
+
+# Valid administrative positions offered for appointment. These mirror the
+# club's LeadershipAppointment position vocabulary in app.leadership.POSITIONS.
+ADMIN_POSITIONS = (
+    'chairperson',
+    'vice_chairperson',
+    'secretary',
+    'treasurer',
+    'project_manager',
+    'communication_branding',
+    'coordination_officer',
+    'event_planner',
+)
+
+
+def _admin_payload(user):
+    """An administrator record for the Admins section.
+
+    Includes the active LeadershipAppointment (if any), the effective
+    permission set, and the member's identity and access status.
+    """
+    from app.leadership import active_appointment, permissions_for, position_label
+
+    member = user.member
+    appointment = active_appointment(user)
+    payload = {
+        'user_id': user.id,
+        'email': user.email,
+        'display_name': member.full_name if member else None,
+        'course': member.course if member else None,
+        'year': member.year if member else None,
+        'student_status': member.status if member else None,
+        'is_approved': bool(user.is_approved),
+        'is_active': bool(user.is_active_account),
+        'is_super_admin': bool(user.is_super_admin),
+        'member_number': member.member_id_number if member else None,
+        'avatar_url': profile_avatar_url(member.profile_image) if member else None,
+        'avatar': member_avatar(member) if member else None,
+        'registered_at': iso(user.created_at),
+    }
+    if appointment is not None:
+        payload['position'] = appointment.position
+        payload['position_label'] = position_label(appointment.position)
+        payload['permissions'] = sorted(permissions_for(user))
+        payload['appointed_at'] = iso(appointment.appointed_at)
+        payload['appointed_by'] = appointment.appointed_by
+        payload['note'] = appointment.note
+    else:
+        payload['position'] = None
+        payload['position_label'] = None
+        payload['permissions'] = sorted(permissions_for(user))
+        payload['appointed_at'] = None
+        payload['appointed_by'] = None
+        payload['note'] = None
+    return payload
 
 
 def _not_found(what):
@@ -58,8 +110,18 @@ def _choice(name, allowed):
 
 
 def _account_payload(user):
-    """One account row: identity, role and approval state."""
+    """One account row: identity, role and approval state.
+
+    The ``role`` field reflects the account's administrative level: ``admin``
+    for appointed or bootstrap administrators, ``student`` for ordinary
+    members. The legacy ``quizmaster`` value is folded back to ``student``
+    here so the member directory no longer exposes a separate quizmaster
+    account type.
+    """
     member = user.member
+    role = user.role
+    if role == 'quizmaster':
+        role = 'student'
     return {
         'user_id': user.id,
         'member_id': member.id if member else None,
@@ -68,7 +130,7 @@ def _account_payload(user):
         'course': member.course if member else None,
         'year': member.year if member else None,
         'student_status': member.status if member else None,
-        'role': user.role,
+        'role': role,
         'is_approved': bool(user.is_approved),
         'is_active': bool(user.is_active_account),
         'is_super_admin': bool(user.is_super_admin),
@@ -190,7 +252,7 @@ def admin_dashboard():
 def admin_members():
     paging = get_pagination(max_per_page=100)
     approval = _choice('approval', ('any', 'approved', 'pending'))
-    role = _choice('role', ('any', 'student', 'quizmaster', 'admin'))
+    role = _choice('role', ('any', 'student', 'admin'))
     account_state = _choice('account', ('any', 'active', 'deactivated'))
     student_status = _choice('status', ('any', 'student', 'alumni'))
 
@@ -269,12 +331,15 @@ def admin_member_detail(user_id):
 @rate_limit('admin_write')
 @ADMIN_ONLY
 def admin_member_update(user_id):
-    """Change a member's role or access, mirroring the Jinja admin rules.
+    """Change a member's access (suspend or restore sign-in).
+
+    Role and administrative access changes are handled by the Admins area
+    (``/admin/admins``), which uses LeadershipAppointment instead of the
+    legacy ``student``/``quizmaster`` role column.
 
     Access changes require the acting administrator's own password, exactly as
     ``/admin/members/<id>/toggle-active`` does. Super administrators and the
-    acting account itself are protected, and an admin role cannot be changed
-    from here.
+    acting account itself are protected.
     """
     user = User.query.get(user_id)
     if user is None:
@@ -282,10 +347,10 @@ def admin_member_update(user_id):
 
     payload = get_optional_json()
     if not payload:
-        raise ValidationError({'body': 'Provide a role or an access change.'})
+        raise ValidationError({'body': 'Provide an access change.'})
     if user.id == current_user.id:
         raise ApiError(
-            'You cannot change your own role or access.',
+            'You cannot change your own access.',
             status=409,
             code='CANNOT_MODIFY_SELF',
         )
@@ -297,20 +362,6 @@ def admin_member_update(user_id):
         )
 
     changed = False
-    if 'role' in payload:
-        role = payload['role']
-        if role not in MEMBER_ROLES:
-            raise ValidationError({'role': 'Choose student or quizmaster.'})
-        if user.role == 'admin':
-            raise ApiError(
-                'An administrator role cannot be changed here.',
-                status=409,
-                code='ADMIN_ROLE_IMMUTABLE',
-            )
-        if user.role != role:
-            user.role = role
-            changed = True
-
     if 'is_active' in payload:
         active = payload['is_active']
         if not isinstance(active, bool):
@@ -356,6 +407,306 @@ def admin_approvals():
             meta={'pagination': pagination_meta(paging, total)},
         )
     )
+
+
+# ---------------------------------------------------------------------------
+# Administrative users (Admins section)
+# ---------------------------------------------------------------------------
+
+@api_bp.route('/admin/admins', methods=['GET'])
+@json_endpoint
+@rate_limit('admin_read')
+@ADMIN_ONLY
+def admin_admins():
+    """List existing administrators with their leadership appointment and
+    effective permission set.
+
+    Every listed account has ``role == 'admin'``. Appointed administrators
+    also carry an active ``LeadershipAppointment`` that gives their specific
+    role and permissions; bootstrap administrators (no appointment yet)
+    retain the legacy full-access fallback.
+    """
+    from app.leadership import permissions_for
+
+    paging = get_pagination(max_per_page=100)
+    query = _account_query().filter(User.role == 'admin')
+    total = query.count()
+    users = (
+        query.order_by(User.created_at.desc(), User.id.desc())
+        .offset(paging['offset'])
+        .limit(paging['per_page'])
+        .all()
+    )
+    return no_store(
+        success(
+            [_admin_payload(user) for user in users],
+            meta={'pagination': pagination_meta(paging, total)},
+        )
+    )
+
+
+@api_bp.route('/admin/admins/<int:user_id>', methods=['GET'])
+@json_endpoint
+@rate_limit('admin_read')
+@ADMIN_ONLY
+def admin_admin_detail(user_id):
+    """One administrator's record, including their appointment and permissions."""
+    user = User.query.get(user_id)
+    if user is None or user.role != 'admin':
+        _not_found('administrator')
+    return no_store(success(_admin_payload(user)))
+
+
+@api_bp.route('/admin/admins/<int:user_id>/appoint', methods=['POST'])
+@json_endpoint
+@rate_limit('admin_write')
+@ADMIN_ONLY
+def admin_appoint(user_id):
+    """Promote an existing member to an administrator with a chosen role.
+
+    The member account is reused: no new identity, no new registration, no
+    duplicate profile. Only an administrator who is already authorised to
+    manage leadership may appoint, and a member who is already an
+    administrator cannot be appointed again.
+    """
+    from app.leadership import (
+        active_appointment,
+        can_manage_leadership,
+        is_bootstrap_admin,
+        permissions_for,
+        position_label,
+        record_audit,
+    )
+
+    user = User.query.get(user_id)
+    if user is None:
+        _not_found('account')
+    if user.role == 'admin':
+        raise ApiError(
+            'That member is already an administrator.',
+            status=409,
+            code='ALREADY_ADMIN',
+        )
+    if user.is_super_admin:
+        raise ApiError(
+            'The platform owner account is not appointed through this interface.',
+            status=409,
+            code='PROTECTED_ACCOUNT',
+        )
+    if not can_manage_leadership(current_user) and not is_bootstrap_admin(current_user):
+        raise ApiError(
+            'You are not authorised to appoint administrators.',
+            status=403,
+            code='FORBIDDEN',
+        )
+    if user.id == current_user.id:
+        raise ApiError(
+            'You cannot appoint yourself.',
+            status=409,
+            code='CANNOT_APPOINT_SELF',
+        )
+
+    payload = get_optional_json()
+    if not payload:
+        raise ValidationError({'body': 'Choose a role for this appointment.'})
+    position = get_string(payload, 'position', max_length=40)
+    if position not in ADMIN_POSITIONS:
+        raise ValidationError(
+            {'position': f"Choose one of: {', '.join(ADMIN_POSITIONS)}."}
+        )
+
+    existing = active_appointment(user)
+    if existing is not None:
+        existing.status = 'ended'
+        existing.ended_at = db.func.now()
+        existing.ended_by = current_user.id
+
+    appointment = LeadershipAppointment(
+        user_id=user.id,
+        position=position,
+        status='active',
+        appointed_by=current_user.id,
+        note=get_string(payload, 'note', required=False, max_length=500),
+    )
+    db.session.add(appointment)
+    db.session.flush()
+
+    user.role = 'admin'
+    db.session.flush()
+
+    record_audit(
+        'admin.appoint',
+        'user',
+        user.id,
+        actor=current_user,
+        before={'role': 'student', 'position': existing.position if existing else None},
+        after={'role': 'admin', 'position': position},
+    )
+    db.session.commit()
+    return no_store(
+        success(
+            {
+                **_admin_payload(user),
+                'appointment_id': appointment.id,
+                'appointed_by': current_user.id,
+                'appointed_at': iso(appointment.appointed_at),
+                'note': appointment.note,
+            }
+        )
+    )
+
+
+@api_bp.route('/admin/admins/<int:user_id>/role', methods=['PATCH'])
+@json_endpoint
+@rate_limit('admin_write')
+@ADMIN_ONLY
+def admin_change_role(user_id):
+    """Change an appointed administrator's role.
+
+    The member account, identity, credentials and history are untouched; only
+    the active LeadershipAppointment position changes and the permission set
+    is recomputed from it.
+    """
+    from app.leadership import (
+        active_appointment,
+        can_manage_leadership,
+        is_bootstrap_admin,
+        permissions_for,
+        position_label,
+        record_audit,
+    )
+
+    user = User.query.get(user_id)
+    if user is None or user.role != 'admin':
+        _not_found('administrator')
+    if user.is_super_admin:
+        raise ApiError(
+            'The platform owner account is not edited through this interface.',
+            status=409,
+            code='PROTECTED_ACCOUNT',
+        )
+    if not can_manage_leadership(current_user) and not is_bootstrap_admin(current_user):
+        raise ApiError(
+            'You are not authorised to change administrative roles.',
+            status=403,
+            code='FORBIDDEN',
+        )
+    if user.id == current_user.id:
+        raise ApiError(
+            'You cannot change your own role.',
+            status=409,
+            code='CANNOT_MODIFY_SELF',
+        )
+
+    appointment = active_appointment(user)
+    if appointment is None:
+        raise ApiError(
+            'This administrator has no specific role assignment yet (legacy full access). '
+            'Revoke and re-appoint with a role, or appoint a position for this account.',
+            status=409,
+            code='NO_ROLE_ASSIGNMENT',
+        )
+
+    payload = get_optional_json()
+    if not payload:
+        raise ValidationError({'body': 'Choose a new role for this administrator.'})
+    position = get_string(payload, 'position', max_length=40)
+    if position not in ADMIN_POSITIONS:
+        raise ValidationError(
+            {'position': f"Choose one of: {', '.join(ADMIN_POSITIONS)}."}
+        )
+    if position == appointment.position:
+        return no_store(success(_admin_payload(user)))
+
+    previous = appointment.position
+    appointment.position = position
+    record_audit(
+        'admin.change_role',
+        'user',
+        user.id,
+        actor=current_user,
+        before={'role': 'admin', 'position': previous},
+        after={'role': 'admin', 'position': position},
+    )
+    db.session.commit()
+    return no_store(success(_admin_payload(user)))
+
+
+@api_bp.route('/admin/admins/<int:user_id>/revoke', methods=['POST'])
+@json_endpoint
+@rate_limit('admin_write')
+@ADMIN_ONLY
+def admin_revoke(user_id):
+    """Revoke an administrator's access.
+
+    The member remains a registered member with their credentials, profile and
+    history intact. Only their active LeadershipAppointment is ended (if any)
+    and their account role is returned to ``student``.
+    """
+    from app.leadership import (
+        active_appointment,
+        can_manage_leadership,
+        is_bootstrap_admin,
+        permissions_for,
+        record_audit,
+    )
+
+    user = User.query.get(user_id)
+    if user is None or user.role != 'admin':
+        _not_found('administrator')
+    if user.is_super_admin:
+        raise ApiError(
+            'The platform owner account cannot be revoked through this interface.',
+            status=409,
+            code='PROTECTED_ACCOUNT',
+        )
+    if not can_manage_leadership(current_user) and not is_bootstrap_admin(current_user):
+        raise ApiError(
+            'You are not authorised to revoke administrative access.',
+            status=403,
+            code='FORBIDDEN',
+        )
+    if user.id == current_user.id:
+        raise ApiError(
+            'You cannot revoke your own administrative access.',
+            status=409,
+            code='CANNOT_REVOKE_SELF',
+        )
+
+    # Safeguard: never leave the platform with no administrator.
+    remaining = (
+        User.query
+        .filter(User.role == 'admin')
+        .filter(User.id != user.id)
+        .count()
+    )
+    if remaining == 0:
+        raise ApiError(
+            'This is the last administrator. Revoking this account would leave the '
+            'platform with no administrator. Keep at least one administrator and try again.',
+            status=409,
+            code='LAST_ADMINISTRATION',
+        )
+
+    appointment = active_appointment(user)
+    previous_role = 'admin'
+    previous_position = appointment.position if appointment is not None else None
+    if appointment is not None:
+        appointment.status = 'ended'
+        appointment.ended_at = db.func.now()
+        appointment.ended_by = current_user.id
+    user.role = 'student'
+
+    record_audit(
+        'admin.revoke',
+        'user',
+        user.id,
+        actor=current_user,
+        before={'role': 'admin', 'position': previous_position},
+        after={'role': 'student', 'position': None},
+    )
+    db.session.commit()
+    return no_store(success(_account_payload(user)))
 
 
 # ---------------------------------------------------------------------------

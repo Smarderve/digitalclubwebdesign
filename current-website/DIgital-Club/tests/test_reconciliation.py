@@ -246,6 +246,29 @@ class ReconciliationTest(unittest.TestCase):
                 login_user(user)
             return self.app.view_functions[endpoint]()
 
+    def test_paid_at_string_is_stored_on_the_transaction(self):
+        from datetime import datetime
+
+        transaction, _ = record_received_transaction(
+            self.treasurer,
+            {
+                'provider': 'mixx',
+                'reference': 'MPTIME1',
+                'amount': premium_price(),
+                'currency': 'TZS',
+                'paid_at': '2026-12-03T09:15:00',
+            },
+        )
+        self.assertEqual(transaction.paid_at, datetime(2026, 12, 3, 9, 15))
+
+    def test_empty_register_is_a_valid_answer(self):
+        response = self._call('api_v1.finance_transactions', self.treasurer)
+        self.assertEqual(response.status_code, 200)
+        body = response.get_json()
+        payload = body.get('data', body)
+        self.assertEqual(payload['items'], [])
+        self.assertEqual(payload['total'], 0)
+
     def test_finance_api_rejects_anonymous_and_non_finance_roles(self):
         self.assertEqual(self._call('api_v1.finance_overview').status_code, 401)
         self.assertEqual(self._call('api_v1.finance_overview', self.member.user).status_code, 403)

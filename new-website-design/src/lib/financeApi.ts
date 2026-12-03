@@ -53,7 +53,7 @@ type Page<T> = { items: T[]; total: number; page: number; per_page: number }
 
 export const financeApi = {
   overview: () => apiRequest<FinanceOverview>('/admin/finance/overview'),
-  transactions: (params: { query?: string; provider?: string; status?: string } = {}) => {
+  transactions: (params: { query?: string; provider?: string; status?: string; date?: string } = {}) => {
     const search = new URLSearchParams()
     for (const [key, value] of Object.entries(params)) {
       if (value) search.set(key, value)
@@ -66,9 +66,10 @@ export const financeApi = {
     reference: string
     amount: number
     currency: string
+    paid_at?: string
     recipient?: string
     note?: string
-  }) => apiRequest<{ transaction: FinanceTransaction; matched: boolean }>('/admin/finance/transactions', { method: 'POST', body }),
+  }) => apiRequest<{ transaction: FinanceTransaction; matched: boolean; matched_payment_id: number | null }>('/admin/finance/transactions', { method: 'POST', body }),
   matchTransaction: (id: number) =>
     apiRequest<{ matched: boolean; payment_id: number | null }>(`/admin/finance/transactions/${id}/match`, { method: 'POST' }),
   claims: (params: { status?: string; method?: string } = {}) => {

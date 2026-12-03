@@ -681,7 +681,6 @@ def create_app():
     from app.routes.auth import auth_bp
     from app.routes.admin import admin_bp
     from app.routes.member import member_bp
-    from app.routes.quizmaster import quizmaster_bp
     from app.routes.verification import verification_bp
     from app.routes import election_admin  # noqa: F401
     from app.routes import election_member  # noqa: F401
@@ -690,7 +689,6 @@ def create_app():
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(admin_bp, url_prefix='/admin')
     app.register_blueprint(member_bp, url_prefix='/member')
-    app.register_blueprint(quizmaster_bp, url_prefix='/quizmaster')
     app.register_blueprint(verification_bp)
 
     # JSON API foundation (separate handlers, same app and extensions).

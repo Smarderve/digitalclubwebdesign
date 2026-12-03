@@ -48,7 +48,7 @@ export type DemoUser = {
   id: number
   name: string
   email: string
-  role: 'student' | 'admin' | 'quizmaster'
+  role: 'student' | 'admin'
   course: string
   year: string
   status: 'student' | 'alumni'
@@ -68,7 +68,7 @@ export const demoUsers: DemoUser[] = [
   { id: 6, name: 'Halima Nyoni', email: 'halima.n@student.kiut.ac.tz', role: 'student', course: 'Bachelor of Cybersecurity', year: 'Year 2', status: 'student', approved: true, active: true, joined: '2025-11-02', memberId: 'DC-2026-0016', points: 520 },
   { id: 7, name: 'Elias Mwansa', email: 'elias.m@student.kiut.ac.tz', role: 'student', course: 'Bachelor of Software Engineering', year: 'Year 3', status: 'student', approved: true, active: false, joined: '2025-08-19', memberId: 'DC-2026-0009', points: 310 },
   { id: 8, name: 'Grace Emmanuel', email: 'grace.e@student.kiut.ac.tz', role: 'student', course: 'Bachelor of Information Technology', year: 'Year 2', status: 'student', approved: true, active: true, joined: '2025-10-25', memberId: 'DC-2026-0015', points: 395 },
-  { id: 9, name: 'Samuel Mwita', email: 'samuel.m@student.kiut.ac.tz', role: 'quizmaster', course: 'Bachelor of Computer Science', year: 'Year 3', status: 'student', approved: true, active: true, joined: '2025-08-04', memberId: 'DC-2026-0006', points: 720 },
+  { id: 9, name: 'Samuel Mwita', email: 'samuel.m@student.kiut.ac.tz', role: 'student', course: 'Bachelor of Computer Science', year: 'Year 3', status: 'student', approved: true, active: true, joined: '2025-08-04', memberId: 'DC-2026-0006', points: 720 },
   { id: 10, name: 'Rehema Salum', email: 'rehema.s@student.kiut.ac.tz', role: 'student', course: 'Bachelor of Data Science', year: 'Graduate', status: 'alumni', approved: true, active: true, joined: '2023-09-11', memberId: 'DC-2024-0002', points: 1120 },
   { id: 11, name: 'Ibrahim Kondo', email: 'ibrahim.k@student.kiut.ac.tz', role: 'student', course: 'Bachelor of Computer Science', year: 'Alumni', status: 'alumni', approved: true, active: true, joined: '2022-10-03', memberId: 'DC-2024-0001', points: 980 },
   { id: 12, name: 'Daniel Mushi', email: 'admin@digitalclub.kiut.ac.tz', role: 'admin', course: 'Bachelor of Computer Science', year: 'Year 4', status: 'student', approved: true, active: true, joined: '2024-01-15', memberId: 'DC-2026-0001', points: 0 },
@@ -326,7 +326,7 @@ export type DemoQuiz = {
 export const demoQuizzes: DemoQuiz[] = [
   { id: 1, title: 'React Fundamentals Warmup', topic: 'Components, state and props', field: 'Web Development', status: 'published', duration: 10, questions: 4, closesAt: '2026-11-22T18:00:00', attempts: 48, average: 74, best: 100, description: 'A short warmup on components, props and state. Two attempts are allowed; your best score counts.' },
   { id: 2, title: 'Python Basics Warmup', topic: 'Data types and control flow', field: 'Programming', status: 'published', duration: 15, questions: 12, closesAt: '2026-11-29T18:00:00', attempts: 63, average: 68, best: 100, description: 'Warmup covering Python data types, loops and functions. Open to all members.' },
-  { id: 3, title: 'Networking Essentials', topic: 'IP addressing and protocols', field: 'Networking', status: 'draft', duration: 12, questions: 10, closesAt: '—', attempts: 0, average: 0, best: 0, description: 'Draft warmup awaiting quizmaster review.' },
+  { id: 3, title: 'Networking Essentials', topic: 'IP addressing and protocols', field: 'Networking', status: 'draft', duration: 12, questions: 10, closesAt: '—', attempts: 0, average: 0, best: 0, description: 'Draft warmup awaiting review before publishing.' },
 ]
 
 export const demoQuizQuestions = [

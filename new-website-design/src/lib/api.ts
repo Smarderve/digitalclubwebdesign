@@ -210,7 +210,7 @@ export type MeResponse = {
     full_name: string
     email: string
     username: string
-    role: 'student' | 'quizmaster' | 'admin'
+    role: 'student' | 'admin'
     status: 'approved' | 'pending' | 'inactive'
     is_super_admin: boolean
     avatar?: MemberAvatar | null

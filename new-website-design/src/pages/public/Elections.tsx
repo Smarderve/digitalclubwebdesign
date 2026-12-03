@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarCheck, CheckCircle2, FileCheck2, ShieldCheck, Vote } from '../../components/ui/icons'
-import { LEADERSHIP_STRUCTURE } from '../../data/site'
+
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { ElectionsMasthead } from '../../components/site/mastheads'
 import { Alert, Badge, EmptyState, StatusText } from '../../components/ui'
@@ -90,8 +90,8 @@ export function Elections() {
                 title="No public elections published"
                 description="Election records are created by the club administration. Draft and cancelled elections are not public. When an election is published, its timeline and approved candidates appear here."
                 action={
-                  <ButtonLink to="/leaders" variant="outline" size="sm">
-                    Meet the current leadership
+                  <ButtonLink to="/about" variant="outline" size="sm">
+                    About the club
                   </ButtonLink>
                 }
               />
@@ -102,19 +102,7 @@ export function Elections() {
 
       <section className="section">
         <div className="container-editorial">
-          <SectionHead
-            eyebrow="Leadership structure"
-            title="What members are electing"
-            description="Positions follow the club's leadership structure and are configured per election."
-          />
-          <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
-            {LEADERSHIP_STRUCTURE.map((item) => (
-              <div key={item.title} className="bg-surface p-5">
-                <p className="text-[0.9375rem] font-semibold text-ink-950">{item.title}</p>
-                <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-500">{item.description}</p>
-              </div>
-            ))}
-          </div>
+
         </div>
       </section>
     </>

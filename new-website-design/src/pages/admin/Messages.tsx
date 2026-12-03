@@ -25,7 +25,7 @@ export function AdminMessages() {
     'Expired members': 0,
     'Deactivated accounts': demoUsers.filter((user) => !user.active).length,
     'Event attendees': 86,
-    'Quizmasters': demoUsers.filter((user) => user.role === 'quizmaster').length,
+          'Quizmasters': 0,
   }
 
   return (

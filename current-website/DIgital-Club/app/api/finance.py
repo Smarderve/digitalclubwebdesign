@@ -161,6 +161,9 @@ def finance_transactions():
     status = (request.args.get('status') or '').strip().lower()
     if status:
         query = query.filter(ReceivedTransaction.status == status)
+    received_on = (request.args.get('date') or '').strip()
+    if received_on:
+        query = query.filter(func.date(ReceivedTransaction.paid_at) == received_on)
 
     total = query.count()
     rows = (

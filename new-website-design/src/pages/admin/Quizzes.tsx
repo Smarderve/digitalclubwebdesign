@@ -28,7 +28,6 @@ export function AdminQuizzes() {
           <>
             <ButtonLink to="/admin/quizzes/analytics" variant="outline" size="sm" iconLeft={<BarChart3 className="h-3.5 w-3.5" />}>Analytics</ButtonLink>
             <ButtonLink to="/admin/quizzes/settings" variant="outline" size="sm" iconLeft={<Settings2 className="h-3.5 w-3.5" />}>Settings</ButtonLink>
-            <ButtonLink to="/quizmaster/quizzes/create" size="sm" iconLeft={<Plus className="h-3.5 w-3.5" />}>Create quiz</ButtonLink>
           </>
         }
       />
@@ -112,7 +111,7 @@ export function AdminQuizzes() {
         />
       </Card>
 
-      <p className="mt-3 text-[0.6875rem] leading-5 text-ink-400">Quizmasters create and publish warmups. Administrators keep oversight and can close a quiz at any time.</p>
+      <p className="mt-3 text-[0.6875rem] leading-5 text-ink-400">Warmups are created and published in the quiz builder. Administrators keep oversight and can close a quiz at any time.</p>
       <DemoNotice />
     </>
   )
@@ -147,7 +146,6 @@ export function AdminQuizDetail() {
         badge={<StatusBadge status={status} />}
         actions={
           <>
-            <ButtonLink to={`/quizmaster/quizzes/${quiz.id}/builder`} variant="outline" size="sm">Open builder</ButtonLink>
             <Button size="sm" variant={status === 'closed' ? 'outline' : 'primary'} disabled={status === 'closed'} onClick={() => setClosing(true)}>
               {status === 'closed' ? 'Quiz closed' : 'Close quiz'}
             </Button>
@@ -208,7 +206,7 @@ export function AdminQuizDetail() {
                 ))}
               </ol>
               <div className="border-t border-line px-4 py-3">
-                <p className="text-[0.6875rem] text-ink-400">Editing questions is done from the quiz builder by the quizmaster who owns the quiz.</p>
+                <p className="text-[0.6875rem] text-ink-400">Editing questions is done from the quiz builder by the member who owns the quiz.</p>
               </div>
             </Card>
           ) : null}
@@ -240,7 +238,7 @@ export function AdminQuizDetail() {
                 <Card>
                   <CardHeader title="Integrity" />
                   <p className="px-4 py-3 text-[0.75rem] leading-5 text-ink-500">
-                    Leaving an attempt is recorded. Repeated violations should be reviewed by a quizmaster before points are awarded.
+                    Leaving an attempt is recorded. Repeated violations should be reviewed by an administrator before points are awarded.
                   </p>
                 </Card>
               </div>
@@ -429,7 +427,7 @@ export function AdminQuizSettings() {
           </Card>
 
           <Card>
-            <CardHeader title="Question generation" description="AI-assisted drafting is optional and reviewed by a quizmaster." />
+            <CardHeader title="Question generation" description="AI-assisted drafting is optional and reviewed before publishing." />
             <div className="space-y-4 p-4">
               <Switch
                 checked={aiEnabled}
@@ -472,20 +470,14 @@ export function AdminQuizSettings() {
           <Alert tone="info" title="Changing defaults">
             New settings apply to quizzes created afterwards. Existing quizzes keep the rules they were published with.
           </Alert>
-          <Card>
-            <CardHeader title="Quizmaster" description="Warmups are created by quizmasters." />
-            <div className="px-4 py-3">
-              <p className="text-[0.8125rem] font-medium text-ink-900">Samuel Mwita</p>
-              <p className="text-[0.6875rem] text-ink-400">Quizmaster · 3 quizzes this semester</p>
-              <ButtonLink to="/admin/members" variant="outline" size="xs" className="mt-2">Manage quizmaster roles</ButtonLink>
-            </div>
-          </Card>
+          <Alert tone="info" title="Quiz creation">
+            Warmups are created in the quiz builder. No separate quizmaster role exists; the member who creates a quiz is responsible for it.
+          </Alert>
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-1.5 text-[0.6875rem] text-ink-400">
-        <Sparkles className="h-3 w-3" aria-hidden />
-        AI assistance is a drafting aid only; a human quizmaster is responsible for every published question.
+              <div className="mt-3 flex items-center gap-1.5 text-[0.6875rem] text-ink-400">
+        AI assistance is a drafting aid only; a human member is responsible for every published question.
       </div>
       <DemoNotice />
     </>

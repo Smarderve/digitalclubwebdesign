@@ -16,7 +16,7 @@ import { ApiError } from '../lib/api'
 import { describeFailure } from '../lib/errors'
 import { homeForRole, useAuth } from './AuthContext'
 
-type AccessScope = 'admin' | 'quizmaster' | 'general'
+type AccessScope = 'admin' | 'general'
 
 type DialogState =
   | { kind: 'premium' }

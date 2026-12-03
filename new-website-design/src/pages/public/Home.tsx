@@ -63,7 +63,7 @@ export function Home() {
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
                 <LinkArrow to="/about">Read about the club</LinkArrow>
-                <LinkArrow to="/leaders">Meet the leadership</LinkArrow>
+                <LinkArrow to="/about">About the club</LinkArrow>
               </div>
             </div>
           </div>

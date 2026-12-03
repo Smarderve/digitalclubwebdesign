@@ -13,7 +13,7 @@ Rules enforced here, not in the browser:
 * Repeating a match is idempotent and never activates a second semester.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy.exc import IntegrityError
 
@@ -87,6 +87,23 @@ def record_received_transaction(actor, data):
     if currency != 'TZS':
         raise PaymentError('Only TZS payments are accepted for this plan.')
 
+    paid_at = data.get('paid_at')
+    if isinstance(paid_at, str):
+        paid_at = paid_at.strip()
+        if paid_at:
+            try:
+                paid_at = datetime.fromisoformat(paid_at.replace('Z', '+00:00'))
+            except ValueError:
+                raise PaymentError('Enter a valid date and time received.')
+            if paid_at.tzinfo is not None:
+                paid_at = paid_at.astimezone(timezone.utc).replace(tzinfo=None)
+        else:
+            paid_at = None
+    elif paid_at is not None and not isinstance(paid_at, datetime):
+        raise PaymentError('Enter a valid date and time received.')
+    if paid_at is None:
+        paid_at = app_now_naive()
+
     normalized = normalize_reference(reference)
     existing = ReceivedTransaction.query.filter_by(
         provider=provider, reference_normalized=normalized
@@ -105,7 +122,7 @@ def record_received_transaction(actor, data):
         amount=amount,
         currency=currency,
         recipient=str(data.get('recipient') or '').strip() or None,
-        paid_at=data.get('paid_at'),
+        paid_at=paid_at,
         status='available',
         note=str(data.get('note') or '').strip() or None,
         recorded_by=actor.id,

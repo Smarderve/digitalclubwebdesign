@@ -195,7 +195,7 @@ export function LearnMasthead() {
           <div className="max-w-[640px]">
             <h1 className="mt-3 text-display-lg text-ink-950">The library</h1>
             <p className="mt-4 max-w-[52ch] text-lead text-ink-600">
-              Notes and resources published by quizmasters during club sessions. Everything listed here is released
+              Notes and resources published by club session leaders. Everything listed here is released
               material attached to a published quiz.
             </p>
           </div>

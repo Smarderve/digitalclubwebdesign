@@ -1,14 +1,18 @@
 import { ArrowRight, ArrowUpRight, Award, Handshake } from '../../components/ui/icons'
-import { ABOUT, ACHIEVEMENTS, LEADERSHIP_STRUCTURE, PARTNERS } from '../../data/site'
+import { ABOUT, ACHIEVEMENTS, PARTNERS } from '../../data/site'
 import { JoinBand, LinkArrow, SectionHead } from '../../components/site/primitives'
 import { EditorialFigure, clubMedia } from '../../components/site/hero'
-import { AboutMasthead } from '../../components/site/mastheads'
-import { Accordion } from '../../components/ui/accordion'
+
+
 import { Alert, Badge } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
-import { LeaderCard } from '../../components/site/cards'
+import { Accordion } from '../../components/ui/accordion'
+import { AboutMasthead } from '../../components/site/mastheads'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
+
+
+
 
 const aboutLibrary = clubMedia('/images/club/devfest-group-wide', 'KIUT Digital Club members at a DevFest gathering')
 const aboutWorkshop = clubMedia('/images/club/devfest-steps', 'Club members gathered after a DevFest event')
@@ -22,7 +26,7 @@ const mentorship = [
 
 export function About() {
   const stats = usePublicData(() => publicApi.stats(), [])
-  const leaders = usePublicData(() => publicApi.leaders(), [])
+
   const facts = [
     { label: 'Approved members', value: stats.data ? String(stats.data.members.total) : '—' },
     { label: 'Published projects', value: stats.data ? String(stats.data.projects.published) : '—' },
@@ -195,33 +199,8 @@ export function About() {
             eyebrow="Leadership"
             title="An elected student team"
             description="The club is led by students across an executive board, technical leads and department heads."
-            action={{ label: 'Full leadership', to: '/leaders' }}
           />
-          {leaders.error ? (
-            <Alert tone="warning" title="Leadership could not be loaded" className="mt-6">
-              {leaders.error}
-            </Alert>
-          ) : (
-            <div className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-              {(leaders.data ?? []).slice(0, 4).map((leader) => (
-                <LeaderCard
-                  key={leader.id}
-                  name={leader.name}
-                  position={leader.position}
-                  programme={leader.programme ?? 'Programme not recorded'}
-                  year={leader.year ?? undefined}
-                />
-              ))}
-            </div>
-          )}
-          <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
-            {LEADERSHIP_STRUCTURE.map((item) => (
-              <div key={item.title} className="bg-surface p-4">
-                <p className="text-[0.8125rem] font-semibold text-ink-950">{item.title}</p>
-                <p className="mt-1 text-[0.75rem] leading-5 text-ink-500">{item.description}</p>
-              </div>
-            ))}
-          </div>
+
         </div>
       </section>
 

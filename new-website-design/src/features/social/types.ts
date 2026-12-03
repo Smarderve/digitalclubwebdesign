@@ -35,7 +35,7 @@ export type MemberProfile = {
   year: string
   joined: string
   points: number
-  role: 'member' | 'admin' | 'quizmaster'
+  role: 'member' | 'admin'
   status: 'student' | 'alumni'
   /** Inactive demo accounts are treated as suspended by the service layer. */
   suspended: boolean

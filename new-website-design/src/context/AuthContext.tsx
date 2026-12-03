@@ -16,7 +16,7 @@ import type { Gender, MemberAvatar } from '../lib/avatar'
  * the same rules with its own decorators.
  */
 
-export type Role = 'member' | 'admin' | 'quizmaster'
+export type Role = 'member' | 'admin'
 
 export type AuthUser = {
   name: string
@@ -63,9 +63,9 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-function toRole(role: MeResponse['user']['role']): Role {
+function toRole(role: string): Role {
   if (role === 'admin') return 'admin'
-  if (role === 'quizmaster') return 'quizmaster'
+  if (role === 'quizmaster') return 'member'
   return 'member'
 }
 
@@ -249,7 +249,6 @@ export function useAuth() {
 
 export function homeForRole(role: Role) {
   if (role === 'admin') return '/admin'
-  if (role === 'quizmaster') return '/quizmaster'
   return '/member'
 }
 

@@ -211,15 +211,14 @@ export function AdminSettings() {
                 <div className="p-4">
                   <DetailList
                     items={[
-                      { label: 'Administrators', value: '1 active' },
-                      { label: 'Quizmasters', value: '1 active' },
+                      { label: 'Administrators', value: 'Managed in the members directory' },
                       { label: 'Session timeout', value: '30 minutes of inactivity' },
                       { label: 'Two-factor authentication', value: <span className="text-warning">Recommended</span> },
                       { label: 'Audit log retention', value: '12 months' },
                     ]}
                   />
                   <p className="mt-3 text-[0.75rem] leading-5 text-ink-500">
-                    Administrator accounts are managed in the members directory. Grant the quizmaster role there rather than here.
+                    Administrator access is granted from the members directory and managed in the Admins section. Each administrator is assigned an explicit leadership role.
                   </p>
                 </div>
               </Card>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, GraduationCap, Search, UserRound, Users } from '../../components/ui/icons'
+import { ArrowUpRight, Award, GraduationCap, Search, UserRound, Users } from '../../components/ui/icons'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { DirectoryMasthead, MembersMasthead } from '../../components/site/mastheads'
 import { Alert, Badge, EmptyState } from '../../components/ui'
@@ -34,7 +34,7 @@ function MemberCard({ member }: { member: PublicMember }) {
 
 export function Members() {
   const stats = usePublicData(() => publicApi.stats(), [])
-  const leaders = usePublicData(() => publicApi.leaders(), [])
+
   const byCourse = usePublicData(() => publicApi.members({ per_page: 50 }), [])
   const courseCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -60,7 +60,7 @@ export function Members() {
             {[
               { title: 'Students', to: '/students', icon: GraduationCap, text: 'Current KIUT students across computing programmes and years of study.' },
               { title: 'Alumni', to: '/alumni', text: 'Graduates who remain connected to the club and its mentorship network.' },
-              { title: 'Leadership', to: '/leaders', icon: Users, text: 'The elected executive board, technical leads and department heads.' },
+              { title: 'Leadership roles', to: '/about', icon: Award, text: 'The club\'s leadership structure and how roles are assigned.' },
             ].map((item) => {
               const Icon = item.icon ?? UserRound
               return (
@@ -128,23 +128,7 @@ export function Members() {
 
       <section className="section">
         <div className="container-editorial">
-          <SectionHead
-            eyebrow="Current leadership"
-            title="The people leading the community"
-            description="Leadership profiles are published on the club's leadership page, with names and roles preserved."
-            action={{ label: 'All leadership', to: '/leaders' }}
-          />
-          <div className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {(leaders.data ?? []).slice(0, 4).map((leader) => (
-              <LeaderCard
-                key={leader.id}
-                name={leader.name}
-                position={leader.position}
-                programme={leader.programme ?? 'Programme not recorded'}
-                year={leader.year ?? undefined}
-              />
-            ))}
-          </div>
+
         </div>
       </section>
 

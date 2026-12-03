@@ -217,7 +217,7 @@ export function MemberElections() {
         <p className="mt-1.5 text-[0.75rem] leading-6 text-ink-500">
           One ballot per eligible member; votes cannot be changed once submitted.
         </p>
-        <Link to="/leaders" className="mt-2 inline-flex items-center gap-1 text-[0.75rem] font-medium text-brand-800 hover:underline">
+        <Link to="/about" className="mt-2 inline-flex items-center gap-1 text-[0.75rem] font-medium text-brand-800 hover:underline">
           About club leadership
           <ArrowRight className="h-3 w-3" aria-hidden />
         </Link>

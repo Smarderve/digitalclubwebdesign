@@ -31,7 +31,7 @@ export function GlobalSearch({
 }: {
   nav: NavSection[]
   areaLabel: string
-  areaTone: 'member' | 'admin' | 'quizmaster'
+  areaTone: 'member' | 'admin'
   settingsTo: string
 }) {
   const [open, setOpen] = useState(false)

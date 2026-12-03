@@ -19,8 +19,18 @@ from app.api.ratelimit import rate_limit
 from app.api.responses import no_store, success
 
 ROLE_ADMIN = 'admin'
-ROLE_QUIZMASTER = 'quizmaster'
 ROLE_MEMBER = 'student'
+
+
+def _effective_role(user):
+    """Return the role used for access decisions.
+
+    The legacy ``quizmaster`` account type is folded back to ``student`` so the
+    member area and member-level APIs remain reachable for those accounts after
+    the quizmaster role is removed.
+    """
+    role = getattr(user, 'role', None)
+    return 'student' if role == 'quizmaster' else role
 
 
 def api_login_required(view):
@@ -44,8 +54,9 @@ def api_login_required(view):
 def api_role_required(*roles):
     """Return 401 when anonymous, 403 when the role is not allowed.
 
-    The role strings are the ones the database already stores
-    (``student``/``quizmaster``/``admin``); a super admin is an ``admin``.
+    Legacy ``quizmaster`` accounts are treated as ``student`` here so they
+    continue to reach member-level endpoints after the quizmaster role is
+    removed; every write endpoint still enforces its own, more specific rules.
     """
 
     allowed = tuple(roles)
@@ -59,7 +70,7 @@ def api_role_required(*roles):
                 return error('AUTH_REQUIRED', 'Authentication is required.', 401)
             if not getattr(current_user, 'is_active_account', True):
                 return error('ACCOUNT_INACTIVE', 'This account is not active.', 403)
-            if current_user.role not in allowed:
+            if _effective_role(current_user) not in allowed:
                 return error(
                     'FORBIDDEN',
                     'You do not have permission to perform this action.',

@@ -366,7 +366,7 @@ export function AppShell({
 }: {
   nav: NavSection[]
   areaLabel: string
-  areaTone?: 'member' | 'admin' | 'quizmaster'
+  areaTone?: 'member' | 'admin'
   homeTo: string
   profileTo: string
   notificationsTo: string

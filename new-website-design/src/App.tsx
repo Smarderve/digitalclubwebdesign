@@ -24,7 +24,6 @@ import { memberApi } from './lib/memberApi'
 import {
   Activity,
   Award,
-  BadgeCheck,
   BarChart3,
   BookOpenCheck,
   CalendarDays,
@@ -59,7 +58,6 @@ import { About } from './pages/public/About'
 import { Projects } from './pages/public/Projects'
 import { Topics } from './pages/public/Topics'
 import { Learn } from './pages/public/Learn'
-import { Leaders } from './pages/public/Leaders'
 import { Events } from './pages/public/Events'
 import { EventDetail } from './pages/public/EventDetail'
 import { EventRsvp } from './pages/public/EventRsvp'
@@ -114,7 +112,6 @@ import { MemberEvents } from './pages/member/Events'
 import { SessionsTimetable, SessionInstructors, SessionReport } from './pages/member/Sessions'
 import { Warmups, WarmupDetail, WarmupTake, WarmupResult, WarmupLeaderboard } from './pages/member/Warmups'
 import { MemberElections, MemberElectionDetail, ElectionApply, ElectionVote, ElectionResults } from './pages/member/Elections'
-import { QuizmasterDashboard, QuizBuilder, CreateQuiz } from './pages/quizmaster/Quizmaster'
 import { AdminDashboard } from './pages/admin/Dashboard'
 import { AdminReports } from './pages/admin/Reports'
 import { AdminMembers, AdminMemberDetail } from './pages/admin/Members'
@@ -124,7 +121,6 @@ import { AdminFinanceDesk } from './pages/admin/FinanceDesk'
 import { AdminFinance, AdminFinancialPeriod, AdminFinancialCategories, AdminFinancialReports } from './pages/admin/Finance'
 import { AdminRewards, AdminTrophies } from './pages/admin/Rewards'
 import { AdminNews } from './pages/admin/News'
-import { AdminLeaders } from './pages/admin/Leaders'
 import { AdminGallery } from './pages/admin/Gallery'
 import { AdminEvents, AdminEventCheckin } from './pages/admin/Events'
 import { AdminEventGallery } from './pages/admin/EventGallery'
@@ -138,6 +134,7 @@ import { AdminTeams, AdminTeamDetail } from './pages/admin/Teams'
 import { AdminMessages, AdminMessageDetail } from './pages/admin/Messages'
 import { AdminNewsletter } from './pages/admin/Newsletter'
 import { AdminSettings, AdminProfile } from './pages/admin/Settings'
+import { Admins, AdminAdminDetail } from './pages/admin/Admins'
 import { KiutbotProvider, KiutbotWidget } from './features/kiutbot'
 
 /* Member navigation: five primary destinations with Settings anchored at the
@@ -189,6 +186,7 @@ const adminNav: NavSection[] = [
     label: 'People',
     items: [
       { label: 'Members', to: '/admin/members', icon: UserRound },
+      { label: 'Admins', to: '/admin/admins', icon: ShieldCheck },
       { label: 'Member IDs', to: '/admin/member-ids', icon: IdCard },
       { label: 'Scan ID', to: '/admin/scan-id', icon: ScanLine },
       { label: 'Reports', to: '/admin/reports', icon: TriangleAlert },
@@ -211,7 +209,6 @@ const adminNav: NavSection[] = [
     label: 'Content',
     items: [
       { label: 'News', to: '/admin/news', icon: Newspaper },
-      { label: 'Leaders', to: '/admin/leaders', icon: BadgeCheck },
       { label: 'Gallery', to: '/admin/gallery', icon: Images },
       { label: 'Projects', to: '/admin/projects', icon: FolderGit2 },
     ],
@@ -231,11 +228,6 @@ const adminNav: NavSection[] = [
     label: 'System',
     items: [{ label: 'Admin profile', to: '/admin/profile', icon: ShieldCheck }],
   },
-]
-
-const quizmasterNav: NavSection[] = [
-  { label: 'Quizmaster', items: [{ label: 'Dashboard', to: '/quizmaster', icon: LayoutDashboard, end: true }, { label: 'Create quiz', to: '/quizmaster/quizzes/create', icon: Sparkles }] },
-  { label: 'Member area', items: [{ label: 'Member dashboard', to: '/member', icon: Gauge }, { label: 'Warmups', to: '/member/quizzes', icon: BookOpenCheck }] },
 ]
 
 function PublicLayout() {
@@ -290,7 +282,7 @@ function RequireRole({ roles, children }: { roles: string[]; children: React.Rea
   const { showRoleDenied } = useAppError()
   const location = useLocation()
   const denied = Boolean(user && !roles.includes(user.role))
-  const scope = roles.includes('admin') ? 'admin' : roles.includes('quizmaster') ? 'quizmaster' : 'general'
+  const scope = roles.includes('admin') ? 'admin' : 'general'
 
   /* A recoverable role mismatch keeps the member's dashboard context: the guard
      returns to their home dashboard and the shared host opens the explanation
@@ -436,21 +428,6 @@ function AdminLayout() {
   )
 }
 
-function QuizmasterLayout() {
-  const unread = useUnreadNotifications()
-  return (
-    <AppShell
-      nav={quizmasterNav}
-      areaLabel="Quizmaster"
-      areaTone="quizmaster"
-      homeTo="/quizmaster"
-      profileTo="/member/profile"
-      notificationsTo="/member/notifications"
-      unread={unread}
-    />
-  )
-}
-
 /* The dashboard route table is shared by the authenticated dashboard and its
    public preview, so the preview can never drift from the real pages. */
 type AppRoute = { index?: boolean; path?: string; element: React.ReactNode }
@@ -521,7 +498,6 @@ const adminRoutes: AppRoute[] = [
   { path: 'rewards/history', element: <AdminRewards /> },
   { path: 'rewards/trophies', element: <AdminTrophies /> },
   { path: 'news', element: <AdminNews /> },
-  { path: 'leaders', element: <AdminLeaders /> },
   { path: 'gallery', element: <AdminGallery /> },
   { path: 'events', element: <AdminEvents /> },
   { path: 'events/:eventId/checkin', element: <AdminEventCheckin /> },
@@ -551,6 +527,8 @@ const adminRoutes: AppRoute[] = [
   { path: 'messages/:batchId', element: <AdminMessageDetail /> },
   { path: 'newsletter', element: <AdminNewsletter /> },
   { path: 'settings', element: <AdminSettings /> },
+  { path: 'admins', element: <Admins /> },
+  { path: 'admins/:id', element: <AdminAdminDetail /> },
   { path: 'profile', element: <AdminProfile /> },
 ]
 
@@ -608,7 +586,6 @@ export function App() {
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/topics" element={<Topics />} />
                 <Route path="/learn" element={<Learn />} />
-                <Route path="/leaders" element={<Leaders />} />
                 <Route path="/members" element={<Members />} />
                 <Route path="/members/:username" element={<MemberProfilePage />} />
                 <Route path="/students" element={<Students />} />
@@ -639,7 +616,7 @@ export function App() {
               <Route
                 path="/member"
                 element={
-                  <RequireRole roles={['member', 'admin', 'quizmaster']}>
+                  <RequireRole roles={['member', 'admin']}>
                     <MemberLayout />
                   </RequireRole>
                 }
@@ -698,19 +675,6 @@ export function App() {
                 }
               >
                 {adminRoutes.map(renderAppRoute)}
-              </Route>
-
-              <Route
-                path="/quizmaster"
-                element={
-                  <RequireRole roles={['quizmaster', 'admin']}>
-                    <QuizmasterLayout />
-                  </RequireRole>
-                }
-              >
-                <Route index element={<QuizmasterDashboard />} />
-                <Route path="quizzes/create" element={<CreateQuiz />} />
-                <Route path="quizzes/:id/builder" element={<QuizBuilder />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
