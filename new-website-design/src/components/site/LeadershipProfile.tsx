@@ -50,7 +50,7 @@ export function LeadershipPortrait({
   className?: string
 }) {
   return (
-    <div className={cn('aspect-[4/5] w-full overflow-hidden bg-ink-100', className)}>
+    <div className={cn('media-zoom aspect-[4/5] w-full overflow-hidden bg-ink-100', className)}>
       {member.portrait ? (
         <img
           src={member.portrait}
@@ -79,10 +79,7 @@ export function LeadershipCard({ member }: { member: LeadershipMember }) {
         aria-haspopup="dialog"
         className="group block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
       >
-        <LeadershipPortrait
-          member={member}
-          className="transition-opacity duration-300 group-hover:opacity-95"
-        />
+        <LeadershipPortrait member={member} />
         <h3 className="mt-4 text-[0.9375rem] font-medium leading-snug text-ink-950 sm:text-[1.0625rem]">
           {member.fullName}
         </h3>
@@ -159,17 +156,26 @@ export function LeadershipGrid({
   members: LeadershipMember[]
   columns?: 'team' | 'executive'
 }) {
+  /* Small teams keep a portrait-sized grid of their own; they are never
+     squeezed into one narrow column of a four-column row. */
+  const layout =
+    members.length === 1
+      ? 'max-w-[280px] grid-cols-1'
+      : members.length === 2
+        ? 'max-w-[660px] grid-cols-2'
+        : columns === 'executive'
+          ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5'
+          : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
+
   return (
-    <ul
-      className={cn(
-        'grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10',
-        columns === 'executive'
-          ? 'lg:grid-cols-3 xl:grid-cols-5'
-          : 'lg:grid-cols-4',
-      )}
-    >
-      {members.map((member) => (
-        <li key={member.id} className="min-w-0">
+    <ul className={cn('mx-auto grid gap-x-5 gap-y-9 sm:gap-x-6 sm:gap-y-10', layout)}>
+      {members.map((member, index) => (
+        <li
+          key={member.id}
+          className="min-w-0"
+          data-reveal
+          style={{ transitionDelay: `${Math.min(index, 5) * 70}ms` }}
+        >
           <LeadershipCard member={member} />
         </li>
       ))}
