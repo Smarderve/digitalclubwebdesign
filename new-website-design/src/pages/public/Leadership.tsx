@@ -1,11 +1,10 @@
 import { JoinBand } from '../../components/site/primitives'
-import { LeadershipGrid, LeadershipPortrait } from '../../components/site/LeadershipProfile'
+import { LeadershipGrid } from '../../components/site/LeadershipProfile'
+import { LeadershipHero } from '../../components/site/LeadershipHero'
 import { LeadershipStructure } from '../../components/site/LeadershipStructure'
 import { cn } from '../../lib/utils'
 import {
-  CHAIRPERSON,
   EXECUTIVE_COMMITTEE,
-  LEADERSHIP_SESSION,
   LEADERSHIP_TEAMS,
   SAMPLE_PORTRAIT_NOTE,
   membersByDepartment,
@@ -34,54 +33,19 @@ function SectionHeading({
 export function Leadership() {
   return (
     <>
-      {/* Editorial introduction: chairperson portrait on the left, title on the right. */}
-      <section className="container-editorial py-10 lg:py-16">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-center lg:gap-16">
-          <figure
-            className="w-full max-w-[420px]"
-            data-reveal
-            data-reveal-kind="image"
-            style={{ transitionDelay: '120ms' }}
-          >
-            {CHAIRPERSON ? <LeadershipPortrait member={CHAIRPERSON} eager /> : null}
-            {CHAIRPERSON && !CHAIRPERSON.portrait ? (
-              <figcaption className="mt-2 text-[0.625rem] leading-5 text-ink-400">
-                Chairperson portrait to be supplied.
-              </figcaption>
-            ) : null}
-          </figure>
+      <LeadershipHero />
 
-          <div className="min-w-0">
-            <h1 className="text-display-lg text-ink-950" data-reveal>
-              Our Leadership Team
-            </h1>
-            <p
-              className="mt-4 max-w-[52ch] text-lead text-ink-600"
-              data-reveal
-              style={{ transitionDelay: '100ms' }}
-            >
-              Meet the people guiding our community, coordinating our initiatives and helping shape the future of
-              technology at KIUT. Academic year {LEADERSHIP_SESSION}.
-            </p>
-            <p
-              className="mt-6 max-w-[52ch] text-[0.6875rem] leading-5 text-ink-400"
-              data-reveal
-              style={{ transitionDelay: '180ms' }}
-            >
-              {SAMPLE_PORTRAIT_NOTE}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Executive committee. */}
-      <section className="section" id="executive-committee">
-        <div className="container-editorial">
+      {/* Executive committee. The hero's cut edge opens into this section. */}
+      <section className="section relative pt-20 sm:pt-24 lg:pt-28" id="executive-committee">
+        <div className="container-editorial relative">
           <div data-reveal>
             <SectionHeading
               title="Executive Committee"
               description="Providing leadership, direction and oversight for KIUT Digital Club."
             />
+            <p className="mx-auto mt-4 max-w-[54ch] text-center text-[0.6875rem] leading-5 text-ink-400">
+              {SAMPLE_PORTRAIT_NOTE}
+            </p>
           </div>
           <div className="mt-12">
             <LeadershipGrid members={EXECUTIVE_COMMITTEE} columns="executive" />

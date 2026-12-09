@@ -1515,3 +1515,95 @@ html[data-motion='reduced'] *::after {
     color-scheme: inherit;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Leadership hero. The photograph is presented twice: a desaturated base and a
+   full-colour copy inside an opening sweep. Linework is drawn once on entry and
+   settles. Reduced motion shows the finished composition at once.
+   --------------------------------------------------------------------------- */
+.lead-parallax {
+  transform: translate3d(0, calc(var(--lead-parallax, 0px) * -1), 0) scale(1.06);
+  will-change: transform;
+}
+
+/* The cut edge is a desktop device. Phones and tablets use a clean band. */
+@media (min-width: 1024px) {
+  .lead-frame {
+    clip-path: url(#leadership-frame-cut);
+  }
+}
+
+/* The graded photograph settles in rather than popping into place. */
+.lead-media-in {
+  animation: lead-media-in 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lead-media-in {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lead-draw {
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  animation: lead-draw 2200ms cubic-bezier(0.4, 0, 0.2, 1) var(--lead-delay, 0ms) forwards;
+}
+
+.lead-node {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lead-node 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--lead-delay, 0ms) forwards;
+}
+
+.lead-rise {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: lead-rise 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--lead-delay, 0ms) forwards;
+}
+
+@keyframes lead-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lead-node {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lead-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead-parallax {
+    transform: none !important;
+  }
+  .lead-media-in {
+    animation: none !important;
+  }
+  .lead-draw {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  .lead-node,
+  .lead-rise {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
