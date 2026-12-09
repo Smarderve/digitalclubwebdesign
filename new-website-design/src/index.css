@@ -910,24 +910,92 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     background-color: rgb(var(--ink-300));
   }
 
-  /* Scroll reveal, driven by the observer in the public layout */
+  /* -----------------------------------------------------------------
+     Scroll reveal system (src/lib/scrollReveal.ts).
+
+     Nothing is hidden until the hook sets `data-reveal-motion="on"`, so the
+     page stays readable when JavaScript fails or motion is reduced. Each
+     element reveals once and then keeps its place.
+
+     type: up (default) | fade | left | right | image | clip | scale
+     ----------------------------------------------------------------- */
   [data-reveal] {
-    opacity: 0;
-    transform: translateY(18px);
     transition:
       opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      clip-path 900ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  [data-reveal='image'],
-  [data-reveal-kind='image'] {
+  html[data-reveal-motion='on'] [data-reveal]:not([data-revealed='true']) {
+    opacity: 0;
+    transform: translateY(18px);
+    will-change: opacity, transform;
+  }
+
+  html[data-reveal-motion='on'] [data-reveal]:not([data-revealed='true'])[data-reveal-type='fade'] {
+    transform: none;
+  }
+
+  html[data-reveal-motion='on'] [data-reveal]:not([data-revealed='true'])[data-reveal-type='left'] {
+    transform: translateX(-28px);
+  }
+
+  html[data-reveal-motion='on'] [data-reveal]:not([data-revealed='true'])[data-reveal-type='right'] {
+    transform: translateX(28px);
+  }
+
+  html[data-reveal-motion='on'] [data-reveal]:not([data-revealed='true'])[data-reveal-type='image'],
+  html[data-reveal-motion='on'] [data-reveal]:not([data-revealed='true'])[data-reveal-kind='image'] {
     transform: translateY(22px) scale(0.985);
-    transition-duration: 900ms;
+  }
+
+  html[data-reveal-motion='on'] [data-reveal]:not([data-revealed='true'])[data-reveal-type='scale'] {
+    transform: scale(0.965);
+  }
+
+  /* An image opening from its top edge, for banners and single photographs. */
+  html[data-reveal-motion='on'] [data-reveal]:not([data-revealed='true'])[data-reveal-type='clip'] {
+    opacity: 0;
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+    transition:
+      opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      clip-path 1100ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   [data-reveal][data-revealed='true'] {
     opacity: 1;
     transform: none;
+    clip-path: none;
+  }
+
+  /* Image reveals settle a little slower than text. */
+  [data-reveal-type='image'],
+  [data-reveal-kind='image'] {
+    transition-duration: 900ms;
+  }
+
+  /* Strokes draw on, once, when their element is revealed. */
+  .reveal-draw path,
+  .lead-scroll-draw path {
+    stroke-dasharray: 1500;
+    stroke-dashoffset: 1500;
+  }
+
+  [data-revealed='true'] .reveal-draw path,
+  [data-revealed='true'].reveal-draw path {
+    animation: lead-draw 2000ms cubic-bezier(0.4, 0, 0.2, 1) var(--lead-delay, 0ms) forwards;
+  }
+
+  .reveal-draw circle,
+  .reveal-draw rect {
+    opacity: 0;
+  }
+
+  [data-revealed='true'] .reveal-draw circle,
+  [data-revealed='true'] .reveal-draw rect,
+  [data-revealed='true'].reveal-draw circle {
+    animation: lead-node 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--lead-delay, 0ms) forwards;
   }
 
   /* Continuous image columns, adapted from the Preline digital-agency composition.
@@ -1400,6 +1468,14 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     opacity: 0.5;
     transform: scaleX(1);
   }
+}
+
+/* The visitor chose "Reduce motion" in settings: show every revealed element
+   at once, whether or not the observer has reached it. */
+html[data-motion='reduced'] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
 }
 
 html[data-motion='reduced'] *,

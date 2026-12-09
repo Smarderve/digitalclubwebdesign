@@ -22,7 +22,11 @@ export function ProjectFeature({
   note?: string
 }) {
   return (
-    <article className="grid overflow-hidden rounded-lg border border-line bg-surface lg:grid-cols-[0.92fr_1.08fr]">
+    <article
+      data-reveal
+      data-reveal-type="scale"
+      className="grid overflow-hidden rounded-lg border border-line bg-surface lg:grid-cols-[0.92fr_1.08fr]"
+    >
       <TypeCover title={title} label="Featured project" index={index} className="min-h-[260px] lg:min-h-full" />
       <div className="flex flex-col justify-between p-6 sm:p-8">
         <div>
@@ -92,7 +96,10 @@ export function EventRow({
 }) {
   const dateValue = new Date(date)
   return (
-    <article className="grid gap-5 border-b border-line py-6 last:border-b-0 sm:grid-cols-[104px_1fr_auto] sm:items-start">
+    <article
+      data-reveal
+      className="grid gap-5 border-b border-line py-6 last:border-b-0 sm:grid-cols-[104px_1fr_auto] sm:items-start"
+    >
       <div className="flex items-baseline gap-2 sm:block">
         <p className="text-[1.75rem] font-semibold leading-none tracking-tight text-ink-950 tabular">
           {dateValue.toLocaleDateString('en-GB', { day: '2-digit' })}
@@ -163,7 +170,7 @@ export function LeaderCard({
   className?: string
 }) {
   return (
-    <article className={cn('flex flex-col border-t border-line pt-5', className)}>
+    <article data-reveal className={cn('flex flex-col border-t border-line pt-5', className)}>
       <div className="flex items-start justify-between gap-4">
         <Avatar name={name} size="lg" />
         <span className="rounded-[4px] border border-brand-200 bg-brand-50 px-2 py-0.5 text-[0.625rem] font-semibold text-brand-800">
@@ -182,7 +189,7 @@ export function LeaderCard({
 
 export function Testimonial({ quote, name, role }: { quote: string; name: string; role: string }) {
   return (
-    <figure className="flex h-full flex-col justify-between border-t border-line pt-5">
+    <figure data-reveal data-reveal-type="fade" className="flex h-full flex-col justify-between border-t border-line pt-5">
       <blockquote className="text-[0.9375rem] leading-7 text-ink-700">“{quote}”</blockquote>
       <figcaption className="mt-5 flex items-center gap-3">
         <Avatar name={name} size="sm" />

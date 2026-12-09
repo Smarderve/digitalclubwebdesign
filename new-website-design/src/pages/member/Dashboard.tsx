@@ -63,7 +63,7 @@ export function MemberDashboard() {
       />
 
       {/* The single points-and-rank summary. Detailed standings live in Rankings. */}
-      <Card className="mt-5">
+      <Card className="mt-5" data-reveal>
         <CardBody>
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
@@ -111,7 +111,7 @@ export function MemberDashboard() {
         </CardBody>
       </Card>
 
-      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[1.45fr_0.9fr]">
+      <div data-reveal-group className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[1.45fr_0.9fr]">
         <div className="min-w-0">
           {/* Each block is a separate decision, so they share one panel and are
               separated by rules instead of stacking a card per block. */}

@@ -26,6 +26,7 @@ import { GlobalSearch } from './GlobalSearch'
 import { THEMES, usePreferences } from '../../features/settings/preferences'
 import { Select, Switch } from '../ui/field'
 import { lmsActions, resetDemoState, useLms } from '../../features/lms/store'
+import { useScrollReveal } from '../../lib/scrollReveal'
 
 export type NavItem = {
   label: string
@@ -379,6 +380,8 @@ export function AppShell({
   const location = useLocation()
   const navigate = useNavigate()
   const { push } = useToast()
+  /* Dashboard content reveals use the same system as the public pages. */
+  useScrollReveal()
   /* Re-apply the stored theme on entry, so a visit to the public site cannot
      leave the dashboard in the day/night palette. */
   usePreferences()

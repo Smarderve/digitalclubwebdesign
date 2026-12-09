@@ -21,6 +21,7 @@ import {
   type PreviewRole,
 } from './lib/previewData'
 import { memberApi } from './lib/memberApi'
+import { useScrollReveal } from './lib/scrollReveal'
 import {
   Activity,
   Award,
@@ -237,33 +238,8 @@ function PublicLayout() {
   /* Public pages use the shared day/night mode: fresh by day, midnight by night. */
   usePublicTheme()
 
-  /* Scroll reveals: elements opt in with data-reveal. Re-observed after each route change. */
-  useEffect(() => {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
-    if (!nodes.length) return
-
-    const reduced =
-      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (reduced || typeof IntersectionObserver === 'undefined') {
-      nodes.forEach((node) => node.setAttribute('data-revealed', 'true'))
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          entry.target.setAttribute('data-revealed', 'true')
-          observer.unobserve(entry.target)
-        })
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
-    )
-
-    nodes.forEach((node) => observer.observe(node))
-    return () => observer.disconnect()
-  }, [pathname])
+  /* The same reveal system runs on every page of the site. */
+  useScrollReveal()
 
   return (
     <div className="flex min-h-screen flex-col">

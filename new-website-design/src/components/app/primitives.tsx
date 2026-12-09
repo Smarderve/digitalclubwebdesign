@@ -20,7 +20,7 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <div className={cn('mb-6', className)}>
+    <div className={cn('mb-6', className)} data-reveal>
       {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : null}
       <div className={cn('flex flex-wrap items-start justify-between gap-4', breadcrumbs?.length && 'mt-2')}>
         <div className="min-w-0">
@@ -45,6 +45,7 @@ export function MetricRow({
 }) {
   return (
     <div
+      data-reveal-group
       className={cn(
         'grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2',
         items.length > 2 && 'lg:grid-cols-4',
@@ -52,7 +53,7 @@ export function MetricRow({
       )}
     >
       {items.map((item) => (
-        <div key={item.label} className="flex flex-col justify-between gap-3 bg-surface p-4">
+        <div key={item.label} data-reveal-type="fade" className="flex flex-col justify-between gap-3 bg-surface p-4">
           <div className="flex items-start justify-between gap-2">
             <p className="text-[0.6875rem] font-medium text-ink-500">{item.label}</p>
             {item.icon ? (
@@ -124,7 +125,7 @@ export function SectionTitle({
   className?: string
 }) {
   return (
-    <div className={cn('mb-3 flex flex-wrap items-end justify-between gap-2', className)}>
+    <div data-reveal className={cn('mb-3 flex flex-wrap items-end justify-between gap-2', className)}>
       <div>
         <h2 className="text-[0.9375rem] font-semibold text-ink-950">{title}</h2>
         {description ? <p className="mt-0.5 text-[0.75rem] text-ink-500">{description}</p> : null}

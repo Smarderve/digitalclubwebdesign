@@ -87,13 +87,16 @@ export function EventDetail() {
       </Link>
 
       <article className="mt-6">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-reveal>
           <Badge tone={status.tone}>{status.label}</Badge>
           <Badge tone="outline">{CATEGORY_LABELS[event.category] ?? event.category.replace(/_/g, ' ')}</Badge>
         </div>
-        <h1 className="mt-4 max-w-[24ch] text-display-lg text-ink-950">{event.title}</h1>
+        <h1 className="mt-4 max-w-[24ch] text-display-lg text-ink-950" data-reveal>{event.title}</h1>
 
-        <dl className="mt-5 grid gap-x-8 gap-y-3 border-y border-line py-4 text-[0.8125rem] sm:grid-cols-2 lg:grid-cols-4">
+        <dl
+          data-reveal
+          className="mt-5 grid gap-x-8 gap-y-3 border-y border-line py-4 text-[0.8125rem] sm:grid-cols-2 lg:grid-cols-4"
+        >
           <div>
             <dt className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-ink-500">
               <CalendarDays className="h-3.5 w-3.5" aria-hidden />
@@ -153,11 +156,13 @@ export function EventDetail() {
           <img
             src={event.cover_url}
             alt={`${event.title} cover`}
+            data-reveal
+            data-reveal-type="clip"
             className="mt-6 aspect-[16/9] w-full rounded-lg border border-line object-cover"
           />
         ) : null}
 
-        <div className="prose-club mt-6 max-w-[70ch]">
+        <div className="prose-club mt-6 max-w-[70ch]" data-reveal>
           {(event.description || '').split(/\n\n+/).filter(Boolean).map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
@@ -165,7 +170,7 @@ export function EventDetail() {
         </div>
 
         {registrationOpen ? (
-          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-5">
+          <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-5" data-reveal>
             <div className="min-w-0 flex-1">
               <p className="text-[0.875rem] font-semibold text-ink-950">Registration is open</p>
               <p className="mt-0.5 text-[0.75rem] text-ink-500">
@@ -182,7 +187,7 @@ export function EventDetail() {
           <section className="mt-10 border-t border-line pt-6" aria-labelledby="event-gallery-heading">
             <h2 id="event-gallery-heading" className="text-h3 text-ink-950">Event photographs</h2>
             <p className="mt-1 text-[0.75rem] text-ink-500">{photos.length} published photograph{photos.length === 1 ? '' : 's'}.</p>
-            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul data-reveal-group className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {photos.map((photo, index) => (
                 <li key={photo.id}>
                   <button

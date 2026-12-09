@@ -74,7 +74,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
         </div>
       )}
 
-      <header className="border-b border-line pb-6">
+      <header className="border-b border-line pb-6" data-reveal>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <Avatar name={profile.display_name} src={profile.avatar_url} avatar={profile.avatar} size="xl" />
@@ -126,7 +126,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0 space-y-6">
           {profile.interests.length ? (
-            <section>
+            <section data-reveal>
               <h2 className="text-[0.6875rem] font-semibold text-ink-400">Technical interests</h2>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {profile.interests.map((interest) => (
@@ -138,7 +138,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
             </section>
           ) : null}
 
-          <section>
+          <section data-reveal>
             <h2 className="text-[0.6875rem] font-semibold text-ink-400">Published projects</h2>
             {profile.projects.length ? (
               <ul className="mt-2 divide-y divide-line border-y border-line">
@@ -158,7 +158,7 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
             )}
           </section>
 
-          <section>
+          <section data-reveal>
             <h2 className="text-[0.6875rem] font-semibold text-ink-400">Recognition</h2>
             {profile.achievements.length ? (
               <ul className="mt-2 space-y-2">

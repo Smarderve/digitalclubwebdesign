@@ -162,6 +162,8 @@ export function CourseCard({
   return (
     <Link
       to={href}
+      data-reveal
+      data-reveal-type="fade"
       className="group flex h-full flex-col rounded-lg border border-line bg-surface p-5 transition-colors hover:border-ink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
     >
       <p className="text-[0.75rem] text-ink-500">

@@ -19,7 +19,7 @@ export function PageIntro({
   className?: string
 }) {
   return (
-    <div className={cn('border-b border-line', className)}>
+    <div className={cn('border-b border-line', className)} data-reveal>
       <div className="container-editorial py-12 lg:py-16">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
           <div className="max-w-[760px]">
@@ -46,7 +46,7 @@ export function SectionHead({
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-wrap items-end justify-between gap-x-10 gap-y-4', className)}>
+    <div data-reveal className={cn('flex flex-wrap items-end justify-between gap-x-10 gap-y-4', className)}>
       <div className="max-w-[62ch]">
         <h2 className="text-display-md text-ink-950">{title}</h2>
         {description ? <p className="mt-3 text-[0.9375rem] leading-7 text-ink-600">{description}</p> : null}

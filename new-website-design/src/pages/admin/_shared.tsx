@@ -60,7 +60,7 @@ export function AdminTable<T>({
   }, [rows, sort, columns])
 
   return (
-    <div>
+    <div data-reveal-type="fade" data-reveal>
       <TableWrap>
         <THead>
           <TR>
@@ -249,7 +249,14 @@ export function SmallStat({ label, value, hint, tone = 'neutral' }: { label: str
 }
 
 export function StatStrip({ children }: { children: ReactNode }) {
-  return <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">{children}</div>
+  return (
+    <div
+      data-reveal-group
+      className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4"
+    >
+      {children}
+    </div>
+  )
 }
 
 export function DataNoteBadge() {
