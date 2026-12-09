@@ -24,8 +24,13 @@ export type LeadershipMember = {
   programme?: string
   /** Year of study, as recorded by the club. */
   academicYear?: string
-  /** Approved portrait path. Undefined means no photograph is available yet. */
+  /** Portrait path. Undefined means no photograph is available yet. */
   portrait?: string
+  /**
+   * True while `portrait` is a temporary sample photograph, not the real member.
+   * Replace the file (or the path) and drop this flag once the real photo arrives.
+   */
+  samplePortrait?: boolean
   biography?: string
   responsibilities?: string[]
   displayOrder: number
@@ -39,6 +44,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'chairperson',
     fullName: 'Isaya Benson Kibaso',
+    portrait: '/images/leadership/sample-isaya-benson-kibaso.jpg',
+    samplePortrait: true,
     position: 'Chairperson',
     department: 'Executive Committee',
     programme: 'BCS',
@@ -50,6 +57,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'vice-chairperson',
     fullName: 'Abdulrahim Saleh Badru',
+    portrait: '/images/leadership/sample-abdulrahim-saleh-badru.jpg',
+    samplePortrait: true,
     position: 'Vice-Chairperson',
     department: 'Executive Committee',
     programme: 'BCS',
@@ -61,6 +70,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'secretary',
     fullName: 'Martina Rhobi Genya',
+    portrait: '/images/leadership/sample-martina-rhobi-genya.jpg',
+    samplePortrait: true,
     position: 'Secretary',
     department: 'Executive Committee',
     programme: 'BCS',
@@ -72,6 +83,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'deputy-secretary',
     fullName: 'Clerius Clerius',
+    portrait: '/images/leadership/sample-clerius-clerius.jpg',
+    samplePortrait: true,
     position: 'Deputy Secretary',
     department: 'Executive Committee',
     programme: 'BCS',
@@ -83,6 +96,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'treasurer',
     fullName: 'Irene Nisaghurwe Fanuel',
+    portrait: '/images/leadership/sample-irene-nisaghurwe-fanuel.jpg',
+    samplePortrait: true,
     position: 'Treasurer',
     department: 'Executive Committee',
     programme: 'CIT',
@@ -94,6 +109,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'project-manager-1',
     fullName: 'Paul Francis Wasira',
+    portrait: '/images/leadership/sample-paul-francis-wasira.jpg',
+    samplePortrait: true,
     position: 'Project Manager',
     department: 'Project Management',
     displayOrder: 6,
@@ -103,6 +120,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'project-manager-2',
     fullName: 'Marion Julius Kivuyo',
+    portrait: '/images/leadership/sample-marion-julius-kivuyo.jpg',
+    samplePortrait: true,
     position: 'Project Manager',
     department: 'Project Management',
     displayOrder: 7,
@@ -112,6 +131,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'project-manager-3',
     fullName: 'Gerry Gerald Mushi',
+    portrait: '/images/leadership/sample-gerry-gerald-mushi.jpg',
+    samplePortrait: true,
     position: 'Project Manager',
     department: 'Project Management',
     displayOrder: 8,
@@ -121,6 +142,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'project-manager-4',
     fullName: 'Perfect Sebastian Ninga',
+    portrait: '/images/leadership/sample-perfect-sebastian-ninga.jpg',
+    samplePortrait: true,
     position: 'Project Manager',
     department: 'Project Management',
     displayOrder: 9,
@@ -130,6 +153,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'communication-branding',
     fullName: 'Isack Fulgensi Ibrahimu',
+    portrait: '/images/leadership/sample-isack-fulgensi-ibrahimu.jpg',
+    samplePortrait: true,
     position: 'Communication & Branding',
     department: 'Communication & Branding',
     displayOrder: 10,
@@ -139,6 +164,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'coordination-officer-1',
     fullName: 'Jadin Kualifa Mpanda',
+    portrait: '/images/leadership/sample-jadin-kualifa-mpanda.jpg',
+    samplePortrait: true,
     position: 'Coordination Officer',
     department: 'Coordination Officers',
     displayOrder: 11,
@@ -148,6 +175,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'coordination-officer-2',
     fullName: 'Jabir Iddi Pande',
+    portrait: '/images/leadership/sample-jabir-iddi-pande.jpg',
+    samplePortrait: true,
     position: 'Coordination Officer',
     department: 'Coordination Officers',
     displayOrder: 12,
@@ -157,6 +186,8 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'event-planning',
     fullName: 'Charles Alfa',
+    portrait: '/images/leadership/sample-charles-alfa.jpg',
+    samplePortrait: true,
     position: 'Event Planning Officer',
     department: 'Event Planning Officers',
     displayOrder: 13,
@@ -201,6 +232,10 @@ export const LEADERSHIP_TEAMS: LeadershipTeam[] = [
 ]
 
 export const LEADERSHIP_SESSION = '2026/2027'
+
+/** Shown once on the page and in each profile while sample photographs are used. */
+export const SAMPLE_PORTRAIT_NOTE =
+  'Portraits are temporary sample photographs until official member photographs are supplied.'
 
 export function membersByDepartment(department: LeadershipDepartment): LeadershipMember[] {
   return LEADERSHIP_MEMBERS.filter((member) => member.active && member.department === department).sort(

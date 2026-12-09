@@ -7,6 +7,7 @@ import {
   EXECUTIVE_COMMITTEE,
   LEADERSHIP_SESSION,
   LEADERSHIP_TEAMS,
+  SAMPLE_PORTRAIT_NOTE,
   membersByDepartment,
 } from '../../data/leadership'
 
@@ -61,6 +62,13 @@ export function Leadership() {
             >
               Meet the people guiding our community, coordinating our initiatives and helping shape the future of
               technology at KIUT. Academic year {LEADERSHIP_SESSION}.
+            </p>
+            <p
+              className="mt-6 max-w-[52ch] text-[0.6875rem] leading-5 text-ink-400"
+              data-reveal
+              style={{ transitionDelay: '180ms' }}
+            >
+              {SAMPLE_PORTRAIT_NOTE}
             </p>
           </div>
         </div>

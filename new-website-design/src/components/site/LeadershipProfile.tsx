@@ -54,7 +54,11 @@ export function LeadershipPortrait({
       {member.portrait ? (
         <img
           src={member.portrait}
-          alt={`${member.fullName}, ${member.position} of KIUT Digital Club`}
+          alt={
+            member.samplePortrait
+              ? `Sample portrait for ${member.fullName}, not a photograph of the member`
+              : `${member.fullName}, ${member.position} of KIUT Digital Club`
+          }
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           className="h-full w-full object-cover object-top"
@@ -137,7 +141,11 @@ export function LeadershipCard({ member }: { member: LeadershipMember }) {
               </ul>
             </div>
           ) : null}
-          {!member.portrait ? (
+          {member.samplePortrait ? (
+            <p className="mt-5 text-[0.6875rem] leading-5 text-ink-400">
+              Sample photograph only. A real photograph of this member is not available yet.
+            </p>
+          ) : !member.portrait ? (
             <p className="mt-5 text-[0.6875rem] leading-5 text-ink-400">
               No approved photograph is available for this member yet.
             </p>
@@ -162,7 +170,7 @@ export function LeadershipGrid({
     members.length === 1
       ? 'max-w-[280px] grid-cols-1'
       : members.length === 2
-        ? 'max-w-[660px] grid-cols-2'
+        ? 'max-w-[584px] grid-cols-2'
         : columns === 'executive'
           ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5'
           : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
