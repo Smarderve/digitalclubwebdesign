@@ -65,8 +65,8 @@ export const THEMES: {
       border: '#DDE0E4',
       text: '#121418',
       muted: '#7A7F87',
-      accent: '#3AB658',
-      accentFg: '#092012',
+      accent: '#06AC6A',
+      accentFg: '#04160E',
     },
   },
   {
@@ -80,8 +80,8 @@ export const THEMES: {
       border: '#C7E3D3',
       text: '#0F2017',
       muted: '#69877A',
-      accent: '#3AB658',
-      accentFg: '#092012',
+      accent: '#06AC6A',
+      accentFg: '#04160E',
     },
   },
   {
@@ -125,8 +125,8 @@ export const THEMES: {
       border: '#212429',
       text: '#F3F6F9',
       muted: '#949DA8',
-      accent: '#3AB658',
-      accentFg: '#06140C',
+      accent: '#06AC6A',
+      accentFg: '#04160E',
     },
   },
   {
@@ -140,8 +140,8 @@ export const THEMES: {
       border: '#193C28',
       text: '#EEF8F2',
       muted: '#8AA393',
-      accent: '#3AB658',
-      accentFg: '#05190D',
+      accent: '#06AC6A',
+      accentFg: '#04160E',
     },
   },
   {
@@ -178,7 +178,7 @@ export const THEMES: {
 
 export const ACCENTS: { id: AccentId; label: string; hex: string | null }[] = [
   { id: 'default', label: 'Theme default', hex: null },
-  { id: 'green', label: 'Green', hex: '#3AB658' },
+  { id: 'green', label: 'Green', hex: '#06AC6A' },
   { id: 'emerald', label: 'Emerald', hex: '#0E7C5A' },
   { id: 'teal', label: 'Teal', hex: '#17897F' },
   { id: 'sky', label: 'Sky', hex: '#1F8FB8' },
@@ -286,10 +286,22 @@ function accentTokens(hex: string | null, dark: boolean) {
     return [stop, value] as const
   })
   const byStop = Object.fromEntries(ramp)
-  const luminance = (0.299 * base[0] + 0.587 * base[1] + 0.114 * base[2]) / 255
-  /* Dark text from 0.5 up: the brand green (#3AB658, 0.526) needs dark labels,
-     while deep terracotta and blue accents keep white labels. */
-  const foreground = luminance > 0.5 ? [10, 14, 18] : [255, 255, 255]
+  /* Pick the label colour with the better contrast ratio. KIUT Green (#06AC6A)
+     is light enough for dark labels (7:1) but not for white ones (3:1), and a
+     deep blue accent still needs white labels. */
+  const channel = (value: number) => {
+    const unit = value / 255
+    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4
+  }
+  const relativeLuminance = (value: [number, number, number]) =>
+    0.2126 * channel(value[0]) + 0.7152 * channel(value[1]) + 0.0722 * channel(value[2])
+  const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+  const darkLabel: [number, number, number] = [10, 14, 18]
+  const baseLuminance = relativeLuminance(base)
+  const foreground =
+    ratio(baseLuminance, relativeLuminance(darkLabel)) >= ratio(baseLuminance, 1)
+      ? darkLabel
+      : ([255, 255, 255] as [number, number, number])
   const asChannels = (value: [number, number, number]) => `${value[0]} ${value[1]} ${value[2]}`
   const tokens: Record<string, string> = {
     '--accent': asChannels(byStop[600]),

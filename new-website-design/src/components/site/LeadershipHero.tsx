@@ -79,7 +79,7 @@ export function LeadershipHero() {
             />
             <path
               d="M0 42 C 260 24 500 40 740 36 C 940 33 1110 22 1216 28"
-              stroke="rgb(var(--info) / 0.28)"
+              stroke="rgb(var(--brand-blue) / 0.32)"
               strokeWidth="1"
               strokeLinecap="round"
               className="lead-draw"

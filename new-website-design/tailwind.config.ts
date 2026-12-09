@@ -31,6 +31,13 @@ export default {
         'nav-active': 'rgb(var(--nav-active) / <alpha-value>)',
         'nav-active-text': 'rgb(var(--nav-active-text) / <alpha-value>)',
         'focus-ring': 'rgb(var(--ring) / <alpha-value>)',
+        /* Digital Club Blue: the secondary brand colour. */
+        blue: {
+          DEFAULT: 'rgb(var(--brand-blue) / <alpha-value>)',
+          hover: 'rgb(var(--brand-blue-hover) / <alpha-value>)',
+          soft: 'rgb(var(--brand-blue-soft) / <alpha-value>)',
+          ink: 'rgb(var(--brand-blue-ink) / <alpha-value>)',
+        },
         lime: '#DDF06A',
         success: 'rgb(var(--success) / <alpha-value>)',
         'success-soft': 'rgb(var(--success-soft) / <alpha-value>)',

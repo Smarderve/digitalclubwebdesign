@@ -49,7 +49,7 @@ function CommitteeArc() {
         />
         <path
           d="M-20 106 C 240 52 462 48 662 78 C 872 108 1040 90 1220 54"
-          stroke="rgb(var(--info) / 0.22)"
+          stroke="rgb(var(--brand-blue) / 0.3)"
           strokeWidth="1"
           strokeLinecap="round"
           style={delay(180)}
@@ -84,7 +84,7 @@ function TeamsBridge() {
         />
         <path
           d="M620 44 C 700 44 760 52 820 66"
-          stroke="rgb(var(--info) / 0.28)"
+          stroke="rgb(var(--brand-blue) / 0.34)"
           strokeWidth="1"
           strokeLinecap="round"
           style={delay(520)}

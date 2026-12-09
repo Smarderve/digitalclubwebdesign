@@ -6,7 +6,8 @@ import { cn } from '../../lib/utils'
 
 const variants = {
   /* The primary action is the theme's brand colour exactly (for the green
-     themes that is #3AB658), not a tint of it. */
+     themes that is #06AC6A), not a tint of it. The foreground token is dark,
+     because dark labels on this green reach 7:1 while white reaches 3:1. */
   primary:
     'bg-[rgb(var(--btn-primary))] btn-primary-fg shadow-xs hover:bg-[rgb(var(--btn-primary-hover))] hover:shadow-md active:bg-[rgb(var(--btn-primary-hover))] disabled:bg-ink-200 disabled:text-ink-500',
   secondary:

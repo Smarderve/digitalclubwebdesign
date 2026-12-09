@@ -126,6 +126,8 @@ export function LeadershipStructure() {
               {...lineProps(LINK_DELAY[4])}
             />
             <line x1={BRANCH_X[0]} y1={BUS_Y} x2={BRANCH_X[3]} y2={BUS_Y} {...lineProps(2200)} />
+            {/* The four department branches take the secondary blue, so the
+                chart reads green for the committee and blue for the teams. */}
             {BRANCH_X.map((x, index) => (
               <line
                 key={`drop-${x}`}
@@ -133,6 +135,7 @@ export function LeadershipStructure() {
                 y1={BUS_Y}
                 x2={x}
                 y2={BRANCH_TOP}
+                stroke="rgb(var(--brand-blue) / 0.9)"
                 {...lineProps(2600 + index * 140)}
               />
             ))}

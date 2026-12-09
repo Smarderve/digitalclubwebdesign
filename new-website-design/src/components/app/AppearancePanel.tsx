@@ -162,7 +162,7 @@ export function AppearancePanel() {
                       'flex h-8 w-8 items-center justify-center rounded-full shadow-inner ring-1 ring-inset ring-ink-950/10',
                       !accent.hex &&
                         accent.id === 'default' &&
-                        'bg-[conic-gradient(at_50%_50%,#3AB658,#2378C4,#6C55C8,#B07818,#3AB658)]',
+                        'bg-[conic-gradient(at_50%_50%,#06AC6A,#13A9E3,#6C55C8,#B07818,#06AC6A)]',
                     )}
                     style={
                       accent.hex
