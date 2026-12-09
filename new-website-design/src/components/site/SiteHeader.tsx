@@ -13,6 +13,7 @@ const groups = [
     label: 'About',
     items: [
       { label: 'About the club', to: '/about' },
+      { label: 'Leadership', to: '/leadership' },
       { label: 'Members', to: '/members' },
       { label: 'Elections', to: '/elections' },
     ],

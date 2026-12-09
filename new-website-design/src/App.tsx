@@ -55,6 +55,7 @@ import {
 } from './components/ui/icons'
 import { Home } from './pages/public/Home'
 import { About } from './pages/public/About'
+import { Leadership } from './pages/public/Leadership'
 import { Projects } from './pages/public/Projects'
 import { Topics } from './pages/public/Topics'
 import { Learn } from './pages/public/Learn'
@@ -583,6 +584,7 @@ export function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/home" element={<Navigate to="/" replace />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/leadership" element={<Leadership />} />
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/topics" element={<Topics />} />
                 <Route path="/learn" element={<Learn />} />

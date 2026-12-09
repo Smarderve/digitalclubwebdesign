@@ -60,7 +60,7 @@ export function Members() {
             {[
               { title: 'Students', to: '/students', icon: GraduationCap, text: 'Current KIUT students across computing programmes and years of study.' },
               { title: 'Alumni', to: '/alumni', text: 'Graduates who remain connected to the club and its mentorship network.' },
-              { title: 'Leadership roles', to: '/about', icon: Award, text: 'The club\'s leadership structure and how roles are assigned.' },
+              { title: 'Leadership roles', to: '/leadership', icon: Award, text: 'The club\'s leadership team, its teams and the structure behind them.' },
             ].map((item) => {
               const Icon = item.icon ?? UserRound
               return (

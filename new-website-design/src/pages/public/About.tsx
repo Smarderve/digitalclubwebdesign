@@ -198,7 +198,8 @@ export function About() {
           <SectionHead
             eyebrow="Leadership"
             title="An elected student team"
-            description="The club is led by students across an executive board, technical leads and department heads."
+            description="The club is led by a student executive committee and four operational teams that coordinate projects, communication, events and members."
+            action={{ label: 'Meet the leadership team', to: '/leadership' }}
           />
 
         </div>
