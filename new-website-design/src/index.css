@@ -1517,36 +1517,60 @@ html[data-motion='reduced'] *::after {
 }
 
 /* ---------------------------------------------------------------------------
-   Leadership hero. The photograph is presented twice: a desaturated base and a
-   full-colour copy inside an opening sweep. Linework is drawn once on entry and
-   settles. Reduced motion shows the finished composition at once.
+   Leadership hero and section linework.
+
+   The hero photograph opens through a clip, settles once, and stays still. The
+   same drawing utilities serve the linework around the frame and the section
+   transitions further down the page. Reduced motion shows every finished state
+   at once.
    --------------------------------------------------------------------------- */
-.lead-parallax {
-  transform: translate3d(0, calc(var(--lead-parallax, 0px) * -1), 0) scale(1.06);
-  will-change: transform;
+
+/* Opening clip on the photograph frame. */
+.lead-hero-mask {
+  clip-path: inset(0 100% 0 0);
+  animation: lead-hero-mask 1400ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
 }
 
-/* The cut edge is a desktop device. Phones and tablets use a clean band. */
-@media (min-width: 1024px) {
-  .lead-frame {
-    clip-path: url(#leadership-frame-cut);
+/* The photograph itself eases out of a slight scale, then holds. */
+.lead-photo {
+  animation: lead-photo-settle 1800ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+@keyframes lead-hero-mask {
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 
-/* The graded photograph settles in rather than popping into place. */
-.lead-media-in {
-  animation: lead-media-in 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes lead-media-in {
+@keyframes lead-photo-settle {
   from {
-    opacity: 0;
-    transform: scale(1.05);
+    transform: scale(1.06);
   }
   to {
-    opacity: 1;
     transform: none;
   }
+}
+
+/* Strokes travel on, once, when their section enters the viewport. */
+.lead-scroll-draw path {
+  stroke-dasharray: 1500;
+  stroke-dashoffset: 1500;
+}
+
+[data-revealed='true'] .lead-scroll-draw path,
+[data-revealed='true'].lead-scroll-draw path {
+  animation: lead-draw 2000ms cubic-bezier(0.4, 0, 0.2, 1) var(--lead-delay, 0ms) forwards;
+}
+
+.lead-scroll-draw circle {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-revealed='true'] .lead-scroll-draw circle,
+[data-revealed='true'].lead-scroll-draw circle {
+  animation: lead-node 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--lead-delay, 0ms) forwards;
 }
 
 .lead-draw {
@@ -1590,10 +1614,20 @@ html[data-motion='reduced'] *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lead-parallax {
+  .lead-hero-mask {
+    clip-path: none !important;
+    animation: none !important;
+  }
+  .lead-photo {
+    animation: none !important;
     transform: none !important;
   }
-  .lead-media-in {
+  .lead-scroll-draw path {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  .lead-scroll-draw circle {
+    opacity: 1 !important;
     animation: none !important;
   }
   .lead-draw {

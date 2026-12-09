@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { JoinBand } from '../../components/site/primitives'
 import { LeadershipGrid } from '../../components/site/LeadershipProfile'
 import { LeadershipHero } from '../../components/site/LeadershipHero'
@@ -9,6 +10,8 @@ import {
   SAMPLE_PORTRAIT_NOTE,
   membersByDepartment,
 } from '../../data/leadership'
+
+const delay = (ms: number) => ({ '--lead-delay': `${ms}ms` }) as CSSProperties
 
 /** Centred heading used by every section: a title and one short description. */
 function SectionHeading({
@@ -30,13 +33,76 @@ function SectionHeading({
   )
 }
 
+/**
+ * A contour that opens the Executive Committee section. It draws once, when the
+ * section enters the viewport, and then stays still.
+ */
+function CommitteeArc() {
+  return (
+    <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 hidden h-[110px] sm:block">
+      <svg aria-hidden viewBox="0 0 1200 110" preserveAspectRatio="none" className="h-full w-full" fill="none">
+        <path
+          d="M-20 86 C 210 26 430 22 640 54 C 850 86 1028 64 1220 20"
+          stroke="rgb(var(--brand-600) / 0.4)"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M-20 106 C 240 52 462 48 662 78 C 872 108 1040 90 1220 54"
+          stroke="rgb(var(--info) / 0.22)"
+          strokeWidth="1"
+          strokeLinecap="round"
+          style={delay(180)}
+        />
+        <circle cx="1220" cy="20" r="4" fill="rgb(var(--brand-600))" style={delay(1250)} />
+        <circle
+          cx="1220"
+          cy="20"
+          r="10"
+          fill="none"
+          stroke="rgb(var(--brand-600) / 0.4)"
+          style={delay(1350)}
+        />
+      </svg>
+    </div>
+  )
+}
+
+/**
+ * One line carries the eye from the executive committee into the teams it
+ * supports. It runs across the top of the section and ends on a single node.
+ */
+function TeamsBridge() {
+  return (
+    <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 h-[120px]">
+      <svg aria-hidden viewBox="0 0 1200 120" preserveAspectRatio="none" className="h-full w-full" fill="none">
+        <path
+          d="M-10 96 C 240 96 420 46 620 44 C 820 42 980 74 1140 58"
+          stroke="rgb(var(--brand-600) / 0.26)"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+        <path
+          d="M620 44 C 700 44 760 52 820 66"
+          stroke="rgb(var(--info) / 0.28)"
+          strokeWidth="1"
+          strokeLinecap="round"
+          style={delay(520)}
+        />
+        <circle cx="1140" cy="58" r="3" fill="rgb(var(--brand-600) / 0.6)" style={delay(1500)} />
+      </svg>
+    </div>
+  )
+}
+
 export function Leadership() {
   return (
     <>
       <LeadershipHero />
 
-      {/* Executive committee. The hero's cut edge opens into this section. */}
-      <section className="section relative pt-20 sm:pt-24 lg:pt-28" id="executive-committee">
+      {/* Executive committee. Light neutral surface, opened by one drawn contour. */}
+      <section className="section relative overflow-hidden bg-surface-2" id="executive-committee">
+        <CommitteeArc />
         <div className="container-editorial relative">
           <div data-reveal>
             <SectionHeading
@@ -53,9 +119,10 @@ export function Leadership() {
         </div>
       </section>
 
-      {/* Operational departments. */}
-      <section className="section pt-0" id="teams">
-        <div className="container-editorial">
+      {/* Operational departments. White surface, entered along one drawn line. */}
+      <section className="section relative overflow-hidden bg-surface pt-16 sm:pt-20 lg:pt-24" id="teams">
+        <TeamsBridge />
+        <div className="container-editorial relative">
           <div data-reveal>
             <SectionHeading
               title="Our Teams"
@@ -82,8 +149,17 @@ export function Leadership() {
         </div>
       </section>
 
-      {/* Leadership structure, drawn as one continuous chart. */}
-      <section className="section pt-0" id="structure">
+      {/* Leadership structure. The surface steps into a pale brand tint, held by
+          one curved boundary rather than a divider rule. */}
+      <section className="section relative bg-canvas pt-20 lg:pt-24" id="structure">
+        <svg
+          aria-hidden
+          viewBox="0 0 1440 72"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 -top-[70px] h-[72px] w-full fill-canvas"
+        >
+          <path d="M0 72 L1440 72 L1440 26 C1120 58 900 6 620 26 C400 42 200 56 0 34 Z" />
+        </svg>
         <div className="container-editorial">
           <div data-reveal>
             <SectionHeading
