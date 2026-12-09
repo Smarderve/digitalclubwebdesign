@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Dialog, DialogContent } from '../ui/dialog'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../../lib/utils'
 import type { LeadershipMember } from '../../data/leadership'
 
@@ -21,10 +20,7 @@ function initials(fullName: string) {
 function PortraitPlaceholder({ fullName, className }: { fullName: string; className?: string }) {
   return (
     <div
-      className={cn(
-        'flex h-full w-full items-center justify-center bg-ink-100',
-        className,
-      )}
+      className={cn('flex h-full w-full items-center justify-center bg-ink-100', className)}
       role="img"
       aria-label={`Portrait of ${fullName} to be supplied`}
     >
@@ -39,6 +35,39 @@ function academicLine(member: LeadershipMember) {
   return [member.programme, member.academicYear].filter(Boolean).join(' · ')
 }
 
+/** The user asked the system to reduce motion. */
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false)
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  return reduced
+}
+
+/** True only for pointers that can hover: a mouse or trackpad, not a finger. */
+function useCanHover() {
+  const [canHover, setCanHover] = useState(false)
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const update = () => setCanHover(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  return canHover
+}
+
+/** Portrait photograph, shared by the page introduction and the directory. */
 export function LeadershipPortrait({
   member,
   eager = false,
@@ -70,88 +99,218 @@ export function LeadershipPortrait({
   )
 }
 
-/** A single directory entry: portrait, name, position, then academic details. */
+const FLIP_EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
+const FLIP_MS = 780
+
+type FaceField = { label: string; value: string | undefined; compactHidden?: boolean }
+
+/**
+ * A single directory entry: portrait, name, position, then academic details.
+ *
+ * The portrait turns over on hover (mouse), on tap (touch) and with Enter or
+ * Space (keyboard). The reverse face carries only the facts recorded for the
+ * member; no biography is invented. The name and position under the portrait
+ * never turn, so the directory keeps its shape while a card is open.
+ *
+ * Layer order matters for a clean 3D turn: the lift, the perspective and the
+ * tilt are separate elements. A transform on the perspective element flattens
+ * the 3D scene in Chromium, so no transform is placed there.
+ */
 export function LeadershipCard({ member }: { member: LeadershipMember }) {
   const [open, setOpen] = useState(false)
+  const [tilt, setTilt] = useState({ x: 0, y: 0 })
+  const frame = useRef<HTMLDivElement>(null)
+  const reduced = usePrefersReducedMotion()
+  const canHover = useCanHover()
+
   const details = academicLine(member)
+  const flippable = Boolean(member.portrait)
+
+  const fields: FaceField[] = [
+    { label: 'Team', value: member.department, compactHidden: true },
+    { label: 'Programme', value: member.programme },
+    { label: 'Year', value: member.academicYear },
+    { label: 'Session', value: member.academicSession, compactHidden: true },
+  ]
+
+  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!canHover || reduced || open || !frame.current) return
+    const rect = frame.current.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const x = (event.clientX - rect.left) / rect.width - 0.5
+    const y = (event.clientY - rect.top) / rect.height - 0.5
+    setTilt({ x: -y * 3.2, y: x * 3.2 })
+  }
+
+  const handlePointerEnter = () => {
+    if (canHover && flippable) setOpen(true)
+  }
+
+  const handlePointerLeave = () => {
+    if (!canHover) return
+    setOpen(false)
+    setTilt({ x: 0, y: 0 })
+  }
+
+  const handleClick = () => {
+    // A mouse flips on hover; a tap needs its own toggle.
+    if (canHover || !flippable) return
+    setOpen((value) => !value)
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'Escape') {
+      setOpen(false)
+      setTilt({ x: 0, y: 0 })
+      return
+    }
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    if (flippable) setOpen((value) => !value)
+  }
+
+  /* The back-face lines follow the turn, one after another. Under reduced
+     motion they switch at once, without movement. */
+  const item = (index: number) => ({
+    opacity: open ? 1 : 0,
+    transform: reduced || open ? 'none' : 'translateY(6px)',
+    transition: reduced
+      ? 'none'
+      : `opacity 300ms ${FLIP_EASE} ${240 + index * 65}ms, transform 300ms ${FLIP_EASE} ${240 + index * 65}ms`,
+  })
 
   return (
     <article className="min-w-0">
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onPointerMove={handlePointerMove}
+        aria-pressed={flippable ? open : undefined}
+        aria-label={
+          flippable
+            ? `${member.fullName}, ${member.position}. ${open ? 'Hide profile details' : 'Show profile details'}`
+            : `${member.fullName}, ${member.position}`
+        }
         className="group block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
       >
-        <LeadershipPortrait member={member} />
+        {/* Lift: a plain 2D transform on the outside of the 3D scene. */}
+        <div
+          style={{
+            transform: open && canHover ? 'translateY(-4px)' : 'none',
+            transition: reduced ? 'none' : `transform 320ms ${FLIP_EASE}`,
+          }}
+        >
+          <div className="relative w-full select-none [perspective:1000px]">
+            {/* Tilt: pointer position only, never while the card is open. */}
+            <div
+              ref={frame}
+              className="h-full w-full"
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: `rotateX(${open ? 0 : tilt.x}deg) rotateY(${open ? 0 : tilt.y}deg)`,
+                transition: reduced ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              <div
+                className="relative aspect-[4/5] w-full"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: reduced ? 'none' : `rotateY(${open ? 180 : 0}deg)`,
+                  transition: reduced ? 'none' : `transform ${FLIP_MS}ms ${FLIP_EASE}`,
+                }}
+              >
+                {/* Front face: the photograph. */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    backfaceVisibility: reduced ? 'visible' : 'hidden',
+                    WebkitBackfaceVisibility: reduced ? 'visible' : 'hidden',
+                    opacity: reduced && open ? 0 : 1,
+                    transition: reduced ? 'opacity 180ms ease' : 'none',
+                  }}
+                >
+                  <div className="h-full w-full overflow-hidden bg-ink-100">
+                    {member.portrait ? (
+                      <img
+                        src={member.portrait}
+                        alt={
+                          member.samplePortrait
+                            ? `Sample portrait for ${member.fullName}, not a photograph of the member`
+                            : `${member.fullName}, ${member.position} of KIUT Digital Club`
+                        }
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <PortraitPlaceholder fullName={member.fullName} />
+                    )}
+                  </div>
+                </div>
+
+                {/* Reverse face: the verified profile facts. */}
+                <div
+                  aria-hidden={!open}
+                  className="absolute inset-0"
+                  style={{
+                    backfaceVisibility: reduced ? 'visible' : 'hidden',
+                    WebkitBackfaceVisibility: reduced ? 'visible' : 'hidden',
+                    transform: reduced ? 'none' : 'rotateY(180deg)',
+                    opacity: reduced && !open ? 0 : 1,
+                    transition: reduced ? 'opacity 180ms ease' : 'none',
+                  }}
+                >
+                  <div className="flex h-full w-full flex-col overflow-hidden bg-surface-3 px-3.5 py-3 text-ink-950 sm:p-4">
+                    <p className="text-[0.8125rem] font-medium leading-snug sm:text-[0.9375rem]" style={item(0)}>
+                      {member.fullName}
+                    </p>
+                    <p className="mt-1 text-[0.6875rem] leading-snug text-brand-700" style={item(1)}>
+                      {member.position}
+                    </p>
+
+                    <dl className="mt-2.5 space-y-1.5 sm:mt-3">
+                      {fields
+                        .filter((field) => Boolean(field.value))
+                        .map((field, index) => (
+                          <div
+                            key={field.label}
+                            className={cn(field.compactHidden && 'hidden sm:block')}
+                            style={item(index + 2)}
+                          >
+                            <dt className="text-[0.625rem] leading-tight text-ink-500">{field.label}</dt>
+                            <dd className="text-[0.6875rem] leading-snug text-ink-900 sm:text-[0.75rem]">
+                              {field.value}
+                            </dd>
+                          </div>
+                        ))}
+                    </dl>
+
+                    {member.samplePortrait ? (
+                      <p
+                        className="mt-auto hidden pt-3 text-[0.625rem] leading-snug text-ink-400 sm:block"
+                        style={item(fields.length + 2)}
+                      >
+                        Sample photograph
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <h3 className="mt-4 text-[0.9375rem] font-medium leading-snug text-ink-950 sm:text-[1.0625rem]">
           {member.fullName}
         </h3>
         <p className="mt-1 text-[0.75rem] leading-5 text-ink-600 sm:text-[0.8125rem]">{member.position}</p>
-        {details ? <p className="mt-0.5 text-[0.6875rem] leading-5 text-ink-400 sm:text-[0.75rem]">{details}</p> : null}
+        {details ? (
+          <p className="mt-0.5 text-[0.6875rem] leading-5 text-ink-400 sm:text-[0.75rem]">{details}</p>
+        ) : null}
       </button>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          title={member.fullName}
-          description={member.position}
-          size="md"
-        >
-          <div className="mx-auto w-full max-w-[280px]">
-            <LeadershipPortrait member={member} />
-          </div>
-          <dl className="mt-6 divide-y divide-line border-y border-line text-[0.8125rem]">
-            <div className="flex items-baseline justify-between gap-6 py-2.5">
-              <dt className="text-ink-500">Position</dt>
-              <dd className="text-right font-medium text-ink-900">{member.position}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-6 py-2.5">
-              <dt className="text-ink-500">Team</dt>
-              <dd className="text-right text-ink-900">{member.department}</dd>
-            </div>
-            {member.programme ? (
-              <div className="flex items-baseline justify-between gap-6 py-2.5">
-                <dt className="text-ink-500">Programme</dt>
-                <dd className="text-right text-ink-900">{member.programme}</dd>
-              </div>
-            ) : null}
-            {member.academicYear ? (
-              <div className="flex items-baseline justify-between gap-6 py-2.5">
-                <dt className="text-ink-500">Year</dt>
-                <dd className="text-right text-ink-900">{member.academicYear}</dd>
-              </div>
-            ) : null}
-            <div className="flex items-baseline justify-between gap-6 py-2.5">
-              <dt className="text-ink-500">Academic session</dt>
-              <dd className="text-right text-ink-900">{member.academicSession}</dd>
-            </div>
-          </dl>
-          {member.biography ? (
-            <p className="mt-5 text-[0.875rem] leading-6 text-ink-600">{member.biography}</p>
-          ) : null}
-          {member.responsibilities?.length ? (
-            <div className="mt-5">
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-400">
-                Responsibilities
-              </p>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[0.8125rem] leading-6 text-ink-600">
-                {member.responsibilities.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {member.samplePortrait ? (
-            <p className="mt-5 text-[0.6875rem] leading-5 text-ink-400">
-              Sample photograph only. A real photograph of this member is not available yet.
-            </p>
-          ) : !member.portrait ? (
-            <p className="mt-5 text-[0.6875rem] leading-5 text-ink-400">
-              No approved photograph is available for this member yet.
-            </p>
-          ) : null}
-        </DialogContent>
-      </Dialog>
     </article>
   )
 }
