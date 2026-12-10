@@ -50,7 +50,7 @@ export function News() {
                   </Link>
                 </article>
 
-                <div className="border-t border-line">
+                <div data-reveal-group className="border-t border-line">
                   {items.slice(1).map((item) => (
                     <article key={item.id} className="grid gap-1 border-b border-line py-4">
                       <div className="flex items-baseline justify-between gap-3">

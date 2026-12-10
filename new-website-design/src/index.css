@@ -1686,8 +1686,8 @@ html[data-motion='reduced'] *::after {
 }
 
 .lead-draw {
-  stroke-dasharray: 2400;
-  stroke-dashoffset: 2400;
+  stroke-dasharray: 1700;
+  stroke-dashoffset: 1700;
   animation: lead-draw 2200ms cubic-bezier(0.4, 0, 0.2, 1) var(--lead-delay, 0ms) forwards;
 }
 

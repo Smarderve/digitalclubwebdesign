@@ -32,7 +32,7 @@ export function Elections() {
       <section className="section border-b border-line" data-reveal>
         <div className="container-editorial">
           <SectionHead eyebrow="Process" title="Four phases, one transparent record" />
-          <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {phases.map((phase, index) => {
               const Icon = phase.icon
               return (

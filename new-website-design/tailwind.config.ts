@@ -38,7 +38,6 @@ export default {
           soft: 'rgb(var(--brand-blue-soft) / <alpha-value>)',
           ink: 'rgb(var(--brand-blue-ink) / <alpha-value>)',
         },
-        lime: '#DDF06A',
         success: 'rgb(var(--success) / <alpha-value>)',
         'success-soft': 'rgb(var(--success-soft) / <alpha-value>)',
         warning: 'rgb(var(--warning) / <alpha-value>)',

@@ -133,7 +133,7 @@ export function CourseCatalogue() {
 
       <div className="mt-5">
         {visible.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div data-reveal-group className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((course) => {
               const enrollment = enrollmentFor(learner.id, course.id)
               return (

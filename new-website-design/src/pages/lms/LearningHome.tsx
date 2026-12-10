@@ -227,7 +227,7 @@ export function LearningHome() {
       {certificates.length > 0 ? (
         <section className="mt-6">
           <SectionTitle title="Latest certificates" description="Demonstration credentials, clearly labelled." action={<Link to="/member/learning/certificates" className="text-[0.75rem] font-medium text-brand-800 hover:underline">All certificates</Link>} />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-group className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {certificates.slice(0, 3).map((certificate) => (
               <Link key={certificate.id} to={`/member/learning/certificates/${certificate.id}`} className="rounded-lg border border-line bg-surface p-4 hover:border-ink-300">
                 <div className="flex items-center justify-between gap-2">

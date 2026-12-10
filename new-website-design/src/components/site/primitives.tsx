@@ -113,7 +113,7 @@ export function JoinBand({
           </div>
         </div>
         {media ? (
-          <figure className="relative overflow-hidden rounded-xl">
+          <figure className="relative overflow-hidden rounded-xl" data-reveal data-reveal-type="clip">
             <img
               src={media.src}
               srcSet={media.srcSet}
@@ -173,10 +173,6 @@ export function TypeCover({
         >
           {title}
         </p>
-        <div
-          aria-hidden
-          className="mt-4 h-px w-10 bg-brand-500"
-        />
       </div>
     </div>
   )

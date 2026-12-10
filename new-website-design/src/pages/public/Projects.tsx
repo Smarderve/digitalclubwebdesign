@@ -170,7 +170,7 @@ export function Projects() {
 
           <div className="mt-6">
             {results.length ? (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div data-reveal-group className="grid gap-4 md:grid-cols-2">
                 {results.map((project, index) => (
                   <article key={project.id} id={`project-${project.id}`} className="overflow-hidden rounded-lg border border-line bg-surface">
                     {project.cover_url ? (

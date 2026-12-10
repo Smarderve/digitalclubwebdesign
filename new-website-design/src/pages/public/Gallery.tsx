@@ -105,7 +105,7 @@ export function Gallery() {
       <section className="section border-b border-line bg-canvas/60">
         <div className="container-editorial">
           <SectionHead eyebrow="What belongs here" title="A record of the work, not decoration" />
-          <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
             {[
               { title: 'Workshops & sessions', text: 'Photos from weekly sessions, bootcamps and technical workshops.' },
               { title: 'Competitions', text: 'Challenge briefings, judging sessions and award moments.' },

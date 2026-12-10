@@ -43,30 +43,13 @@ function CommitteeArc() {
     <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 hidden h-[132px] sm:block">
       <svg aria-hidden viewBox="0 0 1440 132" preserveAspectRatio="none" className="h-full w-full" fill="none">
         <path
-          d="M1380 -14 C 1372 34 1250 62 1090 72 C 890 84 706 60 524 72 C 342 84 184 102 40 94"
-          stroke="rgb(var(--brand-600) / 0.45)"
+          d="M1408 -4 C 1396 40 1250 62 1090 72 C 890 86 706 62 524 74 C 342 86 184 102 40 94"
+          stroke="rgb(var(--brand-600) / 0.5)"
           strokeWidth="1.2"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />
-        <path
-          d="M1380 0 C 1370 48 1252 78 1092 88 C 892 100 706 76 524 88 C 342 100 184 118 40 110"
-          stroke="rgb(var(--brand-blue) / 0.3)"
-          strokeWidth="1"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          style={delay(220)}
-        />
-        <circle cx="40" cy="94" r="3.5" fill="rgb(var(--brand-600))" style={delay(1450)} />
-        <circle
-          cx="40"
-          cy="94"
-          r="9.5"
-          fill="none"
-          stroke="rgb(var(--brand-600) / 0.35)"
-          vectorEffect="non-scaling-stroke"
-          style={delay(1560)}
-        />
+        <circle cx="40" cy="94" r="3.5" fill="rgb(var(--brand-600))" style={delay(1400)} />
       </svg>
     </div>
   )

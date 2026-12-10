@@ -93,7 +93,7 @@ export function Topics() {
             title="Organised learning tracks"
             description="Beyond a single language or framework, these categories cover the breadth of a working technology practice."
           />
-          <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {SKILL_CATEGORIES.map((category) => (
               <div key={category.title} className="bg-surface p-5">
                 <div className="flex items-start justify-between gap-3">

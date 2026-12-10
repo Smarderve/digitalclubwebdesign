@@ -255,7 +255,7 @@ function MemberDirectory({ status }: { status: 'student' | 'alumni' }) {
             Loading profiles…
           </p>
         ) : filtered.length ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-group className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((member) => (
               <MemberCard key={member.public_slug} member={member} />
             ))}

@@ -143,7 +143,7 @@ export function Learn() {
             title="Where to find the rest"
             description="The club's wider resource hub links study material, recordings, code, tools and the event calendar. Only destinations that exist are linked."
           />
-          <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {resources.map((resource) => {
               const Icon = resource.icon
               const disabled = !resource.action.to

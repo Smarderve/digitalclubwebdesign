@@ -86,7 +86,7 @@ export function Events() {
                   {loading ? 'Loading…' : `${filteredUpcoming.length} published`}
                 </span>
               </div>
-              <div className="divide-y divide-line border-y border-line">
+              <div data-reveal-group className="divide-y divide-line border-y border-line">
                 {filteredUpcoming.length ? (
                   filteredUpcoming.map((event) => {
                     const start = event.starts_at ? new Date(event.starts_at) : null
