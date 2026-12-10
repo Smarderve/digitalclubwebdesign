@@ -34,34 +34,38 @@ function SectionHeading({
 }
 
 /**
- * A contour that opens the Executive Committee section. It draws once, when the
- * section enters the viewport, and then stays still.
+ * The hero's cut leaves the photograph at the lower right and is picked up here:
+ * one line, arriving from the same place, sweeping left to a node beside the
+ * heading. It draws once, when the section enters the viewport, then holds.
  */
 function CommitteeArc() {
   return (
-    <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 hidden h-[110px] sm:block">
-      <svg aria-hidden viewBox="0 0 1200 110" preserveAspectRatio="none" className="h-full w-full" fill="none">
+    <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 hidden h-[132px] sm:block">
+      <svg aria-hidden viewBox="0 0 1440 132" preserveAspectRatio="none" className="h-full w-full" fill="none">
         <path
-          d="M-20 86 C 210 26 430 22 640 54 C 850 86 1028 64 1220 20"
-          stroke="rgb(var(--brand-600) / 0.4)"
+          d="M1380 -14 C 1372 34 1250 62 1090 72 C 890 84 706 60 524 72 C 342 84 184 102 40 94"
+          stroke="rgb(var(--brand-600) / 0.45)"
           strokeWidth="1.2"
           strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
         />
         <path
-          d="M-20 106 C 240 52 462 48 662 78 C 872 108 1040 90 1220 54"
+          d="M1380 0 C 1370 48 1252 78 1092 88 C 892 100 706 76 524 88 C 342 100 184 118 40 110"
           stroke="rgb(var(--brand-blue) / 0.3)"
           strokeWidth="1"
           strokeLinecap="round"
-          style={delay(180)}
+          vectorEffect="non-scaling-stroke"
+          style={delay(220)}
         />
-        <circle cx="1220" cy="20" r="4" fill="rgb(var(--brand-600))" style={delay(1250)} />
+        <circle cx="40" cy="94" r="3.5" fill="rgb(var(--brand-600))" style={delay(1450)} />
         <circle
-          cx="1220"
-          cy="20"
-          r="10"
+          cx="40"
+          cy="94"
+          r="9.5"
           fill="none"
-          stroke="rgb(var(--brand-600) / 0.4)"
-          style={delay(1350)}
+          stroke="rgb(var(--brand-600) / 0.35)"
+          vectorEffect="non-scaling-stroke"
+          style={delay(1560)}
         />
       </svg>
     </div>

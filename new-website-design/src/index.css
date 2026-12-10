@@ -1610,20 +1610,47 @@ html[data-motion='reduced'] *::after {
    at once.
    --------------------------------------------------------------------------- */
 
-/* Opening clip on the photograph frame. */
-.lead-hero-mask {
+/* The hero ground. One fixed dark tone, independent of the chosen theme, so
+   the photograph and the drawn cut keep the same relationship everywhere. The
+   two official brand colours are used at full strength; the tokens that shift
+   between themes are not, because this surface never changes. */
+.lead-hero {
+  --lead-ground: 5 17 14;
+  background-color: rgb(var(--lead-ground));
+  color: #fff;
+}
+
+/* The photograph opens from its left edge and settles out of a slight scale. */
+.lead-hero-media {
   clip-path: inset(0 100% 0 0);
-  animation: lead-hero-mask 1400ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+  animation: lead-hero-open 1500ms cubic-bezier(0.22, 1, 0.36, 1) 100ms forwards;
 }
 
-/* The photograph itself eases out of a slight scale, then holds. */
-.lead-photo {
-  animation: lead-photo-settle 1800ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+.lead-hero-img {
+  /* A small lift only. The photograph keeps its own light and colour. */
+  filter: saturate(1.03) contrast(1.02);
+  animation: lead-photo-settle 2400ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
 }
 
-@keyframes lead-hero-mask {
+/* Light falls from the top left. Never a flat filter over the whole frame. */
+.lead-hero-scrim {
+  background-image:
+    linear-gradient(180deg, rgb(3 13 10 / 0.72) 0%, rgb(3 13 10 / 0.34) 12%, rgb(3 13 10 / 0) 30%),
+    linear-gradient(196deg, rgb(3 13 10 / 0.3) 0%, rgb(3 13 10 / 0) 44%);
+}
+
+@keyframes lead-hero-open {
   to {
     clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Reduced motion keeps every finished state and drops the waits. */
+@media (prefers-reduced-motion: reduce) {
+  .lead-hero .lead-rise,
+  .lead-hero .lead-draw,
+  .lead-hero .lead-node {
+    animation-delay: 0ms !important;
   }
 }
 
@@ -1699,11 +1726,11 @@ html[data-motion='reduced'] *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lead-hero-mask {
+  .lead-hero-media {
     clip-path: none !important;
     animation: none !important;
   }
-  .lead-photo {
+  .lead-hero-img {
     animation: none !important;
     transform: none !important;
   }
