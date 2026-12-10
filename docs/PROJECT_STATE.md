@@ -1,8 +1,9 @@
 # PROJECT STATE — KIUT Digital Club
 
 **Last verified:** 2026-12-10
-**Verified by:** OpenCode (documentation baseline)
+**Verified by:** OpenCode (`MOTION-001` review and completion)
 **Baseline code commit:** `eba6487` — "Lead the leadership hero with a real club photograph and one quiet cut"
+**Latest completed task:** `MOTION-001` — site-wide SVG ornaments and palette extension
 **Branch:** `main`
 
 This is the authoritative record of the current implementation. Code is
@@ -19,40 +20,28 @@ silently resolved.
 | Repository root | `C:/Users/Smarderve/Desktop/Projects/Digital Club` |
 | Remote | `Smarderve/digitalclubwebdesign` |
 | Branch | `main` |
-| HEAD at verification | `eba6487` |
-| Divergence | Local is **6 commits ahead** of `origin/main`; 0 behind |
+| HEAD at verification | `fbc5172` (documentation baseline) plus the `MOTION-001` commit |
+| Divergence | Local is ahead of `origin/main` by the `DOC-001` and `MOTION-001` commits; not pushed |
 | Nested repositories | None. `current-website/DIgital-Club` has no `.git` and is tracked as ordinary files (mode `100644`) |
 | Submodules | None (`git submodule status` empty, no `.gitmodules`) |
 | Staged files | None |
-| Modified tracked | 10 |
-| Untracked | 3 entries |
+| Modified tracked | 1 build artifact (`tsconfig.tsbuildinfo`) |
+| Untracked | 1 entry (`.vite/`) |
 | Ignored | `node_modules/`, `dist/`, `*.log`, `.DS_Store`, `.freebuff/project-id` |
 
-### Modified tracked files
+### Residual working-tree changes after `MOTION-001`
 
 ```
-new-website-design/src/components/app/primitives.tsx
-new-website-design/src/components/site/LeadershipHero.tsx
-new-website-design/src/components/site/mastheads.tsx
-new-website-design/src/features/settings/preferences.ts
-new-website-design/src/index.css
-new-website-design/src/pages/auth/AuthLayout.tsx
-new-website-design/src/pages/member/CompetitionHub.tsx
-new-website-design/src/pages/public/Home.tsx
-new-website-design/src/pages/public/Leadership.tsx
-new-website-design/tsconfig.tsbuildinfo
+new-website-design/tsconfig.tsbuildinfo      (modified build artifact; do not commit)
 ```
 
-### Untracked
-
 ```
-.vite/                                        (root build cache; do not commit)
-new-website-design/src/components/site/ornaments.tsx
-new-website-design/src/lib/svgMotion.ts
+.vite/                                       (root build cache; do not commit)
 ```
 
-The two source files are **not disposable**: they are the in-progress site-wide
-SVG system. Preserve them.
+`MOTION-001` committed the previously modified ornament/palette source files and
+the two previously untracked source modules, `ornaments.tsx` and `svgMotion.ts`.
+The residual entries above are build artifacts and are not part of any task.
 
 ---
 
@@ -130,30 +119,43 @@ sample data and no session.
 | Leadership portraits | 13 temporary sample photographs, all flagged `samplePortrait: true`; page shows a placeholder notice |
 | Admin notifications | `AdminLayout` passes a hardcoded `unread={4}` |
 | Theme system | Non-brand palettes (`sand`, `ocean`, `forest`, `ocean-dark`, `slate`) still exist and are reachable through appearance settings |
-| SVG distribution | Ornaments are concentrated in mastheads, Home, Leadership, Auth and one member hub; most member/admin sections and many public bodies have none |
+| SVG distribution | Ornaments now cover every public masthead plus Home, Leadership, Auth and the member competitions hub; most other member/admin bodies still have none |
 
 ---
 
-## 5. Work in progress (uncommitted)
+## 5. Completed: `MOTION-001` (ornament system and palette extension)
 
-The uncommitted diff is a single mid-task unit: extending the palette and the
-SVG ornament system across the site.
+The previously uncommitted work is reviewed, completed and committed.
 
-Observed in the uncommitted diff:
+Delivered:
 
-- `ornaments.tsx` and `svgMotion.ts` added (untracked).
-- Ornaments wired into every masthead in `mastheads.tsx`.
-- `FlowRule` added in `components/app/primitives.tsx`.
-- `BrandOrbit` added to `AuthLayout`.
-- `PathChain` added to `CompetitionHub`.
-- `Seam`, `CommitteeArc` and `TeamsBridge` work on `Leadership`.
-- `Home` adds `ContourField`/`FlowRule`.
-- `index.css` palette conversion of `sand`, `ocean`, `ocean-dark`, `slate` from
-  terracotta/navy/copper toward green/blue; motion CSS added.
-- `preferences.ts` theme preview tokens adjusted.
+- `ornaments.tsx` and `svgMotion.ts` added as the single decorative SVG source
+  and its controller.
+- Ornaments wired into every public masthead, Home, Leadership, Auth and the
+  member competitions hub.
+- `FlowRule` added to dashboard page headers (`components/app/primitives.tsx`).
+- `BrandOrbit` behind the authentication surface (`AuthLayout`).
+- `PathChain` above the competitions tabs (`CompetitionHub`).
+- `Seam`, `CommitteeArc` and `TeamsBridge` on Leadership.
+- `index.css` palette conversion: `sand`, `ocean`, `ocean-dark`, `slate` brand
+  ramps and accents moved from terracotta/navy/copper to the official green and
+  blue ramps; motion CSS added.
+- `preferences.ts` theme preview tokens adjusted to the same ramps.
 
-This work has **no owner recorded**. See `docs/WORK_QUEUE.md` task `MOTION-001`.
-Do not overwrite it; review and finish it first.
+Corrections made during review (all part of the same task):
+
+- Home's `FlowRule` now sits inside a positioned wrapper, so it occupies its
+  intended 100%-width strip instead of relying on static absolute placement.
+- The mobile Leadership hero SVG received its own `useSvgMotion` controller; the
+  desktop SVG already had one.
+- `CommitteeArc` and `TeamsBridge` received controllers so their travelling
+  dashes pause off screen.
+- The legacy `.lead-scroll-draw` rules in the utilities layer now exclude
+  `[data-flow]`, so the one-shot draw no longer overrides the continuous dash on
+  the same paths. Verified computed `animation-name` is `motion-flow`.
+
+Full task record: `docs/WORK_QUEUE.md` `MOTION-001`; evidence in
+`docs/CHANGELOG.md`.
 
 ---
 
@@ -175,9 +177,11 @@ Do not overwrite it; review and finish it first.
 4. **Sample leadership portraits.** All 13 are placeholders. The alt text says
    "not a photograph of the member"; the note is displayed on the page. They must
    be replaced with official photographs.
-5. **Duplicated drawing systems.** One-shot entrance drawing
-   (`.reveal-draw`, `.lead-scroll-draw`, `.lead-draw`) coexists with reversible
-   scroll drawing (`.motion [data-draw]`). Leadership uses both.
+5. **Duplicated drawing systems (partly resolved).** One-shot entrance drawing
+   (`.reveal-draw`, `.lead-scroll-draw`, `.lead-draw`) still coexists with
+   reversible scroll drawing (`.motion [data-draw]`). `MOTION-001` stopped the
+   one-shot rules from overriding `[data-flow]` paths, but full consolidation
+   remains `MOTION-002`.
 6. **Dead `eyebrow` props.** `PageIntro`, `SectionHead` and `JoinBand` accept
    `eyebrow` but never render it; many call sites still pass values. Visual
    effect is nil, but it is misleading API debt.
@@ -191,10 +195,19 @@ Do not overwrite it; review and finish it first.
 8. **Tracked build artifact.** `tsconfig.tsbuildinfo` is tracked even though
    `new-website-design/.gitignore` lists `*.tsbuildinfo`. Running a build dirties
    the tree.
-9. **Unpushed history.** Six local commits are ahead of `origin/main`. Do not
-   push without explicit permission.
+9. **Unpushed history.** Several local commits (including `DOC-001` and
+   `MOTION-001`) are ahead of `origin/main`. Do not push without explicit
+   permission.
 10. **Line endings.** Git reports LF→CRLF normalisation warnings on several
     modified files. Cosmetic but noisy in diffs.
+11. **Graded hero photograph.** `public/images/club/devfest-group-wide-1600.jpg`
+    is heavily cyan-graded in the source file, so the Leadership hero does not
+    keep natural photographic colour. This conflicts with the approved brand
+    rule and predates `MOTION-001`.
+12. **Minor build/runtime warnings.** Tailwind warns that
+    `theme('colors.lime')` in `.kb-unread` is invalid, and React warns about the
+    `fetchPriority` prop on the Leadership hero `<img>`. Neither is caused by
+    `MOTION-001`.
 
 ---
 
@@ -221,9 +234,14 @@ Do not overwrite it; review and finish it first.
 - Continuous: flowing dashes (`data-flow`), slow rotation (`motion-spin`),
   hero drift (`hero-drift`).
 - Coverage: reveals across public pages and several dashboard/LMS screens;
-  ornaments on mastheads, Home, Leadership, Auth, `CompetitionHub`, and
-  `components/app/primitives`.
-- Main limitation: two drawing models, and sparse SVG presence in body sections.
+  ornaments on every public masthead, Home, Leadership, Auth, `CompetitionHub`,
+  and `components/app/primitives`.
+- Every ornament receives `useSvgMotion`: `--p` scroll progress, `data-paused` off
+  screen, reduced-motion completion. Verified in-browser: `motion-flow` runs
+  while visible, pauses off screen, and becomes `none` under reduced motion.
+- Main limitation: the legacy one-shot drawing model still exists alongside the
+  scroll model (`MOTION-002`), and SVG presence is sparse in most member/admin
+  body sections.
 
 Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
@@ -253,9 +271,9 @@ Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 | KIUT Green `#06AC6A` | Tokenised and used for primary actions, links, focus, many accents |
 | Digital Club Blue `#13A9E3` | Tokenised; used in org chart and ornaments; absent from surfaces |
 | White `#FFFFFF` | Dominant surface colour across public pages |
-| No other interface colours | Not met: gold token, four hardcoded hex values, two appearance-gradient hues, non-brand theme ramps |
-| Natural photo colour | Met: images are not tinted |
-| Green and blue both visible | Partially met: green yes, blue only in linework |
+| No other interface colours | Improved, not met: theme accents and ramps now use green/blue, but the `gold` token, hardcoded hex values and non-brand theme surfaces remain (`BRAND-001`, `THEME-001`) |
+| Natural photo colour | Not met: interface images are untinted, but the Leadership hero asset (`devfest-group-wide-1600.jpg`) is cyan-graded in the file itself |
+| Green and blue both visible | Partially met: green across actions and accents; blue in linework and the org chart, still no blue surfaces |
 
 ---
 
@@ -269,8 +287,8 @@ Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 | Public navbar | `new-website-design/src/components/site/SiteHeader.tsx` |
 | Footer | `new-website-design/src/components/site/SiteFooter.tsx` |
 | Reveal system | `new-website-design/src/lib/scrollReveal.ts` |
-| SVG scroll controller | `new-website-design/src/lib/svgMotion.ts` *(untracked)* |
-| SVG ornament library | `new-website-design/src/components/site/ornaments.tsx` *(untracked)* |
+| SVG scroll controller | `new-website-design/src/lib/svgMotion.ts` |
+| SVG ornament library | `new-website-design/src/components/site/ornaments.tsx` |
 | Leadership page | `new-website-design/src/pages/public/Leadership.tsx` |
 | Leadership components | `LeadershipHero.tsx`, `LeadershipProfile.tsx`, `LeadershipStructure.tsx` |
 | Leadership data | `new-website-design/src/data/leadership.ts` |
@@ -286,18 +304,20 @@ Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
 ## 12. Next recommended task
 
-**First:** review and finish the uncommitted `MOTION-001` work, then commit it as
-one reviewed unit. It is the foundation for the SVG and palette phases.
+`MOTION-001` is complete and committed. Do not reopen it without a specific
+regression.
 
-**Then, in order:**
+**Next, in order:**
 
 1. `NAV-001` — confirm the floating-navbar reference and fix only the positioning
    gap (small, high-sensitivity).
 2. `BRAND-001` — enforce the three-colour system through tokens, including
-   removing residual hex values and retiring non-brand themes.
-3. `MOTION-002` — consolidate the drawing models and extend SVG compositions to
-   major sections of every public page.
-4. `LEAD-001` — replace the 13 sample portraits and remove the placeholder note.
+   removing the remaining residual hex values.
+3. `MOTION-002` — consolidate the one-shot and scroll drawing models.
+4. `MOTION-003` — extend SVG compositions to major sections of every public page.
+5. `LEAD-001` — replace the 13 sample portraits and remove the placeholder note.
+
+Unblock `LEAD-001` by replacing the cyan-graded hero asset as well (§6 item 11).
 
 See `docs/WORK_QUEUE.md` for full task records.
 
@@ -315,15 +335,28 @@ See `docs/WORK_QUEUE.md` for full task records.
 - Navbar structure and its Git history.
 - Residual colour values listed in §6.
 
+### Verified for `MOTION-001`
+- `npm run typecheck` (`tsc -b --noEmit`) passes with no errors.
+- `npm run build` completes and exits 0; the only warning is the pre-existing
+  `colors.lime` utility warning.
+- Computed style of the Leadership flow paths is `animation-name: motion-flow`
+  (19s and 21s), confirming the one-shot rule no longer overrides them.
+- Ornament wrappers toggle `data-paused` off screen and clear it when visible.
+- Under `data-motion="reduced"`, flow paths compute `animation: none` and
+  `stroke-dasharray: none`.
+- No horizontal overflow at an emulated 390 px or 1440 px viewport
+  (`scrollWidth === clientWidth`).
+- Visually inspected: Leadership at 390/768/1440, Home at 390, Auth login at
+  390/desktop, competitions preview at 390/desktop.
+
 ### Assumed or unverified
 - Whether the 13 sample portraits are AI-generated. They are verified as
   placeholder imagery (flagged in data and alt text); generation method cannot
   be proven from the files. Two viewed samples are stylistically inconsistent
   (studio vs street), so they are definitely not a single authentic club shoot.
 - Whether the owner's "original navbar" predates commit `0107a57`.
-- Rendered visual behaviour was not re-captured for every page in the
-  documentation pass; screenshots available in the repository were produced
-  earlier.
+- Other pages were not re-captured for this pass; the page-level visual findings
+  above are limited to the routes listed.
 - Freebuff reads `AGENTS.md` natively. Its documented convention could not be
   fetched in this environment, so `FREEBUFF.md` exists as an explicit pointer in
   addition to the canonical file.

@@ -103,9 +103,9 @@ No historical decision is invented.
 - **Decision:** Continuous SVG loops freeze when their element leaves the
   viewport and never start under reduced motion.
 - **Reason:** Performance and accessibility.
-- **Date:** Recorded 2026-12-10. `svgMotion.ts` is currently **uncommitted**.
-- **Areas:** `lib/svgMotion.ts`, `ornaments.tsx`.
-- **Status:** Subject to review until `MOTION-001` is committed.
+- **Date:** Recorded and implemented 2026-12-10 (`MOTION-001`).
+- **Areas:** `lib/svgMotion.ts`, `ornaments.tsx`, every ornament host.
+- **Status:** Implemented and verified (computed `data-paused`, reduced-motion `none`).
 
 ## D-010 — Editorial photography over decorative illustration
 
@@ -136,3 +136,20 @@ No historical decision is invented.
 - **Date:** 2026-12-10 (documentation system setup).
 - **Areas:** Git workflow.
 - **Status:** Permanent.
+
+## D-013 — One decorative SVG module, driven by one controller
+
+- **Decision:** Decorative SVG for the interface is composed from
+  `components/site/ornaments.tsx`. Every ornament host attaches `useSvgMotion`
+  and uses `data-draw`, `data-flow` or `motion-spin` with `pathLength="1"` as
+  appropriate. Do not add ad-hoc SVG motion in pages or a second ornament
+  library.
+- **Reason:** Keeps one geometric language, one motion model and one viewport
+  behaviour (D-009), so pages cannot drift into duplicated or conflicting
+  animations.
+- **Date:** 2026-12-10 (`MOTION-001`), consolidating `ornaments.tsx` and
+  `svgMotion.ts` as the shared implementation.
+- **Areas:** `components/site/ornaments.tsx`, `lib/svgMotion.ts`, every page or
+  component that hosts decorative SVG.
+- **Status:** Permanent. The legacy one-shot classes may coexist until
+  `MOTION-002`, but new work must use this module.

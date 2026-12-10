@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { useSvgMotion } from '../../lib/svgMotion'
 
 /* ---------------------------------------------------------------------------
    Leadership hero.
@@ -23,6 +24,12 @@ const EDGE = 'M0 96 C 320 104 680 122 960 128 C 1160 132 1300 130 1440 126'
 const EXIT_X = 1408
 
 export function LeadershipHero() {
+  /* Same viewport control as every other ornament: the travelling dash stops
+     once the hero leaves the screen. The mobile band carries its own SVG, so it
+     needs its own controller. */
+  const heroMotion = useSvgMotion<SVGSVGElement>()
+  const mobileHeroMotion = useSvgMotion<SVGSVGElement>()
+
   return (
     <section
       aria-labelledby="leadership-hero-title"
@@ -47,11 +54,12 @@ export function LeadershipHero() {
 
       {/* Wide screens: the ground, its drawn edge, and the line that leaves. */}
       <svg
+        ref={heroMotion}
         aria-hidden
         viewBox="0 0 1440 352"
         preserveAspectRatio="none"
         fill="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[22rem] w-full lg:block"
+        className="motion pointer-events-none absolute inset-x-0 bottom-0 hidden h-[22rem] w-full lg:block"
       >
         <path d={`${EDGE} L1440 352 L0 352 Z`} fill="rgb(var(--lead-ground))" />
 
@@ -63,6 +71,18 @@ export function LeadershipHero() {
           vectorEffect="non-scaling-stroke"
           className="lead-draw"
           style={delay(420)}
+        />
+
+        {/* The draw reveals the cut once; this dash keeps it alive. */}
+        <path
+          d={EDGE}
+          stroke="rgb(var(--brand-green) / 0.5)"
+          strokeWidth="1"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: '22s' }}
         />
 
         <path
@@ -87,11 +107,12 @@ export function LeadershipHero() {
           sits under the photograph, opened by the same cut. */}
       <div className="relative mt-auto bg-[rgb(var(--lead-ground))] pb-10 pt-8 sm:pb-12 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:bg-transparent lg:pb-14 lg:pt-0">
         <svg
+          ref={mobileHeroMotion}
           aria-hidden
           viewBox="0 0 390 80"
           preserveAspectRatio="none"
           fill="none"
-          className="absolute inset-x-0 bottom-full h-[5rem] w-full lg:hidden"
+          className="motion absolute inset-x-0 bottom-full h-[5rem] w-full lg:hidden"
         >
           <path d="M0 46 C 130 48 260 36 390 24 L390 80 L0 80 Z" fill="rgb(var(--lead-ground))" />
           <path
@@ -101,6 +122,15 @@ export function LeadershipHero() {
             vectorEffect="non-scaling-stroke"
             className="lead-draw"
             style={delay(320)}
+          />
+          <path
+            d="M0 36 C 130 38 260 26 390 14"
+            stroke="rgb(var(--brand-green) / 0.5)"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: '17s' }}
           />
         </svg>
 

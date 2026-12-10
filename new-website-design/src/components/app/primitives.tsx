@@ -3,6 +3,7 @@ import { Search } from '../ui/icons'
 import { cn } from '../../lib/utils'
 import { Breadcrumbs } from '../ui/misc'
 import { Input } from '../ui/field'
+import { FlowRule } from '../site/ornaments'
 
 export function PageHeader({
   title,
@@ -31,6 +32,9 @@ export function PageHeader({
           {description ? <p className="mt-1 max-w-[72ch] text-[0.8125rem] leading-6 text-ink-500">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      </div>
+      <div className="relative mt-4 h-4 w-full">
+        <FlowRule className="inset-0 h-full w-full opacity-70" speed={19} />
       </div>
     </div>
   )

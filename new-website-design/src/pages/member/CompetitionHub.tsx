@@ -23,6 +23,7 @@ import {
   TabsTrigger,
 } from '../../components/ui'
 import { cn, formatDate } from '../../lib/utils'
+import { PathChain } from '../../components/site/ornaments'
 
 const TABS = ['overview', 'weekly', 'monthly', 'hackathons'] as const
 type TabValue = (typeof TABS)[number]
@@ -92,6 +93,9 @@ export function CompetitionsHub() {
   return (
     <>
       {header}
+      <div className="relative mb-2 h-12 w-full">
+        <PathChain className="inset-0 h-full w-full opacity-50" steps={5} speed={26} />
+      </div>
 
       <Tabs
         value={tab}

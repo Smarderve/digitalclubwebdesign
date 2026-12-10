@@ -158,7 +158,9 @@ by `renderAppRoute`, so the real and preview dashboards cannot drift.
   - `.motion [data-flow]` — infinite travelling dash.
   - `.motion-spin` — slow rotation.
   - `.reveal-draw` / `.lead-scroll-draw` / `.lead-draw` — one-shot entrance
-    drawing (legacy, coexists with the above).
+    drawing (legacy, coexists with the above). The one-shot selectors exclude
+    `[data-flow]` paths, so a composition can draw once and keep a travelling
+    dash on top of it.
   - `.page-enter`, `.media-reveal`, `.hero-drift`.
 - Reduced motion is handled both by `html[data-motion='reduced']` and by
   `prefers-reduced-motion` media queries.

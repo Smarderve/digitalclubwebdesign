@@ -95,8 +95,8 @@ export const THEMES: {
       border: '#DDCDB5',
       text: '#271F17',
       muted: '#9E8C74',
-      accent: '#B06233',
-      accentFg: '#FDF8EE',
+      accent: '#06AC6A',
+      accentFg: '#04160E',
     },
   },
   {
@@ -110,8 +110,8 @@ export const THEMES: {
       border: '#C7DBEA',
       text: '#0C1B28',
       muted: '#69849A',
-      accent: '#186CAA',
-      accentFg: '#FFFFFF',
+      accent: '#13A9E3',
+      accentFg: '#051C26',
     },
   },
   {
@@ -155,8 +155,8 @@ export const THEMES: {
       border: '#1A3045',
       text: '#EEF6FC',
       muted: '#889EB4',
-      accent: '#4AACDB',
-      accentFg: '#030B14',
+      accent: '#13A9E3',
+      accentFg: '#04141C',
     },
   },
   {
@@ -170,8 +170,8 @@ export const THEMES: {
       border: '#393D43',
       text: '#F5F6F8',
       muted: '#9EA4AB',
-      accent: '#D88A4A',
-      accentFg: '#121315',
+      accent: '#06AC6A',
+      accentFg: '#04160E',
     },
   },
 ]

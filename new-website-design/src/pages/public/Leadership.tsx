@@ -3,6 +3,8 @@ import { JoinBand } from '../../components/site/primitives'
 import { LeadershipGrid } from '../../components/site/LeadershipProfile'
 import { LeadershipHero } from '../../components/site/LeadershipHero'
 import { LeadershipStructure } from '../../components/site/LeadershipStructure'
+import { Seam } from '../../components/site/ornaments'
+import { useSvgMotion } from '../../lib/svgMotion'
 import { cn } from '../../lib/utils'
 import {
   EXECUTIVE_COMMITTEE,
@@ -39,8 +41,10 @@ function SectionHeading({
  * heading. It draws once, when the section enters the viewport, then holds.
  */
 function CommitteeArc() {
+  /* The travelling dash must stop when the section is off screen. */
+  const arcMotion = useSvgMotion<HTMLDivElement>()
   return (
-    <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 hidden h-[132px] sm:block">
+    <div ref={arcMotion} data-reveal className="motion lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 hidden h-[132px] sm:block">
       <svg aria-hidden viewBox="0 0 1440 132" preserveAspectRatio="none" className="h-full w-full" fill="none">
         <path
           d="M1408 -4 C 1396 40 1250 62 1090 72 C 890 86 706 62 524 74 C 342 86 184 102 40 94"
@@ -48,6 +52,16 @@ function CommitteeArc() {
           strokeWidth="1.2"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d="M1408 -4 C 1396 40 1250 62 1090 72 C 890 86 706 62 524 74 C 342 86 184 102 40 94"
+          stroke="rgb(var(--brand-600) / 0.6)"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: '19s' }}
         />
         <circle cx="40" cy="94" r="3.5" fill="rgb(var(--brand-600))" style={delay(1400)} />
       </svg>
@@ -60,14 +74,25 @@ function CommitteeArc() {
  * supports. It runs across the top of the section and ends on a single node.
  */
 function TeamsBridge() {
+  /* The travelling dash must stop when the section is off screen. */
+  const bridgeMotion = useSvgMotion<HTMLDivElement>()
   return (
-    <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 h-[120px]">
+    <div ref={bridgeMotion} data-reveal className="motion lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 h-[120px]">
       <svg aria-hidden viewBox="0 0 1200 120" preserveAspectRatio="none" className="h-full w-full" fill="none">
         <path
           d="M-10 96 C 240 96 420 46 620 44 C 820 42 980 74 1140 58"
           stroke="rgb(var(--brand-600) / 0.26)"
           strokeWidth="1.1"
           strokeLinecap="round"
+        />
+        <path
+          d="M-10 96 C 240 96 420 46 620 44 C 820 42 980 74 1140 58"
+          stroke="rgb(var(--brand-600) / 0.45)"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: '21s' }}
         />
         <path
           d="M620 44 C 700 44 760 52 820 66"
@@ -139,14 +164,7 @@ export function Leadership() {
       {/* Leadership structure. The surface steps into a pale brand tint, held by
           one curved boundary rather than a divider rule. */}
       <section className="section relative bg-canvas pt-20 lg:pt-24" id="structure">
-        <svg
-          aria-hidden
-          viewBox="0 0 1440 72"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-0 -top-[70px] h-[72px] w-full fill-canvas"
-        >
-          <path d="M0 72 L1440 72 L1440 26 C1120 58 900 6 620 26 C400 42 200 56 0 34 Z" />
-        </svg>
+        <Seam className="-top-[70px] h-[72px] w-full" fillClass="fill-canvas" />
         <div className="container-editorial">
           <div data-reveal>
             <SectionHeading

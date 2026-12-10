@@ -1,12 +1,13 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ArrowLeft } from '../../components/ui/icons'
+import { BrandOrbit } from '../../components/site/ornaments'
 
 /**
  * Authentication shell: a single centred column.
  *
  * The form is the only visual focus. One white surface on the light page
- * background, with a slim header and footer for navigation; no second panel,
- * no promotional column and no decorative background.
+ * background, with a slim header and footer for navigation; one quiet orbit
+ * behind the surface, and no second panel or promotional column.
  */
 export function AuthLayout() {
   const { pathname } = useLocation()
@@ -26,8 +27,9 @@ export function AuthLayout() {
         </div>
       </header>
 
-      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:items-center sm:px-6 sm:pb-10">
-        <div className="w-full max-w-[440px] rounded-[14px] border border-line bg-surface px-5 py-7 shadow-xs sm:px-8 sm:py-9">
+      <main className="relative flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:items-center sm:px-6 sm:pb-10">
+        <BrandOrbit className="left-1/2 top-1/2 h-[840px] w-[840px] -translate-x-1/2 -translate-y-1/2 opacity-70 max-sm:hidden md:h-[620px] md:w-[620px]" />
+        <div className="relative w-full max-w-[440px] rounded-[14px] border border-line bg-surface px-5 py-7 shadow-xs sm:px-8 sm:py-9">
           <div key={pathname} className="page-enter">
             <Outlet />
           </div>

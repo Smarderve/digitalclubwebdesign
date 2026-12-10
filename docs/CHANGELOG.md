@@ -11,6 +11,47 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-10 · OpenCode · MOTION-001 — Complete the ornament and palette work
+
+- **Summary:** Reviewed the pre-existing uncommitted ornament/palette change,
+  corrected its incomplete and conflicting parts, and committed it as one
+  verified unit.
+- **Files changed:**
+  - New (previously untracked):
+    `new-website-design/src/components/site/ornaments.tsx`,
+    `new-website-design/src/lib/svgMotion.ts`
+  - Modified: `new-website-design/src/components/app/primitives.tsx`,
+    `new-website-design/src/components/site/LeadershipHero.tsx`,
+    `new-website-design/src/components/site/mastheads.tsx`,
+    `new-website-design/src/features/settings/preferences.ts`,
+    `new-website-design/src/index.css`,
+    `new-website-design/src/pages/auth/AuthLayout.tsx`,
+    `new-website-design/src/pages/member/CompetitionHub.tsx`,
+    `new-website-design/src/pages/public/Home.tsx`,
+    `new-website-design/src/pages/public/Leadership.tsx`
+  - Documentation: `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`,
+    `docs/DECISIONS.md`, `docs/CHANGELOG.md`
+- **Corrections made during review:**
+  - Home's `FlowRule` now sits in a positioned strip, so it fills its row.
+  - The mobile Leadership hero SVG received its own `useSvgMotion` ref; the
+    desktop SVG already had one.
+  - `CommitteeArc` and `TeamsBridge` received controllers so their travelling
+    dashes pause off screen.
+  - The legacy `.lead-scroll-draw` rules now exclude `[data-flow]`, so the
+    one-shot draw no longer overrides the continuous dash on the same path.
+  - The `AuthLayout` doc comment now matches the added orbit.
+- **Verification:** `npm run typecheck` clean; `npm run build` exit 0 with only
+  the pre-existing `colors.lime` warning; computed
+  `animation-name: motion-flow` on the Leadership flow paths; `data-paused`
+  toggles off screen and clears when visible; reduced motion computes
+  `animation: none`; `scrollWidth === clientWidth` at emulated 390 px and
+  1440 px; Leadership, Home, Auth login and the competitions preview visually
+  reviewed.
+- **Not fixed (recorded):** the cyan-graded Leadership hero asset (`LEAD-003`)
+  and the pre-existing `colors.lime` / `fetchPriority` warnings.
+- **Commit:** the commit that completes `MOTION-001` (see
+  `git log -- new-website-design/src/lib/svgMotion.ts`).
+
 ### 2026-12-10 · OpenCode · DOC-001 — Shared agent memory system
 
 - **Summary:** Established the shared instruction and documentation system for

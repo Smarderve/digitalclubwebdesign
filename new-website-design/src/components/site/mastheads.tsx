@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight } from '../ui/icons'
 import { LEARNING_PATHS } from '../../data/site'
 import { ButtonLink } from '../ui/button'
+import { FlowRule, NodeArc, PathChain } from './ornaments'
 
 /**
  * Page-specific mastheads.
@@ -62,6 +63,7 @@ function CalendarStrip() {
 export function EventsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
+      <NodeArc className="bottom-0 right-0 hidden h-[120px] w-[520px] opacity-80 sm:block" speed={18} />
       <div className="container-editorial py-10 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
           <div className="max-w-[720px]">
@@ -95,6 +97,7 @@ export function EventsMasthead() {
 export function ProjectsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
+      <NodeArc className="right-0 top-24 hidden h-[170px] w-[420px] opacity-60 lg:block" speed={24} />
       <div className="container-editorial pt-10 lg:pt-14">
         <div>
           <div>
@@ -137,6 +140,7 @@ export function TopicsMasthead() {
   const paths = LEARNING_PATHS.slice(0, 4)
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
+      <PathChain className="bottom-0 left-0 h-12 w-full opacity-80" steps={4} speed={19} />
       <div className="container-editorial grid gap-10 py-10 lg:grid-cols-[1fr_420px] lg:items-center lg:py-14">
         <div>
           <h1 className="mt-3 max-w-[15ch] text-display-lg text-ink-950">
@@ -190,6 +194,7 @@ export function TopicsMasthead() {
 export function LearnMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
+      <FlowRule className="bottom-0 left-0 h-6 w-full opacity-90" speed={13} />
       <div className="container-editorial py-10 lg:py-14">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="max-w-[640px]">
@@ -218,6 +223,7 @@ export function LearnMasthead() {
 export function MembersMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
+      <FlowRule className="bottom-0 left-0 h-6 w-full opacity-90" tone="blue" speed={17} />
       <div className="container-editorial pt-10 lg:pt-14">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
@@ -256,6 +262,7 @@ export function MembersMasthead() {
 export function AboutMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
+      <NodeArc className="bottom-0 left-0 hidden h-[130px] w-[460px] opacity-60 sm:block" speed={26} />
       <div className="container-editorial grid gap-10 py-12 lg:grid-cols-[260px_1fr] lg:py-16">
         <div className="flex flex-col justify-between border-t rule-strong pt-3">
           <div className="mt-8 space-y-1 lg:mt-0">
@@ -285,6 +292,7 @@ export function NewsMasthead() {
   const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
+      <FlowRule className="bottom-0 left-0 h-5 w-full opacity-80" tone="blue" speed={15} />
       <div className="container-editorial py-9 lg:py-12">
         <div className="border-y-2 border-ink-900/70 py-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -306,6 +314,7 @@ export function NewsMasthead() {
 export function GalleryMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
+      <FlowRule className="top-0 left-0 h-5 w-full opacity-80" speed={21} />
       <div className="container-editorial py-8 lg:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -341,6 +350,7 @@ export function GalleryMasthead() {
 export function ContactMasthead({ email, phone }: { email: string; phone: string }) {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
+      <NodeArc className="bottom-0 right-0 hidden h-[130px] w-[440px] opacity-60 sm:block" speed={23} />
       <div className="container-editorial grid gap-10 py-10 lg:grid-cols-[1fr_380px] lg:items-center lg:py-14">
         <div>
           <h1 className="mt-3 max-w-[14ch] text-display-lg text-ink-950">Talk to the club.</h1>
@@ -373,6 +383,7 @@ export function ContactMasthead({ email, phone }: { email: string; phone: string
 export function ElectionsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
+      <PathChain className="bottom-0 left-0 h-12 w-full opacity-75" steps={4} speed={17} />
       <div className="container-editorial py-10 lg:py-14">
         <div>
           <div>
@@ -414,6 +425,7 @@ export function DirectoryMasthead({
 }) {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
+      <FlowRule className="top-0 left-0 h-5 w-full opacity-80" tone="blue" speed={16} />
       <div className="container-editorial grid gap-8 py-10 lg:grid-cols-[1fr_320px] lg:items-end lg:py-12">
         <div>
           <h1 className="mt-3 text-display-lg text-ink-950">{title}</h1>

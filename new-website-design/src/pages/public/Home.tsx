@@ -6,6 +6,7 @@ import { Badge, EmptyState } from '../../components/ui'
 import { JoinBand, LinkArrow, SectionHead } from '../../components/site/primitives'
 import { EditorialFigure, clubMedia, media } from '../../components/site/hero'
 import { HomeHero } from '../../components/site/HomeHero'
+import { ContourField, FlowRule } from '../../components/site/ornaments'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi, type PublicEvent } from '../../lib/publicApi'
@@ -108,6 +109,9 @@ export function Home() {
                 </div>
               </article>
             ))}
+          </div>
+          <div className="relative mt-10 h-4 w-full">
+            <FlowRule className="inset-0 h-full w-full opacity-70" speed={15} />
           </div>
         </div>
       </section>
@@ -308,6 +312,7 @@ export function Home() {
 
       {/* Community */}
       <section className="section relative isolate overflow-hidden border-b border-line bg-canvas/60">
+        <ContourField className="right-0 top-4 hidden h-[220px] w-[340px] opacity-40 xl:block" tone="blue" speed={30} />
         <div className="container-editorial">
           <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
             <div data-reveal>
