@@ -1,0 +1,138 @@
+# DECISIONS — KIUT Digital Club
+
+Durable choices that every agent must respect. Do not silently reverse one.
+If a decision needs to change, discuss it with the owner, record a new decision,
+and update the affected documents.
+
+Dates are recorded only where they are known from Git or from the project owner.
+No historical decision is invented.
+
+---
+
+## D-001 — Adopt KIUT Green, Digital Club Blue and white as the palette
+
+- **Decision:** The only approved interface colours are `#06AC6A`, `#13A9E3`
+  and `#FFFFFF`. Photographs keep natural colour.
+- **Reason:** Owner-defined brand identity. The earlier green/neutral system and
+  the legacy terracotta/gold system are no longer approved.
+- **Date:** 2026-12-10 (commit `51df88a`, "Switch the brand palette to KIUT Green
+  and Digital Club Blue"; confirmed by the owner during documentation setup).
+- **Areas:** `index.css`, `tailwind.config.ts`, every page/component, theme
+  previews.
+- **Status:** Permanent.
+
+## D-002 — The public navbar is a floating pill, not a full-width bar
+
+- **Decision:** Keep the public navigation as an independently positioned,
+  rounded floating element. Restore the original rather than inventing a new
+  navbar.
+- **Reason:** Explicit owner requirement; a full-width rectangular block is
+  rejected.
+- **Date:** Pill introduced 2026-11-26 in `0107a57`. Owner requirement recorded
+  2026-12-10.
+- **Areas:** `SiteHeader.tsx`, `glass-nav` styles.
+- **Status:** Permanent in principle. **The exact reference is subject to
+  confirmation** — the current pill is `sticky` and still occupies layout space;
+  the owner may mean a `fixed` overlay. Confirm before changing geometry.
+
+## D-003 — Inter is the only typeface
+
+- **Decision:** Use Inter Variable for all interface text; no second display
+  family.
+- **Reason:** Established editorial system; avoids generic decorative type.
+- **Date:** In place at least since the `0107a57` design-system refactor
+  (2026-11-26); documented in `VISUAL_AUDIT.md` (2026-12-02).
+- **Areas:** Typography scale, all pages.
+- **Status:** Permanent unless the owner approves a change.
+
+## D-004 — Identity comes from the server session only
+
+- **Decision:** `GET /api/v1/me` is the only source of signed-in identity. No
+  demo account, no role inferred from email, no session in `localStorage`.
+- **Reason:** Security and predictable access control. Route guards are
+  presentation-only; the API enforces the same rules.
+- **Date:** Implemented before this register; documented in
+  `AuthContext.tsx` and `lib/api.ts`.
+- **Areas:** `AuthContext`, `lib/api.ts`, route guards, all API endpoints.
+- **Status:** Permanent.
+
+## D-005 — The Leadership roster is exactly the 13 supplied leaders
+
+- **Decision:** Record only the supplied names, positions, departments and
+  verified academic details. Do not invent biographies, qualifications or
+  responsibilities.
+- **Reason:** Accuracy about real people.
+- **Date:** Roster work committed 2026-12-09 (`861fc02`, `67160d9`, `2238cf8`).
+- **Areas:** `data/leadership.ts`, `LeadershipProfile.tsx`, `Leadership.tsx`.
+- **Status:** Permanent.
+
+## D-006 — Temporary portraits must be labelled as samples
+
+- **Decision:** While official photographs are unavailable, sample portraits stay
+  flagged (`samplePortrait: true`), alt text states they are not the member, and
+  the page shows a placeholder note. Never present a stock or generated face as a
+  real leader.
+- **Reason:** Honesty; avoids fabricated identity.
+- **Date:** 2026-12-09 (commit `67160d9`, "Add temporary sample portraits for
+  every leadership profile").
+- **Areas:** `data/leadership.ts`, `LeadershipProfile.tsx`, `Leadership.tsx`,
+  `public/images/leadership/`.
+- **Status:** Permanent until real photographs replace them.
+
+## D-007 — The Leadership hero uses an authentic club photograph
+
+- **Decision:** Lead the page with a real KIUT Digital Club event photograph, not
+  an AI-generated group image.
+- **Reason:** Owner requirement; authenticity.
+- **Date:** 2026-12-10 (commits `4606a3e`, `72874e0`, `eba6487`).
+- **Areas:** `LeadershipHero.tsx`, `public/images/club/`.
+- **Status:** Permanent.
+
+## D-008 — One shared reveal system, with reduced motion respected
+
+- **Decision:** All pages use the shared `useScrollReveal` hook. Content is never
+  hidden unless the hook has run; reduced motion disables hiding and motion.
+- **Reason:** Consistency, performance, accessibility.
+- **Date:** 2026-12-10 (commit `c48434c`, "Extend scroll reveals to every page
+  through one shared hook").
+- **Areas:** `lib/scrollReveal.ts`, `index.css`, all pages.
+- **Status:** Permanent.
+
+## D-009 — Infinite SVG motion pauses off-screen
+
+- **Decision:** Continuous SVG loops freeze when their element leaves the
+  viewport and never start under reduced motion.
+- **Reason:** Performance and accessibility.
+- **Date:** Recorded 2026-12-10. `svgMotion.ts` is currently **uncommitted**.
+- **Areas:** `lib/svgMotion.ts`, `ornaments.tsx`.
+- **Status:** Subject to review until `MOTION-001` is committed.
+
+## D-010 — Editorial photography over decorative illustration
+
+- **Decision:** Prefer real club photography, strong typography and purposeful
+  geometry. Avoid blobs, generic illustrations, floating icons and decorative
+  badges.
+- **Reason:** The owner rejects generic AI-generated design.
+- **Date:** Established through the anti-slop remediation work (register started
+  2026-12-02); reaffirmed 2026-12-10.
+- **Areas:** All public pages and components.
+- **Status:** Permanent.
+
+## D-011 — Code is authoritative for state; approved design docs for intent
+
+- **Decision:** When documentation and code disagree, inspect and reconcile. The
+  implementation describes what exists; `docs/DESIGN_SYSTEM.md` describes what is
+  required. Record the gap; do not silently choose one.
+- **Reason:** Prevents stale or aspirational documentation.
+- **Date:** 2026-12-10 (documentation system setup).
+- **Areas:** `docs/*`, all agent work.
+- **Status:** Permanent.
+
+## D-012 — No push or deployment without explicit owner permission
+
+- **Decision:** Agents may commit verified work locally but must not push,
+  deploy or alter remotes without authorisation.
+- **Reason:** Owner control of the shared history.
+- **Date:** 2026-12-10 (documentation system setup).
+- **Areas:** Git workflow.
+- **Status:** Permanent.

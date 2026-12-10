@@ -1,0 +1,93 @@
+# WORK QUEUE — KIUT Digital Club
+
+**Updated:** 2026-12-10
+**Owner convention:** see §2.
+
+Statuses: `Backlog` · `Ready` · `In progress` · `Blocked` · `Review` · `Completed`
+
+Do not mark a task `Completed` without implementation **and** verification
+evidence recorded in `docs/CHANGELOG.md`.
+
+---
+
+## 1. Task table
+
+| ID | Description | Priority | Status | Assigned | Files / areas | Depends on | Verification |
+|---|---|---|---|---|---|---|---|
+| DOC-001 | Establish shared agent memory system (`AGENTS.md`, `docs/*`, adapters) | P0 | Completed | OpenCode | `AGENTS.md`, `CLAUDE.md`, `FREEBUFF.md`, `docs/*.md` | — | Files exist, paths correct, `git status` shows only docs changed |
+| MOTION-001 | Site-wide SVG ornament + palette-extension work currently uncommitted | P0 | In progress | **Unattributed** (no agent recorded) | `ornaments.tsx`, `svgMotion.ts`, `index.css`, `mastheads.tsx`, `LeadershipHero.tsx`, `Leadership.tsx`, `Home.tsx`, `AuthLayout.tsx`, `CompetitionHub.tsx`, `components/app/primitives.tsx`, `preferences.ts` | — | Review diff, typecheck, visual QA at 3 widths, reduced motion |
+| NAV-001 | Confirm floating-navbar reference; fix only the positioning/geometry gap | P0 | Ready | — | `SiteHeader.tsx`, `index.css` (`glass-nav`) | Owner confirmation of reference | Screenshots at 3 widths; keyboard/mobile sheet; no full-width block |
+| BRAND-001 | Enforce three-colour system through tokens; remove all unapproved colours | P0 | Ready | — | `tailwind.config.ts`, `index.css`, `preferences.ts`, `AppearancePanel.tsx`, `Teams.tsx`, `Finance.tsx`, `CertificateDetail.tsx` | MOTION-001 commit boundary | Grep finds no legacy hex; palette audit; contrast check |
+| BRAND-002 | Rebalance page backgrounds so green and blue both carry surfaces | P1 | Ready | — | Public pages, `index.css`, `mastheads.tsx` | BRAND-001 | Visual QA 3 widths; no white-default page |
+| MOTION-002 | Consolidate one-shot vs scroll-progress drawing into one model | P1 | Ready | — | `index.css`, `ornaments.tsx`, `LeadershipHero.tsx`, `Leadership.tsx` | MOTION-001 | Reversible draw on scroll back; reduced motion; no duplicated keyframes |
+| MOTION-003 | Extend SVG compositions to major sections of every public page | P1 | Backlog | — | `components/site/*`, all `pages/public/*` | MOTION-002, BRAND-002 | Ornament coverage checklist per page; viewport pause; 3 widths |
+| LEAD-001 | Replace 13 sample portraits with official photographs or initials placeholders | P0 | Backlog | — | `public/images/leadership/`, `data/leadership.ts`, `LeadershipProfile.tsx`, `Leadership.tsx` | Owner supplies photos | No `samplePortrait` flags; alt text truthful; page note removed when done |
+| LEAD-002 | Redesign the Leadership hero SVG composition (previous rejected) | P1 | Ready | — | `LeadershipHero.tsx`, related CSS | MOTION-002 | Visual review; scroll + continuous behaviour; mobile/desktop |
+| UI-001 | Remove dead `eyebrow` props from call sites or delete the prop | P2 | Backlog | — | `components/site/primitives.tsx`, `pages/public/*` | — | Typecheck; no visual change |
+| THEME-001 | Retire or rebrand non-brand theme ramps | P1 | Backlog | — | `index.css`, `preferences.ts`, `AppearancePanel.tsx` | BRAND-001 | Every reachable theme uses only green/blue/white-derived tokens |
+| DATA-001 | Migrate remaining admin demo modules to real APIs | P2 | Backlog | — | `pages/admin/*`, `lib/adminApi.ts`, `data/demo.ts` | Backend endpoints | Typecheck; API smoke tests; empty-state behaviour |
+| DATA-002 | Replace static public content with API data where appropriate | P2 | Backlog | — | `pages/public/{Home,About,Topics,Learn,Contact,Leadership}.tsx` | Backend endpoints | Page QA; loading/error states |
+| BUILD-001 | Stop tracking `tsconfig.tsbuildinfo` or handle it deliberately | P2 | Backlog | — | `new-website-design/tsconfig.tsbuildinfo`, `.gitignore` | — | `git status` stays clean after build |
+| DOC-002 | Reconcile stale root documents with current state | P2 | Backlog | — | `DESIGN_SYSTEM_USAGE_GUIDELINES.md`, `PROJECT_ARCHITECTURE.md`, `LOCAL_DEVELOPMENT.md` | — | No contradictions with `docs/` |
+
+---
+
+## 2. Ownership and handoff convention
+
+This table is the lock. No external service.
+
+### Before editing
+1. Find your task in §1.
+2. If its status is `In progress` under another agent, **stop**. Do not edit the
+   listed files.
+3. If it is `Ready` or `Backlog`, set it to `In progress`, put your agent name in
+   `Assigned`, and list the exact files you will touch.
+4. Add a row to §3.
+
+### While working
+- Keep the file list accurate. If scope grows, update the row before touching
+  more files.
+- If you discover another agent's uncommitted work in your files, stop and record
+  the conflict rather than overwriting it.
+- Do not mark another agent's task complete.
+
+### After finishing
+1. Verify (see `AGENTS.md` §7).
+2. Set status to `Review` (awaiting owner) or `Completed` (verified and
+   committed).
+3. Record verification evidence in `docs/CHANGELOG.md`.
+4. Clear `Assigned` or hand it to the next agent, and note unfinished work.
+5. Remove or update the §3 row.
+
+### Handoff note template
+```
+Task:
+Agent:
+Status: In progress | Review | Blocked | Handed over
+Files touched:
+Done:
+Remaining:
+Blockers:
+Verification run:
+```
+
+---
+
+## 3. Active ownership record
+
+| Task | Agent | Status | Files claimed | Started | Notes |
+|---|---|---|---|---|---|
+| MOTION-001 | Unattributed | In progress | `ornaments.tsx`, `svgMotion.ts`, `index.css`, `mastheads.tsx`, `LeadershipHero.tsx`, `Leadership.tsx`, `Home.tsx`, `AuthLayout.tsx`, `CompetitionHub.tsx`, `components/app/primitives.tsx`, `preferences.ts` | Before 2026-12-10 (uncommitted) | Pre-existing work in the tree. No agent has claimed it. Review before extending. |
+| DOC-001 | OpenCode | Completed | `AGENTS.md`, `CLAUDE.md`, `FREEBUFF.md`, `docs/*` | 2026-12-10 | Documentation only; no application code touched. |
+
+---
+
+## 4. Notes on task selection
+
+- `MOTION-001` blocks clean ownership of `index.css`, `Leadership*`, `mastheads`
+  and `ornaments`. Finish or explicitly hand it over before starting `BRAND-001`
+  or `MOTION-002`.
+- `NAV-001` is small but depends on an owner decision, not code investigation.
+- `LEAD-001` depends on receiving the official photographs; do not substitute
+  stock or generated faces.
+- Do not start two tasks that edit the same files concurrently.

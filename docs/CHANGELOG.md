@@ -1,0 +1,76 @@
+# CHANGELOG — KIUT Digital Club
+
+Significant, verified changes to the repository.
+
+**Format:** date · agent · task · summary · files · verification · commit.
+
+Do not invent entries, dates, agents or verification. If a change was made by an
+unknown agent, say so.
+
+---
+
+## Entries
+
+### 2026-12-10 · OpenCode · DOC-001 — Shared agent memory system
+
+- **Summary:** Established the shared instruction and documentation system for
+  Freebuff, OpenAI Codex, Claude Code and OpenCode. Added a canonical `AGENTS.md`,
+  thin adapters, and the project-state, architecture, design-system, work-queue,
+  decisions and changelog documents based on a read-only repository
+  investigation.
+- **Files created:**
+  - `AGENTS.md`
+  - `CLAUDE.md`
+  - `FREEBUFF.md`
+  - `docs/PROJECT_STATE.md`
+  - `docs/ARCHITECTURE.md`
+  - `docs/DESIGN_SYSTEM.md`
+  - `docs/WORK_QUEUE.md`
+  - `docs/DECISIONS.md`
+  - `docs/CHANGELOG.md`
+- **Files not touched:** all application source, `docs/05-signup-redesign-audit.md`
+  and every pre-existing root document.
+- **Verification:** Read-only Git inspection before writing; repository root and
+  branch confirmed; all documents checked for existence and relative-path
+  validity; `git status` after creation shows only the intended documentation
+  files, with the pre-existing modified/untracked work preserved.
+- **Commit:** the documentation commit that introduces these files (see
+  `git log -- docs/`).
+
+---
+
+## Recorded Git history (reference only)
+
+These commits are real and were present before this documentation task. The
+agent or author is **not recorded** here, and no verification evidence was
+captured for them in this register. They are listed so agents can orient in the
+recent history without assuming this document created them.
+
+| Date | Commit | Subject |
+|---|---|---|
+| 2026-12-10 | `eba6487` | Lead the leadership hero with a real club photograph and one quiet cut |
+| 2026-12-10 | `72874e0` | Rebuild the leadership hero as a photographic survey composition |
+| 2026-12-10 | `51df88a` | Switch the brand palette to KIUT Green and Digital Club Blue |
+| 2026-12-10 | `c48434c` | Extend scroll reveals to every page through one shared hook |
+| 2026-12-10 | `997eaeb` | Give the leadership page a photographic hero and distinct sections |
+| 2026-12-10 | `4606a3e` | Rebuild the leadership hero around one graded group photograph |
+| 2026-12-09 | `5920f53` | Add leadership screenshots and remaining local changes |
+| 2026-12-09 | `861fc02` | Turn leadership portraits over to show their verified details |
+| 2026-12-09 | `67160d9` | Add temporary sample portraits for every leadership profile |
+| 2026-12-09 | `38b2f49` | Refine the leadership page with centred headings and an animated structure chart |
+| 2026-12-09 | `2238cf8` | Rebuild the leadership page as an editorial portrait directory |
+| 2026-12-04 | `05cad2c` | Finish removing the Blogs and Technologies sections from the club site |
+
+### Uncommitted work at the documentation baseline
+
+The following were present in the working tree and were **preserved, not
+committed** by DOC-001:
+
+- Modified: `components/app/primitives.tsx`, `components/site/LeadershipHero.tsx`,
+  `components/site/mastheads.tsx`, `features/settings/preferences.ts`,
+  `index.css`, `pages/auth/AuthLayout.tsx`, `pages/member/CompetitionHub.tsx`,
+  `pages/public/Home.tsx`, `pages/public/Leadership.tsx`,
+  `tsconfig.tsbuildinfo`.
+- Untracked: `components/site/ornaments.tsx`, `lib/svgMotion.ts`, `.vite/`.
+
+They belong to task `MOTION-001` in `docs/WORK_QUEUE.md`.
