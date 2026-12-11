@@ -1499,8 +1499,22 @@ html[data-motion='reduced'] *::after {
 /* The hero field. KIUT Green carries the type; Digital Club Blue draws the
    contours and the arcs. Both are the official values, not theme shades. */
 .lead-hero {
-  background-color: rgb(var(--brand-green));
-  color: rgb(var(--white));
+  /* The dark ground under the photograph holds white type. It is a neutral,
+     not a brand field, so the photograph keeps its own colour. */
+  --lead-ground: 14 22 27;
+  background-color: rgb(var(--lead-ground));
+  color: rgb(255 255 255);
+}
+
+/* A soft lift at the foot of the photograph only, so the ground and the type
+   stay readable without flattening the image. */
+.lead-hero-scrim {
+  background: linear-gradient(
+    to top,
+    rgb(var(--lead-ground) / 0.72),
+    rgb(var(--lead-ground) / 0.28) 34%,
+    rgb(var(--lead-ground) / 0) 62%
+  );
 }
 
 /* The photograph opens from its left edge and settles out of a slight scale. */

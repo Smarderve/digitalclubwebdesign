@@ -126,18 +126,6 @@ export function LeadershipCard({ member }: { member: LeadershipMember }) {
   const details = academicLine(member)
   const flippable = Boolean(member.portrait)
 
-  /* No photograph yet: an entry is a line of record, not an empty frame. The
-     portrait frame and its turn return as soon as a real photograph is set. */
-  if (!member.portrait) {
-    return (
-      <article className="border-t border-ink-200 pt-4">
-        <h3 className="text-[1rem] font-semibold leading-snug text-ink-950 sm:text-[1.0625rem]">{member.fullName}</h3>
-        <p className="mt-1.5 text-[0.8125rem] leading-5 text-ink-600">{member.position}</p>
-        {details ? <p className="mt-1 text-[0.75rem] leading-5 text-ink-400">{details}</p> : null}
-      </article>
-    )
-  }
-
   const fields: FaceField[] = [
     { label: 'Team', value: member.department, compactHidden: true },
     { label: 'Programme', value: member.programme },
@@ -339,15 +327,15 @@ export function LeadershipGrid({
      squeezed into one narrow column of a four-column row. */
   const layout =
     members.length === 1
-      ? 'grid-cols-1'
+      ? 'max-w-[280px] grid-cols-1'
       : members.length === 2
-        ? 'grid-cols-1 sm:grid-cols-2'
+        ? 'max-w-[584px] grid-cols-2'
         : columns === 'executive'
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
-          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+          ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5'
+          : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
 
   return (
-    <ul className={cn('grid gap-x-8 gap-y-8', layout)}>
+    <ul className={cn('mx-auto grid gap-x-5 gap-y-9 sm:gap-x-6 sm:gap-y-10', layout)}>
       {members.map((member, index) => (
         <li
           key={member.id}
