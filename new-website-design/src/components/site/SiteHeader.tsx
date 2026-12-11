@@ -263,11 +263,10 @@ export function SiteHeader() {
         Skip to content
       </a>
 
-      {/* Floating glass bar: a capsule that hugs its own content and keeps
-          clear space above, below and on both sides. */}
-      <header className="sticky top-0 z-40 flex justify-center px-3 pt-3 sm:px-4 sm:pt-4">
-        <div className="w-full lg:w-auto">
-          <div className="glass-nav flex h-14 w-full items-center justify-between gap-2 rounded-full pl-2 pr-2 sm:h-16 sm:gap-4 sm:pl-2.5 sm:pr-2.5 lg:w-auto lg:gap-6 lg:pl-3 lg:pr-3">
+      {/* Floating glass bar: detached from the top and side edges. */}
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4 sm:pt-4">
+        <div className="container-editorial">
+          <div className="glass-nav flex h-14 items-center justify-between gap-2 rounded-full pl-2.5 pr-2 sm:h-16 sm:gap-4 sm:pl-4 sm:pr-2.5">
             <Link
               to="/"
               className="flex shrink-0 items-center rounded-full p-1 transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"

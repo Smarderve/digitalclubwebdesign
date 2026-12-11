@@ -1,10 +1,8 @@
-import type { CSSProperties } from 'react'
 import { JoinBand } from '../../components/site/primitives'
 import { LeadershipGrid } from '../../components/site/LeadershipProfile'
 import { LeadershipHero } from '../../components/site/LeadershipHero'
 import { LeadershipStructure } from '../../components/site/LeadershipStructure'
 import { Seam } from '../../components/site/ornaments'
-import { useSvgMotion } from '../../lib/svgMotion'
 import { cn } from '../../lib/utils'
 import {
   EXECUTIVE_COMMITTEE,
@@ -12,8 +10,6 @@ import {
   SAMPLE_PORTRAIT_NOTE,
   membersByDepartment,
 } from '../../data/leadership'
-
-const delay = (ms: number) => ({ '--lead-delay': `${ms}ms` }) as CSSProperties
 
 /** Centred heading used by every section: a title and one short description. */
 function SectionHeading({
@@ -35,78 +31,6 @@ function SectionHeading({
   )
 }
 
-/**
- * The hero's cut leaves the photograph at the lower right and is picked up here:
- * one line, arriving from the same place, sweeping left to a node beside the
- * heading. It draws once, when the section enters the viewport, then holds.
- */
-function CommitteeArc() {
-  /* The travelling dash must stop when the section is off screen. */
-  const arcMotion = useSvgMotion<HTMLDivElement>()
-  return (
-    <div ref={arcMotion} data-reveal className="motion lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 hidden h-[132px] sm:block">
-      <svg aria-hidden viewBox="0 0 1440 132" preserveAspectRatio="none" className="h-full w-full" fill="none">
-        <path
-          d="M1408 -4 C 1396 40 1250 62 1090 72 C 890 86 706 62 524 74 C 342 86 184 102 40 94"
-          stroke="rgb(var(--brand-600) / 0.5)"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          d="M1408 -4 C 1396 40 1250 62 1090 72 C 890 86 706 62 524 74 C 342 86 184 102 40 94"
-          stroke="rgb(var(--brand-600) / 0.6)"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: '19s' }}
-        />
-        <circle cx="40" cy="94" r="3.5" fill="rgb(var(--brand-600))" style={delay(1400)} />
-      </svg>
-    </div>
-  )
-}
-
-/**
- * One line carries the eye from the executive committee into the teams it
- * supports. It runs across the top of the section and ends on a single node.
- */
-function TeamsBridge() {
-  /* The travelling dash must stop when the section is off screen. */
-  const bridgeMotion = useSvgMotion<HTMLDivElement>()
-  return (
-    <div ref={bridgeMotion} data-reveal className="motion lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 h-[120px]">
-      <svg aria-hidden viewBox="0 0 1200 120" preserveAspectRatio="none" className="h-full w-full" fill="none">
-        <path
-          d="M-10 96 C 240 96 420 46 620 44 C 820 42 980 74 1140 58"
-          stroke="rgb(var(--brand-600) / 0.26)"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-        <path
-          d="M-10 96 C 240 96 420 46 620 44 C 820 42 980 74 1140 58"
-          stroke="rgb(var(--brand-600) / 0.45)"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: '21s' }}
-        />
-        <path
-          d="M620 44 C 700 44 760 52 820 66"
-          stroke="rgb(var(--brand-blue) / 0.34)"
-          strokeWidth="1"
-          strokeLinecap="round"
-          style={delay(520)}
-        />
-        <circle cx="1140" cy="58" r="3" fill="rgb(var(--brand-600) / 0.6)" style={delay(1500)} />
-      </svg>
-    </div>
-  )
-}
-
 export function Leadership() {
   return (
     <>
@@ -114,7 +38,6 @@ export function Leadership() {
 
       {/* Executive committee. Light neutral surface, opened by one drawn contour. */}
       <section className="section relative overflow-hidden bg-surface-2" id="executive-committee">
-        <CommitteeArc />
         <div className="container-editorial relative">
           <div data-reveal>
             <SectionHeading
@@ -133,7 +56,6 @@ export function Leadership() {
 
       {/* Operational departments. White surface, entered along one drawn line. */}
       <section className="section band-green relative overflow-hidden pt-16 sm:pt-20 lg:pt-24" id="teams">
-        <TeamsBridge />
         <div className="container-editorial relative">
           <div data-reveal>
             <SectionHeading

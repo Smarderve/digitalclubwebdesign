@@ -1510,8 +1510,7 @@ html[data-motion='reduced'] *::after {
 }
 
 .lead-hero-img {
-  /* A small lift only. The photograph keeps its own light and colour. */
-  filter: saturate(1.03) contrast(1.02);
+  /* The photograph keeps its own light and colour: no grade, no tint. */
   animation: lead-photo-settle 2400ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
 }
 

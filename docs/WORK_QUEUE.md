@@ -95,3 +95,4 @@ Verification run:
 - `LEAD-003` depends on the ungraded original of the DevFest photograph; do not
   re-grade the existing cyan file to fake natural colour.
 - Do not start two tasks that edit the same files concurrently.
+| BRAND-003 | Freebuff | Completed | `SiteHeader.tsx`, `LeadershipHero.tsx`, `Leadership.tsx`, `LeadershipProfile.tsx`, `data/leadership.ts` | 2026-12-11 | Restored the original floating navbar, replaced the AI-style hero with an editorial split on a real photograph, removed sample portraits. |

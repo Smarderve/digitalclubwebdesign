@@ -126,6 +126,22 @@ export function LeadershipCard({ member }: { member: LeadershipMember }) {
   const details = academicLine(member)
   const flippable = Boolean(member.portrait)
 
+  /* No photograph yet: an entry is a line of record, not an empty frame. The
+     portrait frame and its turn return as soon as a real photograph is set. */
+  if (!member.portrait) {
+    return (
+      <article className="border-t border-line pt-3">
+        <h3 className="text-[0.9375rem] font-medium leading-snug text-ink-950 sm:text-[1.0625rem]">
+          {member.fullName}
+        </h3>
+        <p className="mt-1 text-[0.75rem] leading-5 text-ink-600 sm:text-[0.8125rem]">{member.position}</p>
+        {details ? (
+          <p className="mt-0.5 text-[0.6875rem] leading-5 text-ink-400 sm:text-[0.75rem]">{details}</p>
+        ) : null}
+      </article>
+    )
+  }
+
   const fields: FaceField[] = [
     { label: 'Team', value: member.department, compactHidden: true },
     { label: 'Programme', value: member.programme },

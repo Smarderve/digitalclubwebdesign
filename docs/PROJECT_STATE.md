@@ -391,3 +391,19 @@ The brand palette and the typography palette are now separate systems.
 - Themes are reduced to `clean`, `fresh` and `ocean`; all three are light and use
   only the approved colours.
 - `docs/DESIGN_SYSTEM.md` §1–§3 documents the split and the contrast rules.
+
+---
+
+## 16. Leadership correction (2026-12-11)
+
+- The floating navbar is back to its original form: the capsule spans the
+  editorial container, detached from the top and side edges.
+- The leadership hero is an editorial split. A genuine DevFest group photograph
+  fills one side with no grade and no overlay; the headline and one sentence sit
+  on white beside it, with a single drawn green rule. The green field, blue disc,
+  turning arcs and exit line are gone, and so are the two decorative arcs that
+  continued them into the sections below.
+- The `sample-*` portraits are deleted. No generated face is presented as a
+  member. A member without a photograph now shows a line of record: name,
+  position, programme and year. The frame and its turn return when a real
+  photograph is set.
