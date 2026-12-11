@@ -57,7 +57,7 @@ export function Achievements() {
       />
 
       {/* Summary: one divided strip, not three separate panels. */}
-      <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+      <dl data-reveal-group className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
         <div className="bg-surface px-4 py-3.5">
           <dt className="text-[0.75rem] text-ink-500">Unlocked</dt>
           <dd className="mt-1 text-[1.375rem] font-semibold leading-none tabular text-ink-950">

@@ -198,7 +198,7 @@ export function EditorialFigure({
   sizes?: string
 }) {
   return (
-    <figure className={cn('overflow-hidden', className)}>
+    <figure className={cn('overflow-hidden', className)} data-reveal data-reveal-type="image">
       <div className={cn('media-zoom relative w-full overflow-hidden rounded-lg bg-ink-100', ratio)}>
         <MediaImage media={image} sizes={sizes} />
       </div>

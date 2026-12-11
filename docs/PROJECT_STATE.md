@@ -407,3 +407,22 @@ The brand palette and the typography palette are now separate systems.
   member. A member without a photograph now shows a line of record: name,
   position, programme and year. The frame and its turn return when a real
   photograph is set.
+
+---
+
+## 17. Scroll reveals extended to listings (2026-12-11)
+
+The reveal system already covered public sections and dashboards. This pass adds
+stagger groups to the content that repeated items use:
+
+- Events: the calendar list and the three-card band.
+- Members: the overview grid and the directory split.
+- Gallery: the masonry media wall.
+- Projects: the featured record.
+- Learning: My Learning tiles and course list, Certificates, Achievements,
+  Course Detail practicals, Learning Paths.
+- `EditorialFigure` now uses the image preset, so editorial photographs settle
+  slightly after the text beside them.
+
+No new animation system, no layout change. Verified at 1440 and 390 px with and
+without reduced motion; nothing stays hidden after a full scroll.

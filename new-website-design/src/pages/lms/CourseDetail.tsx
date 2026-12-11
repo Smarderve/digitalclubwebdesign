@@ -241,7 +241,7 @@ export function CourseDetail() {
 
               <p className="mt-3 max-w-[68ch] text-[0.8125rem] leading-6 text-ink-600">{course.practical.brief}</p>
 
-              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+              <div data-reveal-group className="mt-4 grid gap-5 sm:grid-cols-2">
                 <div>
                   <h3 className="text-[0.8125rem] font-semibold text-ink-900">Objectives</h3>
                   <ul className="mt-1.5 space-y-1 text-[0.8125rem] text-ink-700">

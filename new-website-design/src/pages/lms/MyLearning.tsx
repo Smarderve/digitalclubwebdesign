@@ -29,7 +29,7 @@ export function MyLearning() {
         actions={<ButtonLink to="/member/learning/courses" size="sm" variant="outline">Browse catalogue</ButtonLink>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div data-reveal-group className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-lg border border-line bg-surface p-4">
           <p className="text-[0.6875rem] text-ink-400">In progress</p>
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-950">{active.length}</p>
@@ -102,7 +102,7 @@ export function MyLearning() {
       <section className="mt-8">
         <h2 className="mb-3 text-[0.9375rem] font-semibold text-ink-950">Completed</h2>
         {completed.length ? (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div data-reveal-group className="grid gap-3 lg:grid-cols-2">
             {completed.map(({ course, enrollment }) => {
               const eligibility = certificateEligibility(course, learner)
               const valid = lms.certificates.find(

@@ -216,9 +216,27 @@ Rules:
 - Do not hide content unless the motion hook has run. Without JavaScript, the
   page must remain fully visible.
 
-### Current gap
-- Two models coexist: one-shot entrance drawing and reversible scroll drawing.
-  Consolidate before extending further.
+### Reveal presets (implemented)
+
+`useScrollReveal` (`src/lib/scrollReveal.ts`) runs once for the public site and
+once for the dashboards. Elements opt in with attributes; no page writes its own
+observer.
+
+| Attribute | Effect | Use for |
+|---|---|---|
+| `data-reveal` | Fade and 18 px rise | Headings, text blocks, cards |
+| `data-reveal type="fade"` | Fade only | Dense lists, metric tiles |
+| `type="left"` / `type="right"` | 28 px slide | Paired columns |
+| `type="image"` | Slight scale and rise, 900 ms | Photographs and figures |
+| `type="scale"` | Small scale up | Single focal object |
+| `data-reveal-group` | 70 ms stagger, capped at eight | Grids, listings, directories |
+| `.reveal-draw` | Paths draw once at 2 s | SVG linework |
+| `.motion [data-draw]` | Draw follows scroll progress | Ornaments |
+
+Rules: reveal each element once, never on re-entry. Nothing is hidden unless the
+hook runs, so a script failure leaves the page readable. Reduced motion and the
+in-app reduce-motion switch disable all hiding. Do not use `type="clip"` inside
+another reveal: a fully clipped element reports no intersection and never opens.
 
 ---
 

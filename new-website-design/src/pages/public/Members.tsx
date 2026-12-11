@@ -58,7 +58,7 @@ export function Members() {
             title="Find your people"
             description="The club directory separates current students, alumni and the elected leadership team. Profiles are visible only when a member has completed their profile and the club publishes it."
           />
-          <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
+          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3">
             {[
               { title: 'Students', to: '/students', icon: GraduationCap, text: 'Current KIUT students across computing programmes and years of study.' },
               { title: 'Alumni', to: '/alumni', text: 'Graduates who remain connected to the club and its mentorship network.' },
@@ -91,7 +91,7 @@ export function Members() {
             description="Approved members by status, computed from the club database."
             action={{ label: 'Join the community', to: '/auth/register' }}
           />
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <div data-reveal-group className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <div className="min-w-0 rounded-lg border border-line bg-surface p-5">
               <p className="text-[0.6875rem] font-semibold text-ink-400">Available figures</p>
               <div className="mt-3 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3">

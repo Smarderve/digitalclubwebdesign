@@ -21,7 +21,7 @@ export function LearningPaths() {
         breadcrumbs={[{ label: 'Learning hub', to: '/member/learning' }, { label: 'Paths' }]}
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div data-reveal-group className="grid gap-5 lg:grid-cols-2">
         {lms.paths.map((path) => {
           const courses = path.courseIds.map((id) => lms.courses.find((course) => course.id === id)).filter(Boolean)
           const completed = courses.filter((course) => enrollmentFor(learner.id, course!.id)?.completedAt).length

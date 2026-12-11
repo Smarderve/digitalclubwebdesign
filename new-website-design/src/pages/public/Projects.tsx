@@ -52,7 +52,7 @@ export function Projects() {
       {featured ? (
         <section className="section border-b border-line">
           <div className="container-editorial">
-            <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+            <div data-reveal-group className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
               <div>
                 <h2 className="mt-3 text-display-md text-ink-950">A project record, not a screenshot.</h2>
                 <p className="mt-3 max-w-[40ch] text-[0.9375rem] leading-7 text-ink-600">

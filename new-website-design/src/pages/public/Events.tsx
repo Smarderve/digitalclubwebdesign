@@ -80,7 +80,7 @@ export function Events() {
             </Alert>
           ) : null}
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <div data-reveal-group className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="text-[0.9375rem] font-semibold text-ink-950">Upcoming</h3>
@@ -214,7 +214,7 @@ export function Events() {
         <StageTrack className="bottom-0 left-0 h-24 w-full opacity-60" speed={21} />
         <div className="container-editorial">
           <SectionHead eyebrow="How RSVP works" title="Three steps, reviewed by a person" />
-          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+          <div data-reveal-group className="mt-8 grid gap-6 sm:grid-cols-3">
             {[
               { icon: ClipboardCheck, title: 'Submit the form', text: 'Provide your details and any access needs.' },
               { icon: ShieldCheck, title: 'Organiser review', text: 'Your RSVP is reviewed by the event organiser. Capacity and eligibility are checked.' },

@@ -46,7 +46,7 @@ export function Certificates() {
       </div>
 
       {visible.length ? (
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div data-reveal-group className="grid gap-3 lg:grid-cols-2">
           {visible.map((certificate) => (
             <article key={certificate.id} className="rounded-lg border border-line bg-surface">
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line px-5 py-3">
