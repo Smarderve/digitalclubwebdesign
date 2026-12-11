@@ -113,7 +113,7 @@ export function JoinBand({
           </div>
         </div>
         {media ? (
-          <figure className="relative overflow-hidden rounded-xl" data-reveal data-reveal-type="clip">
+          <figure className="relative overflow-hidden rounded-xl">
             <img
               src={media.src}
               srcSet={media.srcSet}

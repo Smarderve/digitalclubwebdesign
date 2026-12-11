@@ -375,3 +375,19 @@ See `docs/WORK_QUEUE.md` for full task records.
 | `PROJECT_ARCHITECTURE.md` | Historical audit; superseded by `docs/ARCHITECTURE.md` |
 | `VISUAL_AUDIT.md`, `AI_SLOP_REMEDIATION_REGISTER.md` | Historical; useful context only |
 | `LOCAL_DEVELOPMENT.md` | Current for running locally; §10 nested-repo sentence is stale |
+
+---
+
+## 15. Brand system correction (2026-12-10)
+
+The brand palette and the typography palette are now separate systems.
+
+- **Interface:** KIUT Green `#06AC6A`, Digital Club Blue `#13A9E3` and white
+  paint backgrounds, bands, navigation, buttons, borders, icons, SVG and states.
+- **Typography:** a cool neutral `ink-*` ramp carries headings, body copy,
+  descriptions and metadata. Ordinary text is never green or blue.
+- **On colour:** text inside `.band-green` and `.band-blue` is white; white
+  panels inside a band restore the neutral ramp.
+- Themes are reduced to `clean`, `fresh` and `ocean`; all three are light and use
+  only the approved colours.
+- `docs/DESIGN_SYSTEM.md` §1–§3 documents the split and the contrast rules.

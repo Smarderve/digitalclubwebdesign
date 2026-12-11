@@ -23,18 +23,21 @@ These are the only approved interface colours:
   recolour club photography to match the palette.
 - No other brand hue is approved. Remove legacy terracotta, gold, copper, navy,
   violet and amber values when encountered in interface code.
-- **Functional neutrals.** Text, borders and surfaces currently use grey
-  `ink-*`/`line` tokens. These are not a fourth brand colour; they are functional
-  neutrals. Where practical they should shift toward green/blue-tinted neutrals,
-  but they must never introduce a competing hue. Confirm any large neutral
-  expansion with the owner.
+- **Two colour systems, not one.** The brand palette paints the interface:
+  backgrounds, bands, navigation, buttons, borders, icons, SVG and states. It is
+  not the text colour. Ordinary text uses a separate neutral foreground ramp
+  (`ink-*`). See §3 for the typography rules.
+- **Functional neutrals.** `ink-*` is a cool neutral grey ramp, tuned to sit with
+  the blue without becoming blue. It is not a fourth brand colour and must never
+  introduce a competing hue.
 
-### Current gap (verified)
-- `tailwind.config.ts` still defines `gold: '#DC8A16'`.
-- Hardcoded unapproved values remain in `Teams.tsx`, `Finance.tsx`,
-  `CertificateDetail.tsx` and `AppearancePanel.tsx`.
-- Non-brand theme ramps (`sand`, `ocean`, `forest`, `ocean-dark`, `slate`) remain
-  reachable.
+### Verified state
+- The interface uses only the three approved colours plus the neutral `ink-*`
+  foreground ramp and their white mixes.
+- Themes: `clean` (white), `fresh` (green-tinted page), `ocean` (blue-tinted
+  page). Legacy cream, gold, grey and near-black themes are removed and old saved
+  values map onto these three.
+- No legacy brand green (`#3AB658`) remains in active styling.
 
 ---
 
@@ -47,9 +50,11 @@ primary linework, chapter marks, and large-format SVG structures.
 ### Blue (`#13A9E3`)
 Equal-status brand colour, not a token curiosity. It must appear in:
 - page and section backgrounds (not only linework),
-- typography or heading emphasis,
 - SVG compositions,
-- secondary data marks and diagrams.
+- secondary data marks and diagrams,
+- links, focus rings and selected states.
+
+Blue is an interface colour. It is not used for body copy or ordinary headings.
 
 Blue and green should read as a deliberate pair. Do not reduce blue to a single
 accent stroke per page.
@@ -62,18 +67,37 @@ must not read as "white with green buttons".
 ### Required balance
 Every public page should show all three colours with intent. A reasonable target
 is a composition where green and blue each own at least one meaningful surface or
-typographic moment, and white provides contrast — not 90% white with accent
-buttons.
+SVG moment, and white provides contrast — not 90% white with accent buttons.
 
-### Current gap (verified)
-- Public backgrounds measured as `bg-surface` ×39, `bg-canvas/60` ×19,
-  `bg-canvas` ×4.
-- Blue has no surface presence; it appears only in the leadership org chart and
-  ornaments.
+### Bands
+`.band-green` and `.band-blue` paint a full-width section and flip the text and
+line tokens inside it to white. Any white or tinted panel inside a band restores
+the neutral foreground ramp, so cards stay readable on colour.
 
 ---
 
 ## 3. Typography
+
+### Typography colours
+Text has its own neutral ramp. Brand colours do not colour ordinary text.
+
+| Role | Token | Value | Use |
+|---|---|---|---|
+| Primary headings | `ink-950` | `15 23 30` | Page and section headings |
+| Strong text | `ink-900` / `ink-800` | `27 36 44` / `43 53 62` | Emphasis, table values |
+| Body | `ink-700` / `ink-600` | `64 75 85` / `86 98 109` | Paragraphs, descriptions |
+| Secondary | `ink-500` | `118 130 141` | Supporting copy, captions |
+| Metadata | `ink-400` | `150 161 171` | Dates, counts, hints |
+| Links and actions | `brand-700` / `brand-800` | `5 152 94` / `5 138 86` | Text links, active states |
+
+Rules:
+- Never set a paragraph, description or label in green or blue.
+- Brand colour is allowed on links, focus rings, selected states and short
+  emphasis inside a heading.
+- On a green or blue band, all text is white. On a white panel inside a band, the
+  neutral ramp returns.
+- Never place white text on a white or near-white surface.
+- Minimum contrast: 4.5:1 for body text, 3:1 for text at 24 px and above.
 
 - **Family:** Inter Variable only (`@fontsource-variable/inter`). System fallback
   is acceptable; do not add a second display family without a decision record.
