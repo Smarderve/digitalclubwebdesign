@@ -314,3 +314,29 @@ This combined behaviour is the target language, not an exception.
 | No AI people as members | Met while placeholders are labelled; replacement pending |
 | Leadership roster accuracy | Met (13 verified) |
 | Leadership hero SVG quality | Below target (previously rejected; current version still thin) |
+
+## 15. Brand accents and the light/dark system
+
+Brand colour is an identity and interface colour, not a section background. A
+section stays white, a neutral tint or a photograph. KIUT Green and Digital Club
+Blue appear in buttons, links, focus rings, active navigation, borders, icons,
+SVG linework and small highlights. `.band-green` and `.band-blue` are now neutral
+sections with a hairline; they no longer paint a full colour field or flip text
+to white.
+
+Typography keeps its own neutral ramp in every theme. Brand text is only for
+links, selected states and short emphasis.
+
+### Themes
+
+| Theme | Mode | Page |
+|---|---|---|
+| `clean` | light | white |
+| `fresh` | light | white with a green-tinted canvas |
+| `ocean` | light | white with a blue-tinted canvas |
+| `night` | dark | deep neutral surfaces, light text |
+
+The public day/night toggle writes `night` for dark and `fresh` for light through
+the existing preference store, so the choice persists across routes and reloads.
+Old theme ids (`midnight`, `forest`, `slate`, `ocean-dark`, `sand`) map to `fresh`
+or `night`. Dashboards read the same store, so their theme behaviour is unchanged.

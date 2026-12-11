@@ -227,7 +227,7 @@ function QuickSettingsPanel({
                 key={mode}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setTheme(mode === 'dark' ? 'midnight' : 'fresh')}
+                onClick={() => setTheme(mode === 'dark' ? 'night' : 'fresh')}
                 className={cn(
                   'inline-flex h-9 items-center justify-center gap-1.5 rounded-md border text-[0.75rem] font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700',
                   active

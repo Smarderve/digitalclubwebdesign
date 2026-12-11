@@ -449,3 +449,15 @@ without reduced motion; nothing stays hidden after a full scroll.
   dashboard sidebar and membership card. The giraffe mark is used for the favicon,
   app icons, the collapsed sidebar, the assistant header and the small verifying
   pages. Old `digital-club-logo.svg` is removed.
+
+---
+
+## 19. Brand accents and public dark mode (2026-12-11)
+
+- `.band-green` / `.band-blue` are neutral sections with a hairline; the full
+  green and blue fields are gone. Ornaments keep their brand strokes.
+- `night` theme added: deep neutral surfaces, light text, green controls, all
+  borders and states defined. The public dark toggle now selects it.
+- Sign-in page is neutral instead of a solid green field.
+- Home hero highlights are a thin brand underline, not a filled block.
+- Old theme ids map onto the four current themes.

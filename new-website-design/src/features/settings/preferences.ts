@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
  * selection is persisted in localStorage under a single key and applied to the
  * document root as design-token attributes.
  */
-export type ThemeId = 'clean' | 'fresh' | 'sand' | 'ocean' | 'midnight' | 'forest' | 'ocean-dark' | 'slate'
+export type ThemeId = 'clean' | 'fresh' | 'ocean' | 'night'
 
 export type AccentId =
   | 'default'
@@ -99,6 +99,21 @@ export const THEMES: {
       accentFg: '#FFFFFF',
     },
   },
+  {
+    id: 'night',
+    label: 'Night',
+    dark: true,
+    preview: {
+      page: '#0C1317',
+      surface: '#11191E',
+      nav: '#141D22',
+      border: '#2E3E47',
+      text: '#F8FBFC',
+      muted: '#A6B3BB',
+      accent: '#06AC6A',
+      accentFg: '#FFFFFF',
+    },
+  },
 ]
 
 export const ACCENTS: { id: AccentId; label: string; hex: string | null }[] = [
@@ -129,9 +144,14 @@ const TEXT_SCALE: Record<Preferences['textScale'], string> = {
 /** Themes that existed before the eight-theme palette was introduced. */
 const LEGACY_THEMES: Record<string, ThemeId> = {
   light: 'clean',
-  yellow: 'sand',
+  yellow: 'fresh',
+  sand: 'fresh',
   glass: 'clean',
-  'dark-green': 'forest',
+  'dark-green': 'night',
+  midnight: 'night',
+  forest: 'night',
+  'ocean-dark': 'night',
+  slate: 'night',
 }
 
 const HEX = /^#[0-9a-f]{6}$/i
@@ -311,7 +331,7 @@ export function readColorMode(): ColorMode {
 export function applyColorMode(mode: ColorMode) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
-  root.dataset.theme = mode === 'dark' ? 'ocean' : 'fresh'
+  root.dataset.theme = mode === 'dark' ? 'night' : 'fresh'
   root.style.colorScheme = mode
   const preferences = readPreferences()
   applyAccent(preferences.accent, preferences.customAccent, mode === 'dark')
