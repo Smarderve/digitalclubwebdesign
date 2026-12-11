@@ -33,7 +33,7 @@ export function AuthLogo({ align = 'center' }: { align?: 'center' | 'left' }) {
       aria-label="KIUT Digital Club home"
     >
       <span className="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-surface p-1.5 shadow-xs transition-transform duration-300 ease-smooth group-hover:-translate-y-0.5">
-        <img src="/brand/digital-club-logo.svg" alt="" className="h-full w-full object-contain" />
+        <img src="/brand/kiut-digital-club-logo.png" alt="KIUT Digital Club" width={960} height={633} className="h-full w-full object-contain" />
       </span>
       <span className="text-left">
         <span className="block text-[0.8125rem] font-semibold leading-tight text-ink-950">KIUT Digital Club</span>

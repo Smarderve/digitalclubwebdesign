@@ -28,7 +28,7 @@ export function VerifyCertificate() {
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/brand/digital-club-logo.svg" alt="" className="h-8 w-8 object-contain" />
+            <img src="/brand/kiut-giraffe-mark.png" alt="" className="h-8 w-8 object-contain" />
             <span className="text-[0.8125rem] font-semibold text-ink-950">KIUT Digital Club</span>
           </Link>
           <Link to="/" className="text-[0.75rem] text-ink-500 hover:text-ink-900">Back to website</Link>

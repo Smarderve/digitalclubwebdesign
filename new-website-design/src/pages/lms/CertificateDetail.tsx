@@ -52,7 +52,7 @@ export function CertificateDetail() {
 
         <div className="relative mx-auto max-w-2xl text-center">
           <div className="flex items-center justify-center gap-2">
-            <img src="/brand/digital-club-logo.svg" alt="" className="h-9 w-9 object-contain" />
+            <img src="/brand/kiut-giraffe-mark.png" alt="" className="h-9 w-9 object-contain" />
             <div className="text-left">
               <p className="text-[0.8125rem] font-semibold text-ink-950">KIUT Digital Club</p>
               <p className="text-[0.625rem] uppercase tracking-[0.12em] text-ink-400">Learning Hub · demonstration</p>

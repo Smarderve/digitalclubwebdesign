@@ -145,7 +145,7 @@ export function DigitalId({ embedded = false }: { embedded?: boolean } = {}) {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-surface p-1">
-                      <img src="/brand/digital-club-logo.svg" alt="" className="h-full w-full object-contain" />
+                      <img src="/brand/kiut-digital-club-logo.png" alt="KIUT Digital Club" width={960} height={633} className="h-full w-full object-contain" />
                     </span>
                     <div>
                       <p className="text-[0.75rem] font-semibold leading-tight">KIUT DIGITAL CLUB</p>

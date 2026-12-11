@@ -129,7 +129,7 @@ export function KiutbotPanel({ launcherRef }: { launcherRef: RefObject<HTMLButto
         aria-label="KIUTBOT, minimised"
       >
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint ring-1 ring-inset ring-brand-100">
-          <img src="/brand/digital-club-logo.svg" alt="" className="h-4 w-4 object-contain" />
+          <img src="/brand/kiut-giraffe-mark.png" alt="" className="h-4 w-4 object-contain" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[0.8125rem] font-semibold leading-tight text-ink-950">KIUTBOT</p>

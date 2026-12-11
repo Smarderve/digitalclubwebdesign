@@ -536,7 +536,7 @@ export function AppShell({
               aria-label="KIUT Digital Club public website"
               title="KIUT Digital Club"
             >
-              <img src="/brand/digital-club-logo.svg" alt="" className="h-5 w-5 object-contain" />
+              <img src="/brand/kiut-giraffe-mark.png" alt="KIUT Digital Club" width={512} height={512} className="h-7 w-7 object-contain" />
             </Link>
             {isDesktop ? (
               <button
@@ -559,7 +559,7 @@ export function AppShell({
               title="Open the public website"
             >
               <img
-                src="/brand/digital-club-logo.svg"
+                src="/brand/kiut-digital-club-logo.png"
                 alt=""
                 className="h-9 w-9 shrink-0 object-contain"
               />
@@ -769,7 +769,7 @@ export function AppShell({
           <Dialog.Content className="fixed bottom-3 left-3 top-3 z-[70] flex w-[82%] max-w-[300px] flex-col gap-3 rounded-2xl bg-canvas p-2 text-ink-700 shadow-float focus:outline-none data-[state=open]:animate-slide-in lg:hidden">
             <div className="rail-block flex items-center justify-between gap-2 rounded-2xl p-2">
               <Link to="/" onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center gap-2.5 p-1">
-                <img src="/brand/digital-club-logo.svg" alt="" className="h-9 w-9 shrink-0 object-contain" />
+                <img src="/brand/kiut-digital-club-logo.png" alt="" className="h-9 w-auto shrink-0 object-contain" />
                 <span className="min-w-0 leading-tight">
                   <span className="block truncate text-[0.8125rem] font-semibold text-ink-950">KIUT Digital Club</span>
                   <span className="block truncate text-[0.6875rem] text-ink-500">{areaLabel}</span>

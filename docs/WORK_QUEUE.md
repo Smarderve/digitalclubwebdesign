@@ -96,3 +96,4 @@ Verification run:
   re-grade the existing cyan file to fake natural colour.
 - Do not start two tasks that edit the same files concurrently.
 | BRAND-003 | Freebuff | Completed | `SiteHeader.tsx`, `LeadershipHero.tsx`, `Leadership.tsx`, `LeadershipProfile.tsx`, `data/leadership.ts` | 2026-12-11 | Restored the original floating navbar, replaced the AI-style hero with an editorial split on a real photograph, removed sample portraits. |
+| DESIGN-004 | Freebuff | Completed | `LeadershipHero.tsx`, `Leadership.tsx`, `LeadershipProfile.tsx`, `SiteFooter.tsx`, `SiteHeader.tsx`, `AppShell.tsx`, `public/brand/*`, `index.html` | 2026-12-11 | Removed flat colour blocks from Leadership, rebuilt the hero shelf and white footer, rolled out the new logo and giraffe favicon. Structure chart still needs a text-size pass. |

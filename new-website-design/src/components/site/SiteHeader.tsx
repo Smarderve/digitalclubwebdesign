@@ -272,7 +272,7 @@ export function SiteHeader() {
               className="flex shrink-0 items-center rounded-full p-1 transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
               aria-label="KIUT Digital Club home"
             >
-              <img src="/brand/digital-club-logo.svg" alt="" className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
+              <img src="/brand/kiut-digital-club-logo.png" alt="KIUT Digital Club" width={960} height={633} className="h-9 w-auto object-contain sm:h-10" />
             </Link>
 
             <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
@@ -332,7 +332,7 @@ export function SiteHeader() {
           <Dialog.Content className="fixed inset-0 z-[70] flex flex-col bg-surface focus:outline-none data-[state=open]:animate-slide-in sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[400px] sm:border-l sm:border-line">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <Link to="/" className="flex items-center" aria-label="KIUT Digital Club home">
-                <img src="/brand/digital-club-logo.svg" alt="" className="h-9 w-9" />
+                <img src="/brand/kiut-digital-club-logo.png" alt="KIUT Digital Club" width={960} height={633} className="h-10 w-auto object-contain" />
               </Link>
               <Dialog.Close
                 aria-label="Close navigation menu"

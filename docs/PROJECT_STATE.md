@@ -426,3 +426,26 @@ stagger groups to the content that repeated items use:
 
 No new animation system, no layout change. Verified at 1440 and 390 px with and
 without reduced motion; nothing stays hidden after a full scroll.
+
+---
+
+## 18. Leadership composition, footer and logo (2026-12-11)
+
+- Navbar: unchanged floating capsule; the page no longer pads a white strip above
+  the hero, so the photograph starts at the top and the bar floats over it.
+- Leadership hero: one genuine DevFest photograph, full width, no grade. A white
+  shelf rises out of it along one curve; the green edge draws with scroll and a
+  blue contour travels the same path. The headline sits on the shelf.
+- Executive Committee: white surface, left-aligned heading, and five text entries
+  in one row with a rule above each. No pale-green field.
+- Our Teams: one white directory. Each department is a row of a title and
+  description beside its members, separated by hairlines. The large green block is
+  gone; all names and roles are unchanged.
+- Leadership Structure: the same diagram, on white, with a wider gap below the
+  heading. Remaining work: enlarge the node text and tighten the empty band.
+- Footer: white, with one organic boundary drawn as a green edge and a travelling
+  blue contour. It replaces the solid green footer on every page.
+- Logo: the new full-colour mark is used in the navbar, footer, sign-in header,
+  dashboard sidebar and membership card. The giraffe mark is used for the favicon,
+  app icons, the collapsed sidebar, the assistant header and the small verifying
+  pages. Old `digital-club-logo.svg` is removed.

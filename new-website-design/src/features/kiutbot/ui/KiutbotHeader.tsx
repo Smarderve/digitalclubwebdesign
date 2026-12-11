@@ -24,7 +24,7 @@ export function KiutbotHeader() {
   return (
     <header className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-3.5 py-2.5">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint ring-1 ring-inset ring-brand-100">
-        <img src="/brand/digital-club-logo.svg" alt="" className="h-5 w-5 object-contain" />
+        <img src="/brand/kiut-giraffe-mark.png" alt="" className="h-5 w-5 object-contain" />
       </span>
 
       <div className="min-w-0 flex-1">
