@@ -19,13 +19,14 @@ import { useSvgMotion } from '../../lib/svgMotion'
 
 const GREEN = 'rgb(var(--brand-green))'
 const BLUE = 'rgb(var(--brand-blue))'
+const WHITE = 'rgb(255 255 255)'
 
 type OrnamentProps = {
   className?: string
   /** Seconds for one full loop. Different pages use different speeds. */
   speed?: number
-  /** Draw with Digital Club Blue instead of KIUT Green. */
-  tone?: 'green' | 'blue'
+  /** Draw with Digital Club Blue, or white on a saturated brand field. */
+  tone?: 'green' | 'blue' | 'white'
 }
 
 /** A hairline that draws on scroll and carries one travelling dash. */
@@ -382,7 +383,7 @@ export function SignalField({ className, speed = 18, tone = 'green' }: OrnamentP
 /** Quarter arcs and fixed nodes, for verification, contact and identity. */
 export function CompassArc({ className, speed = 26, tone = 'green' }: OrnamentProps) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const colour = tone === 'blue' ? BLUE : tone === 'white' ? WHITE : GREEN
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 420 420" className="h-full w-full" fill="none">
@@ -449,23 +450,34 @@ export function BracketTrail({ className, speed = 26, tone = 'green' }: Ornament
   )
 }
 
-/** Two orbits and one node, for the sign-in and registration pages. */
-export function BrandOrbit({ className }: { className?: string }) {
+/**
+ * Two orbits and one node, for the sign-in and registration pages. The white
+ * tone is for the green sign-in field, where green linework would vanish.
+ */
+export function BrandOrbit({
+  className,
+  tone = 'green',
+}: {
+  className?: string
+  tone?: 'green' | 'blue' | 'white'
+}) {
   const ref = useSvgMotion<HTMLDivElement>()
+  const outer = tone === 'blue' ? BLUE : tone === 'white' ? WHITE : GREEN
+  const inner = tone === 'white' ? WHITE : BLUE
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 400 400" className="h-full w-full" fill="none">
         <g className="motion-spin" style={{ animationDuration: '64s' }}>
-          <circle cx="200" cy="200" r="150" stroke={GREEN} strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 11" />
-          <circle cx="350" cy="200" r="3.5" fill={GREEN} fillOpacity="0.55" />
+          <circle cx="200" cy="200" r="150" stroke={outer} strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 11" />
+          <circle cx="350" cy="200" r="3.5" fill={outer} fillOpacity="0.55" />
         </g>
         <g className="motion-spin motion-spin-reverse" style={{ animationDuration: '46s' }}>
-          <circle cx="200" cy="200" r="104" stroke={BLUE} strokeOpacity="0.24" strokeWidth="1" strokeDasharray="2 9" />
-          <circle cx="96" cy="200" r="2.6" fill={BLUE} fillOpacity="0.5" />
+          <circle cx="200" cy="200" r="104" stroke={inner} strokeOpacity="0.24" strokeWidth="1" strokeDasharray="2 9" />
+          <circle cx="96" cy="200" r="2.6" fill={inner} fillOpacity="0.5" />
         </g>
         <path
           d="M64 330C104 268 152 236 200 236C248 236 296 268 336 330"
-          stroke={GREEN}
+          stroke={outer}
           strokeOpacity="0.3"
           strokeWidth="1"
           pathLength={1}

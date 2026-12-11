@@ -191,6 +191,11 @@ Rules:
 - Green and blue both participate; blue is not limited to a single stroke.
 - SVG must be `aria-hidden` unless it carries meaning; meaningful diagrams need
   a text alternative.
+- On a saturated green or blue field, linework takes the white tone; brand-green
+  strokes on a green field are invisible.
+- Ornaments are shared components in `src/components/site/ornaments.tsx`, each
+  with a drawing path (`data-draw`), a travelling dash (`data-flow`) and its own
+  speed. Pages combine different ornaments; no page repeats another page's set.
 - Do not use blobs, generic abstract squiggles, floating icons, or kindergarten
   illustration.
 
