@@ -104,7 +104,9 @@ export function LeadershipStructure() {
             KIUT Digital Club leadership structure, from the chairperson to the four operational departments.
           </title>
 
-          <g stroke="rgb(var(--brand-500))" strokeWidth={1.5} fill="none">
+          {/* Committee lines take the exact KIUT Green; the four department
+              branches take the exact Digital Club Blue. */}
+          <g stroke="rgb(var(--brand-green))" strokeWidth={1.5} fill="none">
             {CHAIN.slice(1).map((_, index) => {
               const from = NODE_TOP + index * NODE_GAP + NODE_HEIGHT
               return (
@@ -135,7 +137,7 @@ export function LeadershipStructure() {
                 y1={BUS_Y}
                 x2={x}
                 y2={BRANCH_TOP}
-                stroke="rgb(var(--brand-blue) / 0.9)"
+                stroke="rgb(var(--brand-blue))"
                 {...lineProps(2600 + index * 140)}
               />
             ))}
