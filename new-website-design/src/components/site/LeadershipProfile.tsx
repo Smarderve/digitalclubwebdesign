@@ -1,13 +1,25 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { cn } from '../../lib/utils'
-import type { LeadershipMember } from '../../data/leadership'
+import { Button, ButtonLink } from '../ui/button'
+import { SAMPLE_PORTRAIT_NOTE, type LeadershipMember } from '../../data/leadership'
 
-/**
- * Leadership portrait: a rectangular photograph that sits directly on the page,
- * with the name, position and academic details underneath. No card, no border,
- * no shadow. When no approved photograph exists, a neutral placeholder with the
- * member's initials is shown; it is never replaced with a stock or invented face.
- */
+/* ---------------------------------------------------------------------------
+   Leadership directory.
+
+   One continuous portrait grid, ordered by the roster. Every portrait keeps its
+   full name and title underneath, whether or not a profile is open. Selecting a
+   portrait opens the approved adjacent information panel: the selected portrait
+   at a larger size, with the name, position and verified facts beside it. The
+   panel is part of the layout, never a modal, drawer or overlay, and it closes
+   with its own button, a second press on the portrait, or Escape.
+
+   The panel shows only facts the club supplied. No biography, qualification or
+   responsibility is written here.
+   --------------------------------------------------------------------------- */
+
+const PANEL_ID = 'leadership-profile'
+const PANEL_NAME_ID = 'leadership-profile-name'
+
 function initials(fullName: string) {
   return fullName
     .split(/\s+/)
@@ -31,8 +43,9 @@ function PortraitPlaceholder({ fullName, className }: { fullName: string; classN
   )
 }
 
+/** The programme and year, when the club records both. */
 function academicLine(member: LeadershipMember) {
-  return [member.programme, member.academicYear].filter(Boolean).join(' · ')
+  return [member.programme, member.academicYear].filter(Boolean).join(', ')
 }
 
 /** The user asked the system to reduce motion. */
@@ -51,30 +64,14 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
-/** True only for pointers that can hover: a mouse or trackpad, not a finger. */
-function useCanHover() {
-  const [canHover, setCanHover] = useState(false)
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    const query = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const update = () => setCanHover(query.matches)
-    update()
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-
-  return canHover
-}
-
-/** Portrait photograph, shared by the page introduction and the directory. */
+/** Portrait photograph. Rectangular, natural colour, no border or shadow. */
 export function LeadershipPortrait({
   member,
   eager = false,
   className,
 }: {
   member: LeadershipMember
-  /** The introduction photograph loads with the page; grid portraits stay lazy. */
+  /** Lead portraits load with the page; grid portraits stay lazy. */
   eager?: boolean
   className?: string
 }) {
@@ -99,253 +96,207 @@ export function LeadershipPortrait({
   )
 }
 
-const FLIP_EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
-const FLIP_MS = 780
-
-type FaceField = { label: string; value: string | undefined; compactHidden?: boolean }
-
 /**
- * A single directory entry: portrait, name, position, then academic details.
+ * The directory: header, one continuous grid, and the adjacent panel.
  *
- * The portrait turns over on hover (mouse), on tap (touch) and with Enter or
- * Space (keyboard). The reverse face carries only the facts recorded for the
- * member; no biography is invented. The name and position under the portrait
- * never turn, so the directory keeps its shape while a card is open.
- *
- * Layer order matters for a clean 3D turn: the lift, the perspective and the
- * tilt are separate elements. A transform on the perspective element flattens
- * the 3D scene in Chromium, so no transform is placed there.
+ * The first member is selected on arrival, so the page opens in the approved
+ * composition. Closing the panel releases the grid to four columns.
  */
-export function LeadershipCard({ member }: { member: LeadershipMember }) {
-  const [open, setOpen] = useState(false)
-  const [tilt, setTilt] = useState({ x: 0, y: 0 })
-  const frame = useRef<HTMLDivElement>(null)
+export function LeadershipDirectory({ members }: { members: LeadershipMember[] }) {
+  const ordered = [...members].filter((member) => member.active).sort((a, b) => a.displayOrder - b.displayOrder)
+
+  const [selectedId, setSelectedId] = useState<string | null>(ordered[0]?.id ?? null)
+  const selected = ordered.find((member) => member.id === selectedId) ?? null
+
+  const panelRef = useRef<HTMLDivElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const tileRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const focusPanel = useRef(false)
+  const revealPanel = useRef(false)
   const reduced = usePrefersReducedMotion()
-  const canHover = useCanHover()
 
-  const details = academicLine(member)
-  const flippable = Boolean(member.portrait)
+  /* A keyboard selection moves focus to the panel name. A pointer selection
+     leaves focus on the portrait. Either way the panel is brought into view
+     when it sits above the viewport, as it does on a phone. */
+  useEffect(() => {
+    if (!selectedId) return
 
-  const fields: FaceField[] = [
-    { label: 'Team', value: member.department, compactHidden: true },
-    { label: 'Programme', value: member.programme },
-    { label: 'Year', value: member.academicYear },
-    { label: 'Session', value: member.academicSession, compactHidden: true },
-  ]
+    if (focusPanel.current) {
+      focusPanel.current = false
+      headingRef.current?.focus({ preventScroll: true })
+    }
 
-  const handlePointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!canHover || reduced || open || !frame.current) return
-    const rect = frame.current.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
-    const x = (event.clientX - rect.left) / rect.width - 0.5
-    const y = (event.clientY - rect.top) / rect.height - 0.5
-    setTilt({ x: -y * 3.2, y: x * 3.2 })
-  }
+    if (revealPanel.current) {
+      revealPanel.current = false
+      const panel = panelRef.current
+      if (!panel) return
+      if (panel.getBoundingClientRect().bottom < 96) {
+        panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
+      }
+    }
+  }, [selectedId, reduced])
 
-  const handlePointerEnter = () => {
-    if (canHover && flippable) setOpen(true)
-  }
-
-  const handlePointerLeave = () => {
-    if (!canHover) return
-    setOpen(false)
-    setTilt({ x: 0, y: 0 })
-  }
-
-  const handleClick = () => {
-    // A mouse flips on hover; a tap needs its own toggle.
-    if (canHover || !flippable) return
-    setOpen((value) => !value)
-  }
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === 'Escape') {
-      setOpen(false)
-      setTilt({ x: 0, y: 0 })
+  const select = (member: LeadershipMember, event: MouseEvent<HTMLButtonElement>) => {
+    if (selectedId === member.id) {
+      closePanel()
       return
     }
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-    if (flippable) setOpen((value) => !value)
+    setSelectedId(member.id)
+    revealPanel.current = true
+    if (event.detail === 0) focusPanel.current = true
   }
 
-  /* The back-face lines follow the turn, one after another. Under reduced
-     motion they switch at once, without movement. */
-  const item = (index: number) => ({
-    opacity: open ? 1 : 0,
-    transform: reduced || open ? 'none' : 'translateY(6px)',
-    transition: reduced
-      ? 'none'
-      : `opacity 300ms ${FLIP_EASE} ${240 + index * 65}ms, transform 300ms ${FLIP_EASE} ${240 + index * 65}ms`,
-  })
+  const closePanel = () => {
+    const previous = selectedId
+    setSelectedId(null)
+    if (!previous) return
+    window.requestAnimationFrame(() => tileRefs.current[previous]?.focus())
+  }
+
+  const details = selected ? academicLine(selected) : ''
 
   return (
-    <article className="min-w-0">
-      <button
-        type="button"
-        onClick={handleClick}
-        onKeyDown={handleKeyDown}
-        onPointerEnter={handlePointerEnter}
-        onPointerLeave={handlePointerLeave}
-        onPointerMove={handlePointerMove}
-        aria-pressed={flippable ? open : undefined}
-        aria-label={
-          flippable
-            ? `${member.fullName}, ${member.position}. ${open ? 'Hide profile details' : 'Show profile details'}`
-            : `${member.fullName}, ${member.position}`
-        }
-        className="group block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
-      >
-        {/* Lift: a plain 2D transform on the outside of the 3D scene. */}
-        <div
-          style={{
-            transform: open && canHover ? 'translateY(-4px)' : 'none',
-            transition: reduced ? 'none' : `transform 320ms ${FLIP_EASE}`,
-          }}
-        >
-          <div className="relative w-full select-none [perspective:1000px]">
-            {/* Tilt: pointer position only, never while the card is open. */}
-            <div
-              ref={frame}
-              className="h-full w-full"
-              style={{
-                transformStyle: 'preserve-3d',
-                transform: `rotateX(${open ? 0 : tilt.x}deg) rotateY(${open ? 0 : tilt.y}deg)`,
-                transition: reduced ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-            >
-              <div
-                className="relative aspect-[4/5] w-full"
-                style={{
-                  transformStyle: 'preserve-3d',
-                  transform: reduced ? 'none' : `rotateY(${open ? 180 : 0}deg)`,
-                  transition: reduced ? 'none' : `transform ${FLIP_MS}ms ${FLIP_EASE}`,
-                }}
+    <section
+      aria-labelledby="leadership-directory-title"
+      className="section relative bg-surface"
+      id="directory"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') closePanel()
+      }}
+    >
+      <div className="container-editorial">
+        {/* Header: a factual introduction on the left, the title and count on
+            the right, held between two rules. */}
+        <header className="border-t-2 border-ink-950 pt-5 sm:pt-6" data-reveal>
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-10">
+            <div className="max-w-[36ch] space-y-3 text-[0.75rem] leading-5 text-ink-600 lg:col-span-4">
+              <p>
+                The elected students who direct KIUT Digital Club, support its teams and represent its
+                members.
+              </p>
+              <p className="text-ink-400">{SAMPLE_PORTRAIT_NOTE}</p>
+            </div>
+
+            <div className="flex items-start justify-between gap-5 lg:col-span-8">
+              <h2
+                id="leadership-directory-title"
+                className="text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-ink-950"
               >
-                {/* Front face: the photograph. */}
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    backfaceVisibility: reduced ? 'visible' : 'hidden',
-                    WebkitBackfaceVisibility: reduced ? 'visible' : 'hidden',
-                    opacity: reduced && open ? 0 : 1,
-                    transition: reduced ? 'opacity 180ms ease' : 'none',
-                  }}
-                >
-                  <div className="h-full w-full overflow-hidden bg-ink-100">
-                    {member.portrait ? (
-                      <img
-                        src={member.portrait}
-                        alt={
-                          member.samplePortrait
-                            ? `Sample portrait for ${member.fullName}, not a photograph of the member`
-                            : `${member.fullName}, ${member.position} of KIUT Digital Club`
-                        }
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover object-top"
-                      />
-                    ) : (
-                      <PortraitPlaceholder fullName={member.fullName} />
-                    )}
-                  </div>
+                Meet the team
+              </h2>
+              <span
+                aria-label={`${ordered.length} members`}
+                className="tabular pt-1 text-[clamp(1.5rem,3.2vw,2.5rem)] font-medium leading-none tracking-[-0.03em] text-ink-500"
+              >
+                ({ordered.length})
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <div className="mt-5 border-t border-ink-950/25" />
+
+        <div className="mt-8 grid gap-y-10 sm:mt-10 xl:grid-cols-12 xl:items-start xl:gap-x-10">
+          {/* Adjacent information panel: the selected portrait with its facts
+              directly beside it. Sticky on wide screens so it stays next to
+              the grid while the reader moves through it. */}
+          {selected ? (
+            <div
+              id={PANEL_ID}
+              ref={panelRef}
+              role="region"
+              aria-labelledby={PANEL_NAME_ID}
+              className="animate-fade-up scroll-mt-24 xl:sticky xl:top-28 xl:col-span-6"
+            >
+              <div className="grid gap-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:items-start sm:gap-8 xl:gap-6">
+                <div className="w-full max-w-[15rem] sm:max-w-none">
+                  <LeadershipPortrait member={selected} />
                 </div>
 
-                {/* Reverse face: the verified profile facts. */}
-                <div
-                  aria-hidden={!open}
-                  className="absolute inset-0"
-                  style={{
-                    backfaceVisibility: reduced ? 'visible' : 'hidden',
-                    WebkitBackfaceVisibility: reduced ? 'visible' : 'hidden',
-                    transform: reduced ? 'none' : 'rotateY(180deg)',
-                    opacity: reduced && !open ? 0 : 1,
-                    transition: reduced ? 'opacity 180ms ease' : 'none',
-                  }}
-                >
-                  <div className="flex h-full w-full flex-col overflow-hidden bg-surface-3 px-3.5 py-3 text-ink-950 sm:p-4">
-                    <p className="text-[0.8125rem] font-medium leading-snug sm:text-[0.9375rem]" style={item(0)}>
-                      {member.fullName}
-                    </p>
-                    <p className="mt-1 text-[0.6875rem] leading-snug text-brand-700" style={item(1)}>
-                      {member.position}
-                    </p>
+                <div key={selected.id} className="min-w-0 animate-fade-in">
+                  <h3
+                    id={PANEL_NAME_ID}
+                    ref={headingRef}
+                    tabIndex={-1}
+                    className="text-[clamp(1.85rem,2.6vw,2.75rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-ink-950 focus:outline-none"
+                  >
+                    {selected.fullName}
+                  </h3>
 
-                    <dl className="mt-2.5 space-y-1.5 sm:mt-3">
-                      {fields
-                        .filter((field) => Boolean(field.value))
-                        .map((field, index) => (
-                          <div
-                            key={field.label}
-                            className={cn(field.compactHidden && 'hidden sm:block')}
-                            style={item(index + 2)}
-                          >
-                            <dt className="text-[0.625rem] leading-tight text-ink-500">{field.label}</dt>
-                            <dd className="text-[0.6875rem] leading-snug text-ink-900 sm:text-[0.75rem]">
-                              {field.value}
-                            </dd>
-                          </div>
-                        ))}
-                    </dl>
+                  <div className="mt-3 space-y-1 text-[0.8125rem] leading-5 text-ink-500">
+                    <p>({selected.position})</p>
+                    {details ? <p>({details})</p> : null}
+                    <p>({selected.academicSession} session)</p>
+                  </div>
 
-                    {member.samplePortrait ? (
-                      <p
-                        className="mt-auto hidden pt-3 text-[0.625rem] leading-snug text-ink-400 sm:block"
-                        style={item(fields.length + 2)}
-                      >
-                        Sample photograph
-                      </p>
-                    ) : null}
+                  <p className="mt-5 max-w-[38ch] text-[0.875rem] leading-6 text-ink-700">
+                    KIUT Digital Club lists {selected.fullName} as {selected.position} for the{' '}
+                    {selected.academicSession} academic session.
+                  </p>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                    <Button type="button" variant="outline" className="rounded-full" onClick={closePanel}>
+                      Close profile
+                    </Button>
+                    <ButtonLink href="#structure" variant="primary" className="rounded-full">
+                      Leadership structure
+                    </ButtonLink>
                   </div>
                 </div>
               </div>
             </div>
+          ) : null}
+
+          <div className={selected ? 'xl:col-span-6' : 'xl:col-span-12'}>
+            <ul
+              aria-label="Leadership portraits"
+              className={cn(
+                'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5',
+                selected ? 'lg:grid-cols-4 xl:grid-cols-3' : 'lg:grid-cols-4 xl:grid-cols-4',
+              )}
+            >
+              {ordered.map((member, index) => {
+                const isSelected = member.id === selectedId
+                return (
+                  <li
+                    key={member.id}
+                    className="min-w-0"
+                    data-reveal
+                    style={{ transitionDelay: `${Math.min(index, 5) * 60}ms` }}
+                  >
+                    <button
+                      ref={(node) => {
+                        tileRefs.current[member.id] = node
+                      }}
+                      type="button"
+                      onClick={(event) => select(member, event)}
+                      aria-pressed={isSelected}
+                      aria-controls={selectedId ? PANEL_ID : undefined}
+                      aria-label={`${member.fullName}, ${member.position}${
+                        isSelected ? '. Selected. Close the profile panel.' : '. Open the profile panel.'
+                      }`}
+                      className="group block w-full text-left"
+                    >
+                      <span className="relative block">
+                        <LeadershipPortrait member={member} />
+                        {isSelected ? (
+                          <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-brand-600" />
+                        ) : null}
+                      </span>
+                      <span className="mt-3 block text-[0.9375rem] font-medium leading-snug text-ink-950">
+                        {member.fullName}
+                      </span>
+                      <span className="mt-0.5 block text-[0.75rem] leading-5 text-ink-500">
+                        {member.position}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         </div>
-
-        <h3 className="mt-4 text-[0.9375rem] font-medium leading-snug text-ink-950 sm:text-[1.0625rem]">
-          {member.fullName}
-        </h3>
-        <p className="mt-1 text-[0.75rem] leading-5 text-ink-600 sm:text-[0.8125rem]">{member.position}</p>
-        {details ? (
-          <p className="mt-0.5 text-[0.6875rem] leading-5 text-ink-400 sm:text-[0.75rem]">{details}</p>
-        ) : null}
-      </button>
-    </article>
-  )
-}
-
-/** The shared portrait grid, used by the executive committee and every team. */
-export function LeadershipGrid({
-  members,
-  columns = 'team',
-}: {
-  members: LeadershipMember[]
-  columns?: 'team' | 'executive'
-}) {
-  /* Small teams keep a portrait-sized grid of their own; they are never
-     squeezed into one narrow column of a four-column row. */
-  const layout =
-    members.length === 1
-      ? 'max-w-[280px] grid-cols-1'
-      : members.length === 2
-        ? 'max-w-[584px] grid-cols-2'
-        : columns === 'executive'
-          ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5'
-          : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
-
-  return (
-    <ul className={cn('mx-auto grid gap-x-5 gap-y-9 sm:gap-x-6 sm:gap-y-10', layout)}>
-      {members.map((member, index) => (
-        <li
-          key={member.id}
-          className="min-w-0"
-          data-reveal
-          style={{ transitionDelay: `${Math.min(index, 5) * 70}ms` }}
-        >
-          <LeadershipCard member={member} />
-        </li>
-      ))}
-    </ul>
+      </div>
+    </section>
   )
 }

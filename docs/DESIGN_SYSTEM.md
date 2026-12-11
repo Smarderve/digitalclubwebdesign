@@ -170,6 +170,23 @@ Rules:
 
 ---
 
+### Leadership directory
+
+- One continuous, rank-ordered portrait grid. No category headings, no separate
+  department sections and no independent category blocks.
+- Every portrait shows its full name and official title underneath, at all
+  times, including when no profile is open.
+- Selecting a portrait opens the approved adjacent information panel beside the
+  selected portrait. It is part of the layout: not a modal, drawer, tooltip or
+  full-screen view, and not detached from the portrait.
+- The panel shows the selected portrait at a larger size with the verified
+  facts only. A green rule marks the selected grid portrait.
+- The panel updates on a new selection, closes with its own button, a second
+  press or Escape, and returns focus to the portrait. On wide screens it is
+  sticky beside the grid; on smaller screens the portrait and its facts stack
+  as one block.
+- Rectangular portraits, no card rounding, borders or shadows.
+
 ## 7. Responsive behaviour
 
 - Required review widths: ~390 px (mobile), ~768 px (tablet), ~1440 px (desktop).

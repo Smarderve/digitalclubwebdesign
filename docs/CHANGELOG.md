@@ -11,6 +11,39 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-11 · Freebuff · DESIGN-006 — Leadership portrait grid and adjacent information panel
+
+- **Summary:** The Leadership page now uses one continuous, rank-ordered
+  portrait grid. The Executive Committee and per-department sections, their
+  headings and the 3D flip cards are removed. Every portrait keeps its full
+  name and official title underneath. Selecting a portrait opens the approved
+  adjacent information panel: the selected portrait at a larger size with the
+  name, position, programme and session beside it, plus a factual line drawn
+  from the roster and the sample-portrait notice. The panel is part of the
+  layout, not a modal or drawer. It is sticky on wide screens, updates on a new
+  selection, closes with its own button, a second press or Escape, and returns
+  focus to the portrait. No biography or responsibility was invented.
+- **Files changed:**
+  - `new-website-design/src/components/site/LeadershipProfile.tsx`
+    (directory, adjacent panel, portrait; `LeadershipCard` and `LeadershipGrid`
+    removed)
+  - `new-website-design/src/pages/public/Leadership.tsx`
+  - `new-website-design/src/components/site/LeadershipArt.tsx` (unused
+    Executive Committee and per-team compositions removed)
+  - Documentation: `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATE.md`,
+    `docs/WORK_QUEUE.md`, `docs/CHANGELOG.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass. Rendered
+  `/leadership` at 1440, 768 and 390 px in light and night themes: one grid
+  ordered by `displayOrder`, 13 names and titles visible, panel beside the
+  selected portrait (40 px gap from the grid at 1440), panel portrait larger
+  than the grid portraits, no horizontal overflow, panel update on a new
+  selection, Escape close and focus return, reduced-motion render without
+  overflow.
+- **Not verified:** the local API on `127.0.0.1:5051` is down (pre-existing), so
+  API-backed pages could not load.
+
+---
+
 ### 2026-12-11 · Freebuff · DESIGN-005 — Floating navbar and brand-colour SVG compositions
 
 - **Summary:** On the Leadership page the header is now fixed and the hero

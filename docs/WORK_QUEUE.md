@@ -1,6 +1,6 @@
 # WORK QUEUE — KIUT Digital Club
 
-**Updated:** 2026-12-10
+**Updated:** 2026-12-11
 **Owner convention:** see §2.
 
 Statuses: `Backlog` · `Ready` · `In progress` · `Blocked` · `Review` · `Completed`
@@ -22,6 +22,7 @@ evidence recorded in `docs/CHANGELOG.md`.
 | BRAND-002 | Rebalance page backgrounds so green and blue both carry surfaces | P1 | Ready | — | Public pages, `index.css`, `mastheads.tsx` | BRAND-001 | Visual QA 3 widths; no white-default page |
 | MOTION-002 | Consolidate one-shot vs scroll-progress drawing into one model | P1 | Ready | — | `index.css`, `ornaments.tsx`, `LeadershipHero.tsx`, `Leadership.tsx` | `MOTION-001` (complete) | Reversible draw on scroll back; reduced motion; no duplicated keyframes |
 | MOTION-003 | Extend SVG compositions to major sections of every public page | P1 | Backlog | — | `components/site/*`, all `pages/public/*` | MOTION-002, BRAND-002 | Ornament coverage checklist per page; viewport pause; 3 widths |
+| LEAD-004 | Leadership portrait grid and adjacent information panel (approved Option 6) | P0 | Completed | Freebuff | `LeadershipProfile.tsx`, `Leadership.tsx`, `LeadershipArt.tsx`, `docs/*` | — | Typecheck and build pass; 1440/768/390 light and night; panel beside portrait, no overflow; Escape close and focus return; reduced motion |
 | LEAD-001 | Replace 13 sample portraits with official photographs or initials placeholders | P0 | Backlog | — | `public/images/leadership/`, `data/leadership.ts`, `LeadershipProfile.tsx`, `Leadership.tsx` | Owner supplies photos | No `samplePortrait` flags; alt text truthful; page note removed when done |
 | LEAD-002 | Redesign the Leadership hero SVG composition (previous rejected) | P1 | Ready | — | `LeadershipHero.tsx`, related CSS | MOTION-002 | Visual review; scroll + continuous behaviour; mobile/desktop |
 | LEAD-003 | Replace or ungrade the cyan-graded Leadership hero photograph | P0 | Backlog | — | `public/images/club/devfest-group-wide-*.jpg`, `LeadershipHero.tsx` | Owner supplies the ungraded original | Source file keeps natural colour; no tint overlay; 390/768/1440 |

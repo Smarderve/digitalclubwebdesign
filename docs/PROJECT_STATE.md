@@ -77,6 +77,19 @@ Home, About, Leadership, Projects, Topics, Learn, Members/Students/Alumni,
 member profiles, Elections + detail, News + detail, Events + detail + RSVP,
 Gallery, Contact, ID verification, certificate verification.
 
+### Leadership directory
+- One continuous, rank-ordered portrait grid: no category headings and no
+  separate department blocks. Ordering follows `displayOrder`.
+- Every portrait shows the full name and official title directly below it.
+- Selecting a portrait opens the adjacent information panel beside the selected
+  portrait: larger portrait, name, position, programme and session, and a
+  factual line from the roster. The panel is inline, not a modal or drawer. It
+  is sticky on wide screens and stacks without losing the portrait-panel
+  relationship on small screens.
+- Selection uses `aria-pressed`, the panel is a labelled region, Escape closes
+  it and focus returns to the portrait. Closing releases the grid to full width.
+- The structure chart and closing CTA follow the directory.
+
 ### Authentication
 - Login, registration, forgot password, reset password.
 - Server-session identity via `GET /api/v1/me`.
