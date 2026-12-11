@@ -41,7 +41,7 @@ export function SiteFooter() {
   const { push } = useToast()
 
   return (
-    <footer className="border-t border-line bg-canvas">
+    <footer className="band-green">
       <div className="container-editorial pt-14 lg:pt-20">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
           <div>

@@ -189,6 +189,236 @@ export function PathChain({
   )
 }
 
+/** Long horizontal waveforms, for calendars, feeds and gallery floors. */
+export function WaveLines({
+  className,
+  speed = 24,
+  tone = 'green',
+  flip = false,
+}: OrnamentProps & { flip?: boolean }) {
+  const ref = useSvgMotion<HTMLDivElement>()
+  const colour = tone === 'blue' ? BLUE : GREEN
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      className={cn('motion pointer-events-none absolute', flip && '-scale-y-100', className)}
+    >
+      <svg viewBox="0 0 1200 260" preserveAspectRatio="none" className="h-full w-full" fill="none">
+        <path
+          d="M-20 196C220 196 320 116 560 116C760 116 900 180 1220 180"
+          stroke={colour}
+          strokeOpacity="0.2"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-draw
+        />
+        <path
+          d="M-20 168C220 168 320 88 560 88C760 88 900 152 1220 152"
+          stroke={colour}
+          strokeOpacity="0.55"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: `${speed}s` }}
+        />
+        <path
+          d="M-20 140C220 140 320 60 560 60C760 60 900 124 1220 124"
+          stroke={BLUE}
+          strokeOpacity="0.22"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-draw
+        />
+        <circle cx="560" cy="88" r="3" fill={colour} fillOpacity="0.6" />
+        <circle cx="900" cy="152" r="2.5" fill={BLUE} fillOpacity="0.5" />
+      </svg>
+    </div>
+  )
+}
+
+/** Staggered frames that draw open, for catalogues and image floors. */
+export function FrameGrid({ className, speed = 28, tone = 'green' }: OrnamentProps) {
+  const ref = useSvgMotion<HTMLDivElement>()
+  const colour = tone === 'blue' ? BLUE : GREEN
+  return (
+    <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
+      <svg viewBox="0 0 560 460" className="h-full w-full" fill="none">
+        <rect
+          x="24"
+          y="24"
+          width="320"
+          height="250"
+          stroke={colour}
+          strokeOpacity="0.28"
+          strokeWidth="1"
+          pathLength={1}
+          data-draw
+        />
+        <rect
+          x="108"
+          y="104"
+          width="320"
+          height="250"
+          stroke={colour}
+          strokeOpacity="0.5"
+          strokeWidth="1"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: `${speed}s` }}
+        />
+        <rect
+          x="192"
+          y="184"
+          width="320"
+          height="250"
+          stroke={BLUE}
+          strokeOpacity="0.2"
+          strokeWidth="1"
+          pathLength={1}
+          data-draw
+        />
+        <path d="M24 24H60M24 24V60" stroke={colour} strokeOpacity="0.55" strokeWidth="1.25" />
+        <path d="M512 184H476M512 184V220" stroke={BLUE} strokeOpacity="0.4" strokeWidth="1.25" />
+      </svg>
+    </div>
+  )
+}
+
+/** A curved learning route with staged stops, for programmes and pathways. */
+export function StageTrack({ className, speed = 22, tone = 'green', flip = false }: OrnamentProps & { flip?: boolean }) {
+  const ref = useSvgMotion<HTMLDivElement>()
+  const colour = tone === 'blue' ? BLUE : GREEN
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      className={cn('motion pointer-events-none absolute', flip && '-scale-x-100', className)}
+    >
+      <svg viewBox="0 0 1200 280" preserveAspectRatio="none" className="h-full w-full" fill="none">
+        <path
+          d="M20 236C220 236 250 106 440 106C630 106 660 210 850 210C1040 210 1070 74 1180 74"
+          stroke={colour}
+          strokeOpacity="0.24"
+          strokeWidth="1.25"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-draw
+        />
+        <path
+          d="M20 236C220 236 250 106 440 106C630 106 660 210 850 210C1040 210 1070 74 1180 74"
+          stroke={colour}
+          strokeOpacity="0.65"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: `${speed}s` }}
+        />
+        <path
+          d="M20 276C220 276 250 146 440 146C630 146 660 250 850 250C1040 250 1070 114 1180 114"
+          stroke={BLUE}
+          strokeOpacity="0.2"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-draw
+        />
+        {[
+          { cx: 20, cy: 236, r: 3 },
+          { cx: 440, cy: 106, r: 3.4 },
+          { cx: 850, cy: 210, r: 3.4 },
+          { cx: 1180, cy: 74, r: 3 },
+        ].map((node) => (
+          <circle key={node.cx} cx={node.cx} cy={node.cy} r={node.r} fill={colour} fillOpacity="0.65" />
+        ))}
+      </svg>
+    </div>
+  )
+}
+
+/** A quiet measurement grid for dashboard surfaces. */
+export function SignalField({ className, speed = 18, tone = 'green' }: OrnamentProps) {
+  const ref = useSvgMotion<HTMLDivElement>()
+  const colour = tone === 'blue' ? BLUE : GREEN
+  const ticks = Array.from({ length: 13 }, (_, index) => 24 + index * 96)
+  return (
+    <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
+      <svg viewBox="0 0 1200 280" preserveAspectRatio="none" className="h-full w-full" fill="none">
+        <path d="M0 232H1200" stroke={colour} strokeOpacity="0.16" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <path
+          d="M0 176H1200"
+          stroke={colour}
+          strokeOpacity="0.55"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: `${speed}s` }}
+        />
+        {ticks.map((x, index) => (
+          <path
+            key={x}
+            d={`M${x} ${index % 3 === 0 ? 150 : 196}V232`}
+            stroke={index % 3 === 0 ? colour : BLUE}
+            strokeOpacity={index % 3 === 0 ? 0.32 : 0.18}
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+            pathLength={1}
+            data-draw
+          />
+        ))}
+      </svg>
+    </div>
+  )
+}
+
+/** Quarter arcs and fixed nodes, for verification, contact and identity. */
+export function CompassArc({ className, speed = 26, tone = 'green' }: OrnamentProps) {
+  const ref = useSvgMotion<HTMLDivElement>()
+  const colour = tone === 'blue' ? BLUE : GREEN
+  return (
+    <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
+      <svg viewBox="0 0 420 420" className="h-full w-full" fill="none">
+        <path
+          d="M30 396C30 194 194 30 396 30"
+          stroke={colour}
+          strokeOpacity="0.22"
+          strokeWidth="1"
+          pathLength={1}
+          data-draw
+        />
+        <path
+          d="M70 396C70 220 220 70 396 70"
+          stroke={colour}
+          strokeOpacity="0.55"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: `${speed}s` }}
+        />
+        <path
+          d="M110 396C110 246 246 110 396 110"
+          stroke={BLUE}
+          strokeOpacity="0.22"
+          strokeWidth="1"
+          pathLength={1}
+          data-draw
+        />
+        <circle cx="70" cy="396" r="3" fill={colour} fillOpacity="0.6" />
+        <circle cx="396" cy="70" r="3" fill={BLUE} fillOpacity="0.55" />
+      </svg>
+    </div>
+  )
+}
+
 /** Geometric corners for catalogue and editorial pages. */
 export function BracketTrail({ className, speed = 26, tone = 'green' }: OrnamentProps) {
   const ref = useSvgMotion<HTMLDivElement>()

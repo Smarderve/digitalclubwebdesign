@@ -5,6 +5,7 @@ import { Badge } from '../../components/ui/badge'
 import { Card, CardBody, CardHeader } from '../../components/ui/card'
 import { CertificateDemoNote, formatDate } from '../../features/lms/components'
 import { useLms } from '../../features/lms/store'
+import { CompassArc } from '../../components/site/ornaments'
 
 /**
  * Public certificate verification. It reads the same demo records as the
@@ -34,8 +35,9 @@ export function VerifyCertificate() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <div className="mb-6">
+      <main className="relative isolate mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <CompassArc className="right-0 top-0 hidden h-[240px] w-[240px] opacity-35 sm:block" tone="blue" speed={26} />
+        <div className="relative mb-6">
           <h1 className="text-[1.5rem] font-semibold tracking-[-0.01em] text-ink-950">Verify a certificate</h1>
           <p className="mt-1 text-[0.8125rem] leading-6 text-ink-500">
             Enter a certificate ID or verification code. This page checks the demonstration records stored in this browser;

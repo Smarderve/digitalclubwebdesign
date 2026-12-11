@@ -98,7 +98,7 @@ export function Progress({
           className={cn(
             'h-full rounded-full transition-[width] duration-500',
             tone === 'brand' && 'bg-brand-600',
-            tone === 'amber' && 'bg-gold',
+            tone === 'amber' && 'bg-warning',
             tone === 'neutral' && 'bg-ink-400',
           )}
           style={{ width: `${percent}%` }}

@@ -156,7 +156,9 @@ function QrPattern({ seed }: { seed: string }) {
     <svg width="44" height="44" viewBox="0 0 7 7" role="img" aria-label="Decorative demo QR placeholder" className="shrink-0">
       <rect width="7" height="7" fill="white" />
       {cells.map((filled, index) =>
-        filled ? <rect key={index} x={index % 7} y={Math.floor(index / 7)} width="1" height="1" fill="#1f2937" /> : null,
+        filled ? (
+          <rect key={index} x={index % 7} y={Math.floor(index / 7)} width="1" height="1" fill="rgb(var(--ink-900))" />
+        ) : null,
       )}
     </svg>
   )

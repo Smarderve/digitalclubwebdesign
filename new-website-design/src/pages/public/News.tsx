@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Newspaper } from '../../components/ui/icons'
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { NewsMasthead } from '../../components/site/mastheads'
+import { WaveLines } from '../../components/site/ornaments'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'
 import { ArticleSkeleton, EditorialSkeleton } from '../../components/app/LoadingStates'
@@ -16,7 +17,8 @@ export function News() {
     <>
       <NewsMasthead />
 
-      <section className="section" data-reveal>
+      <section className="section band-blue relative isolate overflow-hidden" data-reveal>
+        <WaveLines className="bottom-0 left-0 h-24 w-full opacity-40" tone="blue" speed={29} />
         <div className="container-editorial">
           <SectionHead title="Latest news" className="mb-0" />
 
@@ -103,7 +105,8 @@ export function NewsDetail() {
   }
 
   return (
-    <div className="container-editorial py-8 lg:py-12">
+    <div className="container-editorial relative py-8 lg:py-12">
+      <WaveLines className="right-0 top-0 hidden h-40 w-[560px] opacity-35 lg:block" speed={25} />
       <Link to="/news" className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-500 hover:text-brand-800">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
         All news

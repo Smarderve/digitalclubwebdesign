@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, Layers } from '../../components/ui/icons'
 import { LEARNING_PATHS, SKILL_CATEGORIES } from '../../data/site'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { TopicsMasthead } from '../../components/site/mastheads'
+import { StageTrack } from '../../components/site/ornaments'
 import { Alert } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
@@ -15,7 +16,8 @@ export function Topics() {
     <>
       <TopicsMasthead />
 
-      <section className="section border-b border-line" data-reveal>
+      <section className="section relative isolate overflow-hidden border-b border-line" data-reveal>
+        <StageTrack className="bottom-0 left-0 h-24 w-full opacity-35" speed={25} />
         <div className="container-editorial">
           <SectionHead
             eyebrow="Technology stack"

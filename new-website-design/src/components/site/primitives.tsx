@@ -97,7 +97,7 @@ export function JoinBand({
   media?: HeroMedia
 }) {
   return (
-    <section className="border-y border-line bg-mint">
+    <section className="band-blue">
       <div className="container-editorial grid gap-10 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
         <div className="max-w-[680px]">
           <h2 className="text-display-md text-ink-950">{title}</h2>

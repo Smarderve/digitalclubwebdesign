@@ -56,143 +56,58 @@ export const THEMES: {
 }[] = [
   {
     id: 'clean',
-    label: 'Clean White',
+    label: 'Digital Club',
     dark: false,
     preview: {
-      page: '#F3F4F6',
+      page: '#FFFFFF',
       surface: '#FFFFFF',
       nav: '#FFFFFF',
-      border: '#DDE0E4',
-      text: '#121418',
-      muted: '#7A7F87',
+      border: '#C7E8F6',
+      text: '#06AC6A',
+      muted: '#13A9E3',
       accent: '#06AC6A',
-      accentFg: '#04160E',
+      accentFg: '#FFFFFF',
     },
   },
   {
     id: 'fresh',
-    label: 'Fresh Green',
+    label: 'Green Field',
     dark: false,
     preview: {
-      page: '#E4F3EA',
-      surface: '#F6FDF9',
-      nav: '#EEFBF4',
-      border: '#C7E3D3',
-      text: '#0F2017',
-      muted: '#69877A',
+      page: '#E9F7F0',
+      surface: '#FFFFFF',
+      nav: '#FFFFFF',
+      border: '#AAE3CC',
+      text: '#06AC6A',
+      muted: '#13A9E3',
       accent: '#06AC6A',
-      accentFg: '#04160E',
-    },
-  },
-  {
-    id: 'sand',
-    label: 'Warm Sand',
-    dark: false,
-    preview: {
-      page: '#EFE5D4',
-      surface: '#FAF4E8',
-      nav: '#F8F1E4',
-      border: '#DDCDB5',
-      text: '#271F17',
-      muted: '#9E8C74',
-      accent: '#06AC6A',
-      accentFg: '#04160E',
+      accentFg: '#FFFFFF',
     },
   },
   {
     id: 'ocean',
-    label: 'Ocean Light',
+    label: 'Digital Blue',
     dark: false,
     preview: {
-      page: '#E2EDF6',
-      surface: '#F4FAFF',
-      nav: '#F0F8FE',
-      border: '#C7DBEA',
-      text: '#0C1B28',
-      muted: '#69849A',
+      page: '#E9F7FD',
+      surface: '#FFFFFF',
+      nav: '#FFFFFF',
+      border: '#AAE0F4',
+      text: '#06AC6A',
+      muted: '#13A9E3',
       accent: '#13A9E3',
-      accentFg: '#051C26',
-    },
-  },
-  {
-    id: 'midnight',
-    label: 'Midnight Black',
-    dark: true,
-    preview: {
-      page: '#050607',
-      surface: '#0B0C0E',
-      nav: '#101215',
-      border: '#212429',
-      text: '#F3F6F9',
-      muted: '#949DA8',
-      accent: '#06AC6A',
-      accentFg: '#04160E',
-    },
-  },
-  {
-    id: 'forest',
-    label: 'Forest Dark',
-    dark: true,
-    preview: {
-      page: '#04120B',
-      surface: '#081D12',
-      nav: '#0C2417',
-      border: '#193C28',
-      text: '#EEF8F2',
-      muted: '#8AA393',
-      accent: '#06AC6A',
-      accentFg: '#04160E',
-    },
-  },
-  {
-    id: 'ocean-dark',
-    label: 'Ocean Dark',
-    dark: true,
-    preview: {
-      page: '#030B14',
-      surface: '#071421',
-      nav: '#0B1D2E',
-      border: '#1A3045',
-      text: '#EEF6FC',
-      muted: '#889EB4',
-      accent: '#13A9E3',
-      accentFg: '#04141C',
-    },
-  },
-  {
-    id: 'slate',
-    label: 'Graphite Dark',
-    dark: true,
-    preview: {
-      page: '#121315',
-      surface: '#1B1D20',
-      nav: '#202226',
-      border: '#393D43',
-      text: '#F5F6F8',
-      muted: '#9EA4AB',
-      accent: '#06AC6A',
-      accentFg: '#04160E',
+      accentFg: '#FFFFFF',
     },
   },
 ]
 
 export const ACCENTS: { id: AccentId; label: string; hex: string | null }[] = [
   { id: 'default', label: 'Theme default', hex: null },
-  { id: 'green', label: 'Green', hex: '#06AC6A' },
-  { id: 'emerald', label: 'Emerald', hex: '#0E7C5A' },
-  { id: 'teal', label: 'Teal', hex: '#17897F' },
-  { id: 'sky', label: 'Sky', hex: '#1F8FB8' },
-  { id: 'blue', label: 'Blue', hex: '#2378C4' },
-  { id: 'indigo', label: 'Indigo', hex: '#4B5BC8' },
-  { id: 'violet', label: 'Violet', hex: '#6C55C8' },
-  { id: 'magenta', label: 'Magenta', hex: '#A93C93' },
-  { id: 'crimson', label: 'Crimson', hex: '#B23B3B' },
-  { id: 'orange', label: 'Orange', hex: '#C2622B' },
-  { id: 'amber', label: 'Amber', hex: '#B07818' },
-  { id: 'custom', label: 'Custom', hex: null },
+  { id: 'green', label: 'KIUT Green', hex: '#06AC6A' },
+  { id: 'blue', label: 'Digital Club Blue', hex: '#13A9E3' },
 ]
 
-export const DEFAULT_CUSTOM_ACCENT = '#3E7BFA'
+export const DEFAULT_CUSTOM_ACCENT = '#06AC6A'
 
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'fresh',
@@ -396,7 +311,7 @@ export function readColorMode(): ColorMode {
 export function applyColorMode(mode: ColorMode) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
-  root.dataset.theme = mode === 'dark' ? 'midnight' : 'fresh'
+  root.dataset.theme = mode === 'dark' ? 'ocean' : 'fresh'
   root.style.colorScheme = mode
   const preferences = readPreferences()
   applyAccent(preferences.accent, preferences.customAccent, mode === 'dark')
@@ -425,7 +340,7 @@ export function usePublicTheme() {
   }, [])
 
   const setColorMode = useCallback((next: ColorMode) => {
-    savePreferences({ ...readPreferences(), theme: next === 'dark' ? 'midnight' : 'fresh' })
+    savePreferences({ ...readPreferences(), theme: next === 'dark' ? 'ocean' : 'fresh' })
     setMode(next)
   }, [])
 

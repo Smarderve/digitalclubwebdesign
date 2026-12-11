@@ -7,6 +7,7 @@ import { Field, Input } from '../../components/ui/field'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
 import { formatDate } from '../../lib/utils'
+import { CompassArc } from '../../components/site/ornaments'
 
 export function VerifyId() {
   const { memberId } = useParams()
@@ -25,8 +26,9 @@ export function VerifyId() {
   const record = lookup.data?.valid ? lookup.data.member : null
 
   return (
-    <div className="bg-canvas/50">
-      <div className="container-editorial py-12 lg:py-16">
+    <div className="relative isolate overflow-hidden bg-canvas/50">
+      <CompassArc className="left-0 top-10 hidden h-[260px] w-[260px] opacity-40 lg:block" speed={28} />
+      <div className="container-editorial relative py-12 lg:py-16">
         <div className="mx-auto max-w-[760px]">
           <div className="text-center">
             <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-brand-700">

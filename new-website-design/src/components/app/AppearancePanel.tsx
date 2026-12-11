@@ -162,22 +162,13 @@ export function AppearancePanel() {
                       'flex h-8 w-8 items-center justify-center rounded-full shadow-inner ring-1 ring-inset ring-ink-950/10',
                       !accent.hex &&
                         accent.id === 'default' &&
-                        'bg-[conic-gradient(at_50%_50%,#06AC6A,#13A9E3,#6C55C8,#B07818,#06AC6A)]',
+                        'bg-[conic-gradient(at_50%_50%,#06AC6A,#13A9E3,#06AC6A)]',
                     )}
-                    style={
-                      accent.hex
-                        ? { backgroundColor: accent.hex }
-                        : accent.id === 'custom'
-                          ? { backgroundColor: preferences.customAccent }
-                          : undefined
-                    }
+                    style={accent.hex ? { backgroundColor: accent.hex } : undefined}
                   >
                     {active ? (
                       <Check
-                        className={cn(
-                          'h-4 w-4 drop-shadow',
-                          accent.hex && accent.id !== 'custom' ? 'text-white' : 'text-ink-950',
-                        )}
+                        className={cn('h-4 w-4 drop-shadow', accent.hex ? 'text-white' : 'text-ink-950')}
                         aria-hidden
                       />
                     ) : null}
@@ -188,35 +179,6 @@ export function AppearancePanel() {
                 </button>
               )
             })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface-2/60 p-3">
-            <label
-              className="relative flex h-11 w-14 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-line bg-surface p-1 transition-colors hover:border-ink-300"
-              title="Pick a custom accent colour"
-            >
-              <input
-                type="color"
-                value={preferences.customAccent}
-                onChange={(event) => setAccent('custom', event.target.value)}
-                aria-label="Pick a custom accent colour"
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              />
-              <span
-                aria-hidden
-                className="h-full w-full rounded-[5px] ring-1 ring-inset ring-ink-950/10"
-                style={{ backgroundColor: preferences.customAccent }}
-              />
-            </label>
-            <div className="min-w-0 flex-1">
-              <p className="text-[0.8125rem] font-medium text-ink-900">Custom colour</p>
-              <p className="font-mono text-[0.7rem] tracking-wide text-ink-500">
-                {preferences.customAccent}
-              </p>
-            </div>
-            <Button size="sm" variant="outline" onClick={() => setAccent('custom', preferences.customAccent)}>
-              Use colour
-            </Button>
           </div>
         </CardBody>
       </Card>

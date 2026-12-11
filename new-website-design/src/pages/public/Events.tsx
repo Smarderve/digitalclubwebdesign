@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CalendarX2, ClipboardCheck, MailCheck, MapPin, ShieldCheck } from '../../components/ui/icons'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { EventsMasthead } from '../../components/site/mastheads'
+import { StageTrack, WaveLines } from '../../components/site/ornaments'
 import { ButtonLink } from '../../components/ui/button'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'
@@ -46,7 +47,8 @@ export function Events() {
     <>
       <EventsMasthead />
 
-      <section className="section border-b border-line" id="calendar">
+      <section className="section band-green relative isolate overflow-hidden" id="calendar">
+        <WaveLines className="right-0 top-0 h-[180px] w-[520px] opacity-25 sm:top-4 sm:h-[240px] sm:w-[840px] sm:opacity-50" speed={26} />
         <div className="container-editorial">
           <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
             <div>
@@ -145,7 +147,7 @@ export function Events() {
                 <h3 className="text-[0.9375rem] font-semibold text-ink-950">Past events · archive</h3>
                 <span className="text-[0.6875rem] text-ink-400">Archive</span>
               </div>
-              <div className="rounded-lg border border-line bg-canvas/60 p-5">
+              <div className="rounded-lg border border-line bg-surface p-5">
                 {filteredPast.length ? (
                   filteredPast.map((event) => (
                     <article key={event.id}>
@@ -188,7 +190,7 @@ export function Events() {
         </div>
       </section>
 
-      <section className="section border-b border-line bg-canvas/60">
+      <section className="section band-blue">
         <div className="container-editorial">
           <SectionHead
             eyebrow="Competitions & challenges"
@@ -208,7 +210,8 @@ export function Events() {
         </div>
       </section>
 
-      <section className="section border-b border-line">
+      <section className="section relative isolate overflow-hidden border-b border-line">
+        <StageTrack className="bottom-0 left-0 h-24 w-full opacity-60" speed={21} />
         <div className="container-editorial">
           <SectionHead eyebrow="How RSVP works" title="Three steps, reviewed by a person" />
           <div className="mt-8 grid gap-6 sm:grid-cols-3">

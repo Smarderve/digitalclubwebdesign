@@ -5,6 +5,7 @@ import { SiteFooter } from '../../components/site/SiteFooter'
 import { ButtonLink } from '../../components/ui/button'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { usePublicTheme } from '../../features/settings/preferences'
+import { BrandOrbit } from '../../components/site/ornaments'
 
 export function NotFound() {
   usePublicTheme()
@@ -14,8 +15,9 @@ export function NotFound() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main id="main" className="flex flex-1 items-center">
-        <div className="container-editorial py-20">
+      <main id="main" className="relative isolate flex flex-1 items-center overflow-hidden">
+        <BrandOrbit className="right-0 top-1/2 hidden h-[420px] w-[420px] -translate-y-1/2 opacity-50 lg:block" />
+        <div className="container-editorial relative py-20">
           <div className="max-w-[620px]">
             <p className="font-mono text-[0.75rem] text-brand-700">404 / Not found</p>
             <h1 className="mt-3 text-display-lg text-ink-950">We couldn't find that page</h1>

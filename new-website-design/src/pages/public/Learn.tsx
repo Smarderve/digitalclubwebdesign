@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, BookMarked, FileText, Github, Library, MonitorPlay, Search, Wrench } from '../../components/ui/icons'
 import { SectionHead } from '../../components/site/primitives'
 import { LearnMasthead } from '../../components/site/mastheads'
+import { StageTrack } from '../../components/site/ornaments'
 import { EmptyState } from '../../components/ui'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { Input, Select } from '../../components/ui/field'
@@ -136,7 +137,8 @@ export function Learn() {
         </div>
       </section>
 
-      <section className="section border-b border-line bg-canvas/60">
+      <section className="section relative isolate overflow-hidden border-b border-line bg-canvas/60">
+        <StageTrack className="right-0 top-6 h-20 w-[520px] opacity-20 sm:h-28 sm:w-[760px] sm:opacity-45" tone="blue" speed={24} />
         <div className="container-editorial">
           <SectionHead
             eyebrow="Learning resources"

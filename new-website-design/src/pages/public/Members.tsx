@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, Award, GraduationCap, Search, UserRound, Users } from '../../components/ui/icons'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { DirectoryMasthead, MembersMasthead } from '../../components/site/mastheads'
+import { NodeArc } from '../../components/site/ornaments'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { Input, Select } from '../../components/ui/field'
@@ -49,7 +50,8 @@ export function Members() {
     <>
       <MembersMasthead />
 
-      <section className="section border-b border-line" data-reveal>
+      <section className="section relative isolate overflow-hidden border-b border-line" data-reveal>
+        <NodeArc className="right-0 top-8 h-[130px] w-[300px] opacity-20 sm:h-[170px] sm:w-[460px] sm:opacity-45" tone="blue" speed={22} />
         <div className="container-editorial">
           <SectionHead
             eyebrow="Directories"

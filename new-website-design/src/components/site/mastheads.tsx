@@ -96,14 +96,13 @@ export function EventsMasthead() {
 
 export function ProjectsMasthead() {
   return (
-    <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <NodeArc className="right-0 top-24 hidden h-[170px] w-[420px] opacity-60 lg:block" speed={24} />
+    <header className="band-green relative isolate overflow-hidden">
+      <NodeArc className="right-0 top-24 hidden h-[170px] w-[420px] opacity-90 lg:block" tone="blue" speed={24} />
       <div className="container-editorial pt-10 lg:pt-14">
         <div>
           <div>
             <div className="flex items-baseline justify-between gap-4 border-b rule-strong pb-3">
-              <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-ink-500">Project index</p>
-              <p className="font-mono text-[0.625rem] text-ink-400">KIUT / Digital Club</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-ink-500">KIUT / Digital Club</p>
             </div>
             <h1 className="relative mt-6 text-display-lg text-ink-950">
               Built by members,
@@ -193,8 +192,8 @@ export function TopicsMasthead() {
 
 export function LearnMasthead() {
   return (
-    <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <FlowRule className="bottom-0 left-0 h-6 w-full opacity-90" speed={13} />
+    <header className="band-green relative isolate overflow-hidden">
+      <FlowRule className="bottom-0 left-0 h-6 w-full opacity-90" tone="blue" speed={13} />
       <div className="container-editorial py-10 lg:py-14">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="max-w-[640px]">
@@ -222,8 +221,8 @@ export function LearnMasthead() {
 
 export function MembersMasthead() {
   return (
-    <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
-      <FlowRule className="bottom-0 left-0 h-6 w-full opacity-90" tone="blue" speed={17} />
+    <header className="band-blue relative isolate overflow-hidden">
+      <FlowRule className="bottom-0 left-0 h-6 w-full opacity-90" tone="green" speed={17} />
       <div className="container-editorial pt-10 lg:pt-14">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
@@ -246,7 +245,7 @@ export function MembersMasthead() {
               alt="KIUT Digital Club members together at a technology community event"
               className="aspect-[16/10] w-full rounded-t-xl object-cover"
             />
-            <figcaption className="absolute bottom-3 left-3 rounded-sm bg-ink-950/70 px-2 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-white">
+            <figcaption className="absolute bottom-3 left-3 rounded-sm bg-[rgb(var(--brand-green))] px-2 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-white">
               Club archive
             </figcaption>
           </figure>
@@ -261,8 +260,8 @@ export function MembersMasthead() {
 
 export function AboutMasthead() {
   return (
-    <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <NodeArc className="bottom-0 left-0 hidden h-[130px] w-[460px] opacity-60 sm:block" speed={26} />
+    <header className="band-green relative isolate overflow-hidden">
+      <NodeArc className="bottom-0 left-0 hidden h-[130px] w-[460px] opacity-90 sm:block" tone="blue" speed={26} />
       <div className="container-editorial grid gap-10 py-12 lg:grid-cols-[260px_1fr] lg:py-16">
         <div className="flex flex-col justify-between border-t rule-strong pt-3">
           <div className="mt-8 space-y-1 lg:mt-0">
@@ -349,8 +348,8 @@ export function GalleryMasthead() {
 
 export function ContactMasthead({ email, phone }: { email: string; phone: string }) {
   return (
-    <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
-      <NodeArc className="bottom-0 right-0 hidden h-[130px] w-[440px] opacity-60 sm:block" speed={23} />
+    <header className="band-green relative isolate overflow-hidden">
+      <NodeArc className="bottom-0 right-0 hidden h-[130px] w-[440px] opacity-90 sm:block" tone="blue" speed={23} />
       <div className="container-editorial grid gap-10 py-10 lg:grid-cols-[1fr_380px] lg:items-center lg:py-14">
         <div>
           <h1 className="mt-3 max-w-[14ch] text-display-lg text-ink-950">Talk to the club.</h1>
@@ -360,7 +359,7 @@ export function ContactMasthead({ email, phone }: { email: string; phone: string
           </p>
         </div>
         <div className="relative">
-          <dl className="divide-y divide-line border-y border-line bg-surface/70 backdrop-blur-sm">
+          <dl className="divide-y divide-line border-y border-line bg-surface">
             <div className="flex items-baseline justify-between gap-4 py-3">
               <dt className="font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-ink-400">Email</dt>
               <dd className="text-right text-[0.8125rem] font-medium text-ink-900">{email}</dd>

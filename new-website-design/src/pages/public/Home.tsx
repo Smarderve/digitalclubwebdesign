@@ -6,7 +6,7 @@ import { Badge, EmptyState } from '../../components/ui'
 import { JoinBand, LinkArrow, SectionHead } from '../../components/site/primitives'
 import { EditorialFigure, clubMedia, media } from '../../components/site/hero'
 import { HomeHero } from '../../components/site/HomeHero'
-import { ContourField, FlowRule } from '../../components/site/ornaments'
+import { ContourField, FlowRule, FrameGrid, StageTrack } from '../../components/site/ornaments'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi, type PublicEvent } from '../../lib/publicApi'
@@ -92,7 +92,7 @@ export function Home() {
       </section>
 
       {/* What members do */}
-      <section className="section border-b border-line bg-canvas">
+      <section className="section band-green">
         <div className="container-editorial">
           <SectionHead
             eyebrow="What members do"
@@ -200,7 +200,8 @@ export function Home() {
       </section>
 
       {/* Projects */}
-      <section className="section border-b border-line bg-canvas">
+      <section className="section band-blue relative isolate overflow-hidden">
+        <FrameGrid className="right-0 top-12 hidden h-[300px] w-[260px] opacity-35 xl:block" tone="blue" speed={31} />
         <div className="container-editorial grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <div>
             <SectionHead eyebrow="Projects" title="Built by members" action={{ label: 'All projects', to: '/projects' }} />
@@ -250,7 +251,8 @@ export function Home() {
       </section>
 
       {/* Programme */}
-      <section className="section border-b border-line">
+      <section className="section relative isolate overflow-hidden border-b border-line">
+        <StageTrack className="bottom-0 left-0 h-24 w-full opacity-35" speed={22} />
         <div className="container-editorial">
           <SectionHead
             eyebrow="Programme"

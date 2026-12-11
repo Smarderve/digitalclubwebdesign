@@ -27,6 +27,7 @@ import { THEMES, usePreferences } from '../../features/settings/preferences'
 import { Select, Switch } from '../ui/field'
 import { lmsActions, resetDemoState, useLms } from '../../features/lms/store'
 import { useScrollReveal } from '../../lib/scrollReveal'
+import { FrameGrid, NodeArc, SignalField, StageTrack } from '../site/ornaments'
 
 export type NavItem = {
   label: string
@@ -352,6 +353,24 @@ function QuickSettingsPanel({
       </Link>
     </div>
   )
+}
+
+function DashboardMotif({ pathname }: { pathname: string }) {
+  if (pathname.startsWith('/admin/finance') || pathname.startsWith('/admin/payments')) {
+    return <NodeArc className="right-0 top-0 hidden h-[150px] w-[460px] opacity-30 xl:block" tone="blue" speed={26} />
+  }
+  if (
+    pathname.includes('/learning') ||
+    pathname.startsWith('/member/quizzes') ||
+    pathname.startsWith('/member/warmups') ||
+    pathname.startsWith('/admin/learning')
+  ) {
+    return <StageTrack className="right-0 top-0 hidden h-[120px] w-[560px] opacity-30 xl:block" speed={23} />
+  }
+  if (pathname.startsWith('/admin/gallery') || pathname.startsWith('/member/projects')) {
+    return <FrameGrid className="right-0 top-0 hidden h-[220px] w-[220px] opacity-30 xl:block" tone="blue" speed={30} />
+  }
+  return <SignalField className="right-0 top-0 hidden h-[120px] w-[520px] opacity-30 xl:block" tone={pathname.startsWith('/admin') ? 'green' : 'blue'} speed={20} />
 }
 
 export function AppShell({
@@ -737,7 +756,8 @@ export function AppShell({
 
         {/* Extra bottom padding on phones keeps the floating chat launcher from
             sitting on top of the last controls of the page. */}
-        <main id="main" className="mx-auto w-full max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 sm:pb-10 lg:px-5 lg:pb-7 lg:pt-7">
+        <main id="main" className="relative isolate mx-auto w-full max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 sm:pb-10 lg:px-5 lg:pb-7 lg:pt-7">
+          <DashboardMotif pathname={location.pathname} />
           <Outlet />
         </main>
       </div>

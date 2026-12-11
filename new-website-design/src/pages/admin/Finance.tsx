@@ -72,8 +72,8 @@ export function AdminFinance() {
               {[
                 { label: 'Membership payments', value: 120000, tone: 'bg-brand-600' },
                 { label: 'Sponsorship', value: 300000, tone: 'bg-brand-400' },
-                { label: 'Event costs', value: 45500, tone: 'bg-[#D9A441]' },
-                { label: 'Equipment', value: 109000, tone: 'bg-[#8C6A3F]' },
+                { label: 'Event costs', value: 45500, tone: 'bg-brand-300' },
+                { label: 'Equipment', value: 109000, tone: 'bg-blue' },
                 { label: 'Printing', value: 32000, tone: 'bg-ink-300' },
               ].map((item) => (
                 <div key={item.label}>

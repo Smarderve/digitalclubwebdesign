@@ -129,7 +129,7 @@ export function Teams({ embedded = false }: { embedded?: boolean } = {}) {
                       <div>
                         <p className="flex items-center gap-1 text-[1.125rem] font-semibold tabular text-ink-950">
                           {detail.rating}
-                          <Star className="h-3.5 w-3.5 fill-[#D9A441] text-[#D9A441]" aria-hidden />
+                          <Star className="h-3.5 w-3.5 fill-brand-600 text-brand-600" aria-hidden />
                         </p>
                         <p className="text-[0.75rem] text-ink-500">Rating</p>
                       </div>

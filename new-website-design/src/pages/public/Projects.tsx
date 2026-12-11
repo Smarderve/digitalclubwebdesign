@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { FolderGit2, Search, SlidersHorizontal } from '../../components/ui/icons'
 import { JoinBand, LinkArrow } from '../../components/site/primitives'
 import { ProjectsMasthead } from '../../components/site/mastheads'
+import { FrameGrid } from '../../components/site/ornaments'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { Button } from '../../components/ui/button'
 import { Input, Select } from '../../components/ui/field'
@@ -88,7 +89,8 @@ export function Projects() {
         </section>
       ) : null}
 
-      <section className="section" id="project-catalogue" data-reveal>
+      <section className="section relative isolate overflow-hidden" id="project-catalogue" data-reveal>
+        <FrameGrid className="right-0 top-0 block h-[220px] w-[180px] opacity-20 sm:h-[300px] sm:w-[260px] sm:opacity-35 lg:opacity-50" speed={30} />
         <div className="container-editorial">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>

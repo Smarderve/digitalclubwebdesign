@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarCheck, CheckCircle2, FileCheck2, ShieldCheck, Vote }
 
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { ElectionsMasthead } from '../../components/site/mastheads'
+import { CompassArc, StageTrack } from '../../components/site/ornaments'
 import { Alert, Badge, EmptyState, StatusText } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
@@ -29,7 +30,8 @@ export function Elections() {
     <>
       <ElectionsMasthead />
 
-      <section className="section border-b border-line" data-reveal>
+      <section className="section relative isolate overflow-hidden border-b border-line" data-reveal>
+        <StageTrack className="bottom-0 left-0 h-24 w-full opacity-40" tone="blue" speed={20} />
         <div className="container-editorial">
           <SectionHead eyebrow="Process" title="Four phases, one transparent record" />
           <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
@@ -131,8 +133,9 @@ export function ElectionDetail() {
   }
 
   return (
-    <div className="bg-canvas/40">
-      <div className="container-editorial py-8 lg:py-10">
+    <div className="relative isolate overflow-hidden bg-canvas/40">
+      <CompassArc className="right-0 top-4 hidden h-[280px] w-[280px] opacity-40 lg:block" tone="blue" speed={24} />
+      <div className="container-editorial relative py-8 lg:py-10">
         <Link to="/elections" className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-500 hover:text-brand-800">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           All elections

@@ -8,6 +8,7 @@ import { Alert, Badge } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { Accordion } from '../../components/ui/accordion'
 import { AboutMasthead } from '../../components/site/mastheads'
+import { ContourField } from '../../components/site/ornaments'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
 
@@ -37,7 +38,8 @@ export function About() {
     <>
       <AboutMasthead />
 
-      <section className="section border-b border-line">
+      <section className="section relative isolate overflow-hidden border-b border-line">
+        <ContourField className="right-0 top-0 h-[240px] w-[300px] opacity-20 sm:h-[320px] sm:w-[440px] sm:opacity-40" tone="blue" speed={30} />
         <div className="container-editorial">
           <SectionHead
             eyebrow="Mission & vision"
@@ -148,7 +150,7 @@ export function About() {
         </div>
       </section>
 
-      <section className="section border-b border-line bg-canvas/60">
+      <section className="section band-blue">
         <div className="container-editorial">
           <SectionHead
             eyebrow="Recognition"

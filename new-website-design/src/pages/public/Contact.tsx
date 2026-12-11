@@ -4,6 +4,7 @@ import { Clock, Mail, MapPin, MessageSquare, Phone, Send, Users } from '../../co
 import { SITE } from '../../data/site'
 import { SectionHead } from '../../components/site/primitives'
 import { ContactMasthead } from '../../components/site/mastheads'
+import { CompassArc } from '../../components/site/ornaments'
 import { Alert, Badge } from '../../components/ui'
 import { Button, ButtonLink } from '../../components/ui/button'
 import { Field, Input, Select, Textarea } from '../../components/ui/field'
@@ -52,7 +53,8 @@ export function Contact() {
     <>
       <ContactMasthead email={email} phone={phone} />
 
-      <section className="section border-b border-line">
+      <section className="section relative isolate overflow-hidden border-b border-line">
+        <CompassArc className="right-0 top-4 h-[220px] w-[220px] opacity-20 sm:h-[300px] sm:w-[300px] sm:opacity-45" speed={27} />
         <div className="container-editorial grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
           <div>
             <SectionHead

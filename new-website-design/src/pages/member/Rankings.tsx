@@ -91,7 +91,7 @@ export function Rankings({ embedded = false }: { embedded?: boolean } = {}) {
                 {member.points} points{member.team ? ` · ${member.team}` : ''}
               </p>
             </div>
-            <Medal className="ml-auto h-4 w-4 shrink-0 text-gold" aria-hidden />
+            <Medal className="ml-auto h-4 w-4 shrink-0 text-brand-600" aria-hidden />
           </div>
         ))}
       </div>
@@ -228,7 +228,7 @@ function TeamStandings() {
                 <TD>
                   <span className="inline-flex items-center gap-1 tabular">
                     {team.rating}
-                    <Star className="h-3 w-3 fill-gold text-gold" aria-hidden />
+                    <Star className="h-3 w-3 fill-brand-600 text-brand-600" aria-hidden />
                   </span>
                 </TD>
                 <TD className="tabular">{team.members_count}</TD>

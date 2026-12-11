@@ -132,7 +132,7 @@ export function Leadership() {
       </section>
 
       {/* Operational departments. White surface, entered along one drawn line. */}
-      <section className="section relative overflow-hidden bg-surface pt-16 sm:pt-20 lg:pt-24" id="teams">
+      <section className="section band-green relative overflow-hidden pt-16 sm:pt-20 lg:pt-24" id="teams">
         <TeamsBridge />
         <div className="container-editorial relative">
           <div data-reveal>

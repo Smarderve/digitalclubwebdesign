@@ -4,6 +4,7 @@ import { ButtonLink } from '../ui/button'
 import { clubMedia, media, type HeroMedia } from './hero'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/utils'
+import { ContourField, NodeArc } from './ornaments'
 
 /**
  * Home hero — editorial photographic collage.
@@ -322,7 +323,9 @@ function HeroCopy() {
 export function HomeHero() {
   return (
     <section className="relative isolate flex min-h-[calc(100svh-4.25rem)] flex-col justify-center overflow-hidden border-b border-line bg-surface pb-12 pt-12 sm:min-h-[calc(100svh-5rem)] sm:pb-14 sm:pt-14 lg:py-14">
-      <div className="container-editorial w-full">
+      <ContourField className="left-0 top-16 hidden h-[320px] w-[440px] opacity-35 xl:block" speed={30} />
+      <NodeArc className="bottom-0 right-0 hidden h-[180px] w-[620px] opacity-40 lg:block" tone="blue" speed={24} />
+      <div className="container-editorial relative w-full">
         <div className="grid gap-y-8 md:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] md:items-center md:gap-x-10 lg:gap-x-16">
           <div className="md:col-start-1">
             <HeroCopy />

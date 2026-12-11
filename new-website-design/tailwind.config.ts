@@ -51,7 +51,6 @@ export default {
         info: 'rgb(var(--info) / <alpha-value>)',
         'info-soft': 'rgb(var(--info-soft) / <alpha-value>)',
         'info-line': 'rgb(var(--info-line) / <alpha-value>)',
-        gold: '#DC8A16',
       },
       fontFamily: {
         sans: ['"Inter Variable"', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ImageIcon, Images, Upload } from '../../components/ui/icons'
 import { SectionHead } from '../../components/site/primitives'
 import { GalleryMasthead } from '../../components/site/mastheads'
+import { FrameGrid } from '../../components/site/ornaments'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
@@ -25,7 +26,8 @@ export function Gallery() {
     <>
       <GalleryMasthead />
 
-      <section className="section border-b border-line" data-reveal>
+      <section className="section band-blue relative isolate overflow-hidden" data-reveal>
+        <FrameGrid className="left-0 top-6 h-[220px] w-[180px] opacity-20 sm:h-[340px] sm:w-[300px] sm:opacity-40" tone="blue" speed={32} />
         <div className="container-editorial">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <SectionHead title="Club media" className="mb-0" />
