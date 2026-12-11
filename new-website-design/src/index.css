@@ -1225,6 +1225,18 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
      that carry a strong glass treatment; the dashboard search uses a lighter
      version of the same recipe.
      ------------------------------------------------------------------------- */
+  /* The bar floats over the Leadership photograph, so it takes a stronger
+     surface there. The green and blue wordmark needs a calm ground to read. */
+  .nav-over-hero .glass-nav {
+    background-color: rgb(var(--surface) / 0.9);
+    border-color: rgb(255 255 255 / 0.6);
+  }
+
+  html[data-theme='night'] .nav-over-hero .glass-nav {
+    background-color: rgb(var(--surface) / 0.88);
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
   .glass-nav {
     position: relative;
     background-color: rgb(var(--surface) / 0.72);

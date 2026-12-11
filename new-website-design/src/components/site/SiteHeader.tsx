@@ -254,6 +254,11 @@ export function SiteHeader() {
     setOpen(false)
   }, [location.pathname])
 
+  /* The Leadership hero starts at the very top of the page, so the bar floats
+     over the photograph there instead of sitting in the flow above it. Every
+     other page keeps the sticky bar. */
+  const overHero = location.pathname === '/leadership'
+
   return (
     <>
       <a
@@ -264,7 +269,12 @@ export function SiteHeader() {
       </a>
 
       {/* Floating glass bar: detached from the top and side edges. */}
-      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4 sm:pt-4">
+      <header
+        className={cn(
+          'left-0 right-0 top-0 z-40 px-3 pt-3 sm:px-4 sm:pt-4',
+          overHero ? 'nav-over-hero fixed' : 'sticky',
+        )}
+      >
         <div className="container-editorial">
           <div className="glass-nav flex h-14 items-center justify-between gap-2 rounded-full pl-2.5 pr-2 sm:h-16 sm:gap-4 sm:pl-4 sm:pr-2.5">
             <Link

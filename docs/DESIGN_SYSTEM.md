@@ -140,11 +140,15 @@ Rules:
   element** — a pill, not a full-width rectangular block.
 - It should feel detached from the page edge, with its own surface, radius and
   shadow.
-- The current implementation is a sticky glass pill inside `container-editorial`
-  (`rounded-full`, `glass-nav`). It is visually floating but occupies layout
-  space.
-- The owner's exact "original" reference must be confirmed before changing
-  geometry. Do not invent a new navbar.
+- The current implementation is a glass pill inside `container-editorial`
+  (`rounded-full`, `glass-nav`). It has no full-width header background.
+- On `/leadership` the bar is `fixed` and the hero photograph starts at the top
+  of the page, so the pill floats over the photo. The `nav-over-hero` modifier
+  raises the glass opacity there so the green and blue wordmark stays readable.
+- Every other public page keeps the `sticky` bar in flow, so its masthead is not
+  hidden under the pill.
+- Keep the pill geometry, the spacing and the transition rules. Do not invent a
+  new navbar.
 - Public and authenticated areas use different shells: `SiteHeader` for public,
   `AppShell` rail for dashboards. Do not force one into the other.
 - Mobile: a full-height sheet triggered from the pill is acceptable; the desktop
@@ -196,8 +200,14 @@ Rules:
 - Ornaments are shared components in `src/components/site/ornaments.tsx`, each
   with a drawing path (`data-draw`), a travelling dash (`data-flow`) and its own
   speed. Pages combine different ornaments; no page repeats another page's set.
+- Large SVG blocks are compositions, not lines: several coordinated paths,
+  layered filled shapes, organic silhouettes, clipping masks and a drawn
+  contour group. Start with `LeadershipArt.tsx` as the worked example.
+- A section keeps a neutral surface; the composition carries the brand colour in
+  filled shapes at low opacity, plus clipped contour groups and drawn strokes.
+  Text never sits on a saturated field.
 - Do not use blobs, generic abstract squiggles, floating icons, or kindergarten
-  illustration.
+  illustration. An organic silhouette must belong to the content of its section.
 
 ---
 
@@ -305,24 +315,24 @@ This combined behaviour is the target language, not an exception.
 | Green and blue both meaningful | Partial (green yes, blue linework only) |
 | White not the default surface | Not met |
 | Natural photography | Met |
-| Floating navbar | Partial (pill, but sticky-in-flow; reference unconfirmed) |
+| Floating navbar | Met (fixed overlay over the Leadership hero; sticky pill elsewhere) |
 | Scroll reveals site-wide | Mostly met |
 | Reversible scroll drawing | Partial (competes with one-shot model) |
 | Continuous SVG motion | Partial (sparse coverage) |
-| SVG across all pages/sections | Partial (mastheads + Leadership + few) |
+| SVG across all pages/sections | Partial (mastheads + Leadership sections + few) |
 | Reduced motion respected | Met in current hooks/CSS |
 | No AI people as members | Met while placeholders are labelled; replacement pending |
 | Leadership roster accuracy | Met (13 verified) |
-| Leadership hero SVG quality | Below target (previously rejected; current version still thin) |
+| Leadership hero SVG quality | Met for the section compositions; hero cut unchanged |
 
 ## 15. Brand accents and the light/dark system
 
 Brand colour is an identity and interface colour, not a section background. A
-section stays white, a neutral tint or a photograph. KIUT Green and Digital Club
+section keeps a neutral surface or a photograph. KIUT Green and Digital Club
 Blue appear in buttons, links, focus rings, active navigation, borders, icons,
-SVG linework and small highlights. `.band-green` and `.band-blue` are now neutral
-sections with a hairline; they no longer paint a full colour field or flip text
-to white.
+SVG linework and small highlights, and in the layered SVG fields of the
+Leadership sections. `.band-green` and `.band-blue` are neutral sections with a
+hairline; they do not paint a full colour field or flip text to white.
 
 Typography keeps its own neutral ramp in every theme. Brand text is only for
 links, selected states and short emphasis.

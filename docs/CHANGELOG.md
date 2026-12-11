@@ -11,6 +11,34 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-11 · Freebuff · DESIGN-005 — Floating navbar and brand-colour SVG compositions
+
+- **Summary:** On the Leadership page the header is now fixed and the hero
+  photograph starts at the very top, so the glass pill floats over the photo.
+  Other public pages keep the sticky pill. A stronger glass surface over the
+  hero keeps the green and blue wordmark readable. The Executive Committee,
+  Operational Teams, Leadership Structure and Community CTA sections now carry
+  layered SVG compositions: filled green and blue fields, clipped contour
+  groups, an arch per department, a ring pair, and drawn paths on the shared
+  `useSvgMotion` scroll controller. The structure nodes take brand tints with
+  rounded corners. The CTA is a designed section, not a flat band.
+- **Files changed:**
+  - New: `new-website-design/src/components/site/LeadershipArt.tsx`
+  - Modified: `new-website-design/src/components/site/SiteHeader.tsx`,
+    `new-website-design/src/components/site/LeadershipStructure.tsx`,
+    `new-website-design/src/pages/public/Leadership.tsx`,
+    `new-website-design/src/index.css`
+  - Documentation: `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATE.md`,
+    `docs/WORK_QUEUE.md`, `docs/CHANGELOG.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass. Rendered
+  `/leadership` at 1440, 768 and 390 px in light and night themes: no horizontal
+  overflow, hero at document top, pill floating, all four compositions visible,
+  text readable. Reduced-motion render shows every finished state.
+- **Not verified:** the API-backed pages remain unloaded because the local API
+  on `127.0.0.1:5051` is down (pre-existing).
+
+---
+
 ### 2026-12-10 · OpenCode · MOTION-001 — Complete the ornament and palette work
 
 - **Summary:** Reviewed the pre-existing uncommitted ornament/palette change,

@@ -1,8 +1,15 @@
 import type { CSSProperties } from 'react'
-import { JoinBand } from '../../components/site/primitives'
+import { ButtonLink } from '../../components/ui/button'
 import { LeadershipGrid } from '../../components/site/LeadershipProfile'
 import { LeadershipHero } from '../../components/site/LeadershipHero'
 import { LeadershipStructure } from '../../components/site/LeadershipStructure'
+import {
+  CommitteeBackdrop,
+  CommunityArt,
+  StructureField,
+  TeamArch,
+  TeamsField,
+} from '../../components/site/LeadershipArt'
 import { cn } from '../../lib/utils'
 import {
   EXECUTIVE_COMMITTEE,
@@ -33,63 +40,14 @@ function SectionHeading({
   )
 }
 
-/**
- * The hero's cut leaves the photograph at the lower right and is picked up here:
- * one line, arriving from the same place, sweeping left to a node beside the
- * heading. It draws once, when the section enters the viewport, then holds.
- */
-function CommitteeArc() {
-  return (
-    <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 hidden h-[132px] sm:block">
-      <svg aria-hidden viewBox="0 0 1440 132" preserveAspectRatio="none" className="h-full w-full" fill="none">
-        <path
-          d="M1408 -4 C 1396 40 1250 62 1090 72 C 890 86 706 62 524 74 C 342 86 184 102 40 94"
-          stroke="rgb(var(--brand-600) / 0.5)"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-        <circle cx="40" cy="94" r="3.5" fill="rgb(var(--brand-600))" style={delay(1400)} />
-      </svg>
-    </div>
-  )
-}
-
-/**
- * One line carries the eye from the executive committee into the teams it
- * supports. It runs across the top of the section and ends on a single node.
- */
-function TeamsBridge() {
-  return (
-    <div data-reveal className="lead-scroll-draw pointer-events-none absolute inset-x-0 top-0 h-[120px]">
-      <svg aria-hidden viewBox="0 0 1200 120" preserveAspectRatio="none" className="h-full w-full" fill="none">
-        <path
-          d="M-10 96 C 240 96 420 46 620 44 C 820 42 980 74 1140 58"
-          stroke="rgb(var(--brand-600) / 0.26)"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-        <path
-          d="M620 44 C 700 44 760 52 820 66"
-          stroke="rgb(var(--brand-blue) / 0.34)"
-          strokeWidth="1"
-          strokeLinecap="round"
-          style={delay(520)}
-        />
-        <circle cx="1140" cy="58" r="3" fill="rgb(var(--brand-600) / 0.6)" style={delay(1500)} />
-      </svg>
-    </div>
-  )
-}
-
 export function Leadership() {
   return (
     <>
       <LeadershipHero />
 
-      {/* Executive committee. Light neutral surface, opened by one drawn contour. */}
+      {/* Executive committee. Neutral surface, held by a layered green and blue field. */}
       <section className="section relative overflow-hidden bg-surface" id="executive-committee">
-        <CommitteeArc />
+        <CommitteeBackdrop />
         <div className="container-editorial relative">
           <div data-reveal>
             <SectionHeading
@@ -106,9 +64,9 @@ export function Leadership() {
         </div>
       </section>
 
-      {/* Operational departments. White surface, entered along one drawn line. */}
+      {/* Operational departments. Each group opens through its own arch. */}
       <section className="section relative overflow-hidden bg-surface pt-16 sm:pt-20 lg:pt-24" id="teams">
-        <TeamsBridge />
+        <TeamsField />
         <div className="container-editorial relative">
           <div data-reveal>
             <SectionHeading
@@ -118,11 +76,12 @@ export function Leadership() {
           </div>
 
           <div className="mt-14 space-y-14 lg:space-y-16">
-            {LEADERSHIP_TEAMS.map((team) => {
+            {LEADERSHIP_TEAMS.map((team, teamIndex) => {
               const members = membersByDepartment(team.department)
               return (
-                <div key={team.id} id={team.id}>
-                  <div className="mx-auto max-w-[52ch] text-center" data-reveal>
+                <div key={team.id} id={team.id} className="relative">
+                  <TeamArch index={teamIndex} />
+                  <div className="relative mx-auto max-w-[52ch] text-center" data-reveal>
                     <h3 className="text-h3 text-ink-950">{team.title}</h3>
                     <p className="mt-2 text-[0.8125rem] leading-6 text-ink-500">{team.description}</p>
                   </div>
@@ -136,10 +95,10 @@ export function Leadership() {
         </div>
       </section>
 
-      {/* Leadership structure. The surface steps into a pale brand tint, held by
-          one curved boundary rather than a divider rule. */}
-      <section className="section relative border-t border-line bg-surface pt-20 lg:pt-24" id="structure">
-        <div className="container-editorial">
+      {/* Leadership structure. The chart sits on two soft brand fields and a ring pair. */}
+      <section className="section relative overflow-hidden border-t border-line bg-surface pt-20 lg:pt-24" id="structure">
+        <StructureField />
+        <div className="container-editorial relative">
           <div data-reveal>
             <SectionHeading
               title="Leadership Structure"
@@ -152,15 +111,33 @@ export function Leadership() {
         </div>
       </section>
 
-      {/* Closing. No chairperson statement is published, because none was supplied. */}
-      <div data-reveal>
-        <JoinBand
-          title="Be Part of Our Community"
-          description="Discover opportunities to learn, collaborate and build through technology."
-          primary={{ label: 'Join the club', to: '/auth/register' }}
-          secondary={{ label: 'About the club', to: '/about' }}
-        />
-      </div>
+      {/* Closing CTA. A composed green and blue field, not a flat band. */}
+      <section
+        className="relative overflow-hidden bg-surface"
+        aria-labelledby="community-cta-title"
+        id="community"
+      >
+        <CommunityArt />
+        <div className="container-editorial relative py-16 sm:py-20 lg:py-24">
+          <div data-reveal className="max-w-[34rem]">
+            <p className="eyebrow">Community</p>
+            <h2 id="community-cta-title" className="mt-3 text-display-md text-ink-950">
+              Be Part of Our Community
+            </h2>
+            <p className="mt-4 text-lead leading-8 text-ink-700">
+              Discover opportunities to learn, collaborate and build through technology.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink to="/auth/register" size="lg">
+                Join the club
+              </ButtonLink>
+              <ButtonLink to="/about" variant="outline" size="lg">
+                About the club
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   )
 }

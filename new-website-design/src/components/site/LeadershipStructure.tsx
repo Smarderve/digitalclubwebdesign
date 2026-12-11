@@ -104,9 +104,31 @@ export function LeadershipStructure() {
             KIUT Digital Club leadership structure, from the chairperson to the four operational departments.
           </title>
 
+          {/* Two soft fields hold the chart: green behind the committee column,
+              blue behind the department row. They are the composition the
+              lines and nodes sit on, and they stay behind the type. */}
+          <rect
+            x={CENTER_X - 154}
+            y={NODE_TOP - 20}
+            width={308}
+            height={4 * NODE_GAP + NODE_HEIGHT + 40}
+            rx={26}
+            fill="rgb(var(--brand-green))"
+            fillOpacity={0.08}
+          />
+          <rect
+            x={BRANCH_X[0] - 126}
+            y={BUS_Y - 34}
+            width={BRANCH_X[3] - BRANCH_X[0] + 252}
+            height={BRANCH_HEIGHT + 118}
+            rx={26}
+            fill="rgb(var(--brand-blue))"
+            fillOpacity={0.07}
+          />
+
           {/* Committee lines take the exact KIUT Green; the four department
               branches take the exact Digital Club Blue. */}
-          <g stroke="rgb(var(--brand-green))" strokeWidth={1.5} fill="none">
+          <g stroke="rgb(var(--brand-green))" strokeWidth={2} fill="none">
             {CHAIN.slice(1).map((_, index) => {
               const from = NODE_TOP + index * NODE_GAP + NODE_HEIGHT
               return (
@@ -127,7 +149,14 @@ export function LeadershipStructure() {
               y2={BUS_Y}
               {...lineProps(LINK_DELAY[4])}
             />
-            <line x1={BRANCH_X[0]} y1={BUS_Y} x2={BRANCH_X[3]} y2={BUS_Y} {...lineProps(2200)} />
+            <line
+              x1={BRANCH_X[0]}
+              y1={BUS_Y}
+              x2={BRANCH_X[3]}
+              y2={BUS_Y}
+              strokeWidth={2.4}
+              {...lineProps(2200)}
+            />
             {/* The four department branches take the secondary blue, so the
                 chart reads green for the committee and blue for the teams. */}
             {BRANCH_X.map((x, index) => (
@@ -138,6 +167,7 @@ export function LeadershipStructure() {
                 x2={x}
                 y2={BRANCH_TOP}
                 stroke="rgb(var(--brand-blue))"
+                strokeWidth={2}
                 {...lineProps(2600 + index * 140)}
               />
             ))}
@@ -151,7 +181,11 @@ export function LeadershipStructure() {
                   y={NODE_TOP + index * NODE_GAP}
                   width={NODE_WIDTH}
                   height={NODE_HEIGHT}
-                  fill="rgb(var(--surface-2))"
+                  rx={12}
+                  fill="rgb(var(--brand-green))"
+                  fillOpacity={0.1}
+                  stroke="rgb(var(--brand-green))"
+                  strokeOpacity={0.38}
                 />
                 <text
                   x={CENTER_X}
@@ -186,7 +220,11 @@ export function LeadershipStructure() {
                   y={BRANCH_TOP}
                   width={216}
                   height={BRANCH_HEIGHT}
-                  fill="rgb(var(--surface-2))"
+                  rx={10}
+                  fill="rgb(var(--brand-blue))"
+                  fillOpacity={0.1}
+                  stroke="rgb(var(--brand-blue))"
+                  strokeOpacity={0.4}
                 />
                 <text
                   x={x}

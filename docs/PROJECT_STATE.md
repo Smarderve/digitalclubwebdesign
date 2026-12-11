@@ -249,18 +249,18 @@ Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
 ## 9. Navbar state
 
-- Implementation: `sticky top-0 z-40 px-3 pt-3` → `container-editorial` →
-  `glass-nav ... rounded-full h-14/16`.
-- It is visually a detached pill with glass treatment, but it is `sticky` and
-  occupies layout space, not a `fixed` overlay.
+- Implementation: `z-40 px-3 pt-3` → `container-editorial` →
+  `glass-nav ... rounded-full h-14/16`. There is no full-width header surface.
+- On `/leadership` the header is `fixed` with the `nav-over-hero` modifier, so
+  the photograph begins at the very top of the page and the pill floats over it.
+  The modifier raises the glass opacity for wordmark contrast.
+- Every other public page uses the `sticky` bar in flow.
 - Git history: `glass-nav` introduced in `0107a57`. The previous form
-  (`fd53830`) was a `rounded-xl` bordered bar. No commit since has replaced the
-  pill with a full-width block.
-- The last content change to `SiteHeader.tsx` was adding the Leadership link in
-  `2238cf8`.
-- **Uncertain:** whether the owner's "original floating navbar" means the current
-  sticky pill, the pre-`0107a57` bar, or a fixed-position overlay. Confirm before
-  changing geometry.
+  (`fd53830`) was a `rounded-xl` bordered bar. No commit has replaced the pill
+  with a full-width block.
+- The `NAV-001` positioning gap is closed: the bar is a true overlay where the
+  page design needs it, and it keeps its geometry everywhere else. No full-width
+  header was added.
 
 ---
 
@@ -291,6 +291,7 @@ Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 | SVG ornament library | `new-website-design/src/components/site/ornaments.tsx` |
 | Leadership page | `new-website-design/src/pages/public/Leadership.tsx` |
 | Leadership components | `LeadershipHero.tsx`, `LeadershipProfile.tsx`, `LeadershipStructure.tsx` |
+| Leadership SVG compositions | `new-website-design/src/components/site/LeadershipArt.tsx` |
 | Leadership data | `new-website-design/src/data/leadership.ts` |
 | Public API client | `new-website-design/src/lib/publicApi.ts` |
 | Session/API core | `new-website-design/src/lib/api.ts` |
@@ -309,13 +310,14 @@ regression.
 
 **Next, in order:**
 
-1. `NAV-001` — confirm the floating-navbar reference and fix only the positioning
-   gap (small, high-sensitivity).
-2. `BRAND-001` — enforce the three-colour system through tokens, including
+`NAV-001` is closed. The bar is a fixed overlay on the Leadership page and
+keeps the sticky pill elsewhere.
+
+1. `BRAND-001` — enforce the three-colour system through tokens, including
    removing the remaining residual hex values.
-3. `MOTION-002` — consolidate the one-shot and scroll drawing models.
-4. `MOTION-003` — extend SVG compositions to major sections of every public page.
-5. `LEAD-001` — replace the 13 sample portraits and remove the placeholder note.
+2. `MOTION-002` — consolidate the one-shot and scroll drawing models.
+3. `MOTION-003` — extend SVG compositions to major sections of every public page.
+4. `LEAD-001` — replace the 13 sample portraits and remove the placeholder note.
 
 Unblock `LEAD-001` by replacing the cyan-graded hero asset as well (§6 item 11).
 
