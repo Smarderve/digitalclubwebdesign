@@ -186,3 +186,17 @@ No historical decision is invented.
 - **Date:** 2026-12-12 (`DESIGN-007`).
 - **Areas:** `LeadershipProfile.tsx`, `docs/DESIGN_SYSTEM.md`.
 - **Status:** Current. Change only with the owner's approval.
+
+## D-016 — The Leadership hero shelf is small, layered and brand-blue only
+
+- **Decision:** The hero keeps the full-viewport photograph. Its blue shelf fills
+  no more than about a third of the viewport. The front edge is one ridge that
+  stands high at the left and settles into the shelf top about two thirds across.
+  A second, deeper blue shelf sits one step above it. The surface runs from
+  `#13A9E3` to `#0D8DBE` only. A KIUT Green line and one green node follow the
+  front edge. Panel type stays dark ink.
+- **Reason:** The owner said the previous blue block was too large, its shape was
+  weak and its blue did not read as the approved palette.
+- **Date:** 2026-12-12 (`LEAD-007`).
+- **Areas:** `LeadershipHero.tsx`, `docs/DESIGN_SYSTEM.md`.
+- **Status:** Current. Change only with the owner's approval.

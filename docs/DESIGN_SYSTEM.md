@@ -189,6 +189,20 @@ Rules:
   The profile is sticky beside the grid on wide screens.
 - Rectangular portraits, no card rounding, borders or shadows.
 
+### Leadership hero shelf
+
+- The genuine group photograph fills the viewport. A blue shelf holds the
+  headline and one sentence at the bottom edge; it must not cover more than
+  about a third of the viewport.
+- The shelf edge is one long ridge: high at the left, where the headline starts,
+  and settling into the shelf top about two thirds across so the right side of
+  the photograph stays open. A deeper brand blue sits one step above it as a
+  second shelf. A KIUT Green line follows the front edge, with one green node.
+- The shelf uses the brand blues only: `#13A9E3` across the left and middle,
+  settling to `#0D8DBE` at the right. Do not add another blue.
+- Panel type is fixed dark ink in every theme, because the shelf is a fixed
+  brand surface. White is not used on the shelf.
+
 ## 7. Responsive behaviour
 
 - Required review widths: ~390 px (mobile), ~768 px (tablet), ~1440 px (desktop).

@@ -11,6 +11,31 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-12 · Freebuff · LEAD-007 — Smaller, layered brand-blue shelf on the Leadership hero
+
+- **Summary:** The hero used one large, flat blue panel with a shallow curve.
+  The shelf is now smaller: the blue body is 144 px tall at 1600×880, and the
+  whole blue area is about 27% of the viewport, down from about 40%. The edge is
+  one ridge that stands high at the left, where the headline starts, and settles
+  into the shelf top two thirds across, so the right side of the photograph
+  stays open. A deeper brand-blue second shelf sits one step above it, and a
+  KIUT Green line with one node follows the front edge. The surface runs from
+  Digital Club Blue `#13A9E3` to the approved deeper blue `#0D8DBE`; no other
+  blue is added. Panel type stays fixed dark ink.
+- **Files changed:**
+  - `new-website-design/src/components/site/LeadershipHero.tsx`
+  - Documentation: `docs/CHANGELOG.md`, `docs/DECISIONS.md` (D-016),
+    `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass. Rendered
+  `/leadership` at 1600×880, 1440×900 and 390×844: the shelf body is 144 px and
+  the whole blue area is about 27% of the 880 px viewport; the panel background
+  computes to the `#13A9E3`–`#0D8DBE` gradient; the headline computes to dark ink
+  at 46.4 px; there is no horizontal overflow. Reduced motion computes
+  `animation-name: none` and the edge keeps its finished stroke.
+- **Not verified:** The shelf was not viewed in the night theme.
+
+---
+
 ### 2026-12-12 · Freebuff · DESIGN-007 — Leadership uses the reference layout: permanent profile on the left, role-ordered grid on the right
 
 - **Summary:** The Meet the team section now has two areas, as the owner's

@@ -482,11 +482,12 @@ without reduced motion; nothing stays hidden after a full scroll.
 ## 20. Leadership hero, roster and section SVG compositions (2026-12-12)
 
 - Leadership hero: the genuine group photograph fills a full-viewport section.
-  The floating pill stays over it. The near-black SVG ground is replaced by a
-  Digital Club Blue panel that rises from the bottom edge along a drawn curve
-  with a KIUT Green line, and it holds the headline and one sentence. The
-  panel's type is fixed dark ink in every theme. The photograph has no CSS tint
-  or grade.
+  The floating pill stays over it. A small layered blue shelf holds the headline
+  and one sentence: about 27% of the viewport, with a ridge edge that stands high
+  at the left and settles into the shelf top two thirds across. A deeper blue
+  shelf sits one step above it. The surface runs from `#13A9E3` to `#0D8DBE` and
+  a KIUT Green line with one node follows the front edge. The panel's type is
+  fixed dark ink in every theme. The photograph has no CSS tint or grade.
 - Leadership directory: 16 leaders. A permanent profile column sits on the
   left with the Chairperson shown on load, and the portrait grid fills the right
   in roster order. Choosing a portrait changes the profile in place. The profile
