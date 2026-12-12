@@ -7,6 +7,7 @@ import { JoinBand, LinkArrow, SectionHead } from '../../components/site/primitiv
 import { EditorialFigure, clubMedia, media } from '../../components/site/hero'
 import { HomeHero } from '../../components/site/HomeHero'
 import { ContourField, FlowRule, FrameGrid, StageTrack } from '../../components/site/ornaments'
+import { AtlasField, LatticeField, OrbitField, RidgeField } from '../../components/site/compositions'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi, type PublicEvent } from '../../lib/publicApi'
@@ -52,6 +53,7 @@ export function Home() {
 
       {/* The club */}
       <section className="section relative isolate overflow-hidden border-b border-line">
+        <AtlasField className="-right-16 -top-8 h-[280px] w-[560px] opacity-90 sm:h-[340px] sm:w-[680px]" />
         <div className="container-editorial">
           <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
             <h2 className="max-w-[16ch] text-display-lg text-ink-950" data-reveal>
@@ -92,8 +94,9 @@ export function Home() {
       </section>
 
       {/* What members do */}
-      <section className="section band-green">
-        <div className="container-editorial">
+      <section className="section band-green relative isolate overflow-hidden">
+        <LatticeField className="inset-x-0 bottom-0 h-[420px] w-full opacity-60" speed={24} />
+        <div className="container-editorial relative">
           <SectionHead
             eyebrow="What members do"
             title="Four things the club actually runs"
@@ -132,8 +135,9 @@ export function Home() {
       </section>
 
       {/* Learning paths */}
-      <section className="section border-b border-line">
-        <div className="container-editorial">
+      <section className="section relative isolate overflow-hidden border-b border-line">
+        <RidgeField className="inset-x-0 bottom-0 h-[210px] w-full opacity-80" speed={28} />
+        <div className="container-editorial relative">
           <SectionHead
             eyebrow="Learning paths"
             title="Pick a direction and go deep"
@@ -201,8 +205,9 @@ export function Home() {
 
       {/* Projects */}
       <section className="section band-blue relative isolate overflow-hidden">
+        <OrbitField className="-left-16 bottom-0 h-[300px] w-[600px] opacity-95 sm:h-[360px] sm:w-[720px]" speed={36} />
         <FrameGrid className="right-0 top-12 hidden h-[300px] w-[260px] opacity-35 xl:block" tone="blue" speed={31} />
-        <div className="container-editorial grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+        <div className="container-editorial relative grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <div>
             <SectionHead eyebrow="Projects" title="Built by members" action={{ label: 'All projects', to: '/projects' }} />
             <div className="mt-8 divide-y divide-line border-y border-line" data-reveal>

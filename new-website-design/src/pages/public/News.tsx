@@ -3,6 +3,7 @@ import { ArrowLeft, Newspaper } from '../../components/ui/icons'
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { NewsMasthead } from '../../components/site/mastheads'
 import { WaveLines } from '../../components/site/ornaments'
+import { OrbitField } from '../../components/site/compositions'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'
 import { ArticleSkeleton, EditorialSkeleton } from '../../components/app/LoadingStates'
@@ -18,8 +19,9 @@ export function News() {
       <NewsMasthead />
 
       <section className="section band-blue relative isolate overflow-hidden" data-reveal>
+        <OrbitField className="-right-32 -top-16 h-[520px] w-[720px] opacity-80" speed={34} flip />
         <WaveLines className="bottom-0 left-0 h-24 w-full opacity-40" tone="blue" speed={29} />
-        <div className="container-editorial">
+        <div className="container-editorial relative">
           <SectionHead title="Latest news" className="mb-0" />
 
           <div className="mt-6">

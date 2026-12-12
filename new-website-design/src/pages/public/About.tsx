@@ -9,6 +9,7 @@ import { ButtonLink } from '../../components/ui/button'
 import { Accordion } from '../../components/ui/accordion'
 import { AboutMasthead } from '../../components/site/mastheads'
 import { ContourField } from '../../components/site/ornaments'
+import { AtlasField, OrbitField } from '../../components/site/compositions'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
 
@@ -39,6 +40,7 @@ export function About() {
       <AboutMasthead />
 
       <section className="section relative isolate overflow-hidden border-b border-line">
+        <AtlasField className="-right-16 -top-8 h-[300px] w-[600px] opacity-90 sm:h-[340px] sm:w-[680px]" speed={28} flip />
         <ContourField className="right-0 top-0 h-[240px] w-[300px] opacity-20 sm:h-[320px] sm:w-[440px] sm:opacity-40" tone="blue" speed={30} />
         <div className="container-editorial">
           <SectionHead
@@ -81,8 +83,9 @@ export function About() {
         </div>
       </section>
 
-      <section className="section border-b border-line">
-        <div className="container-editorial grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <section className="section relative isolate overflow-hidden border-b border-line">
+        <OrbitField className="-left-20 bottom-0 h-[320px] w-[640px] opacity-90" speed={32} />
+        <div className="container-editorial relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <h2 className="mt-3 text-display-md text-ink-950">Guidance from people a few steps ahead.</h2>
             <p className="mt-4 max-w-[44ch] text-[0.9375rem] leading-7 text-ink-600">

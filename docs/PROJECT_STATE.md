@@ -81,13 +81,14 @@ Gallery, Contact, ID verification, certificate verification.
 - One continuous, rank-ordered portrait grid: no category headings and no
   separate department blocks. Ordering follows `displayOrder`.
 - Every portrait shows the full name and official title directly below it.
-- Selecting a portrait opens the adjacent information panel beside the selected
-  portrait: larger portrait, name, position, programme and session, and a
-  factual line from the roster. The panel is inline, not a modal or drawer. It
-  is sticky on wide screens and stacks without losing the portrait-panel
-  relationship on small screens.
-- Selection uses `aria-pressed`, the panel is a labelled region, Escape closes
-  it and focus returns to the portrait. Closing releases the grid to full width.
+- Selecting a portrait shows a compact facts panel as the next grid item, so it
+  sits beside the selected portrait on wide screens and follows it on phones:
+  name, position, department, session, and programme or year when recorded, plus
+  a factual line from the roster. It is not a separate profile column, modal or
+  drawer.
+- Selection uses `aria-pressed` and the panel is a labelled region. Choosing
+  another portrait moves the panel; there is no open/close mode or close
+  control.
 - The structure chart and closing CTA follow the directory.
 
 ### Authentication
@@ -129,10 +130,10 @@ sample data and no session.
 | Public data | Most public pages read the API; Home, About, Topics, Learn, Contact and Leadership still mix static content |
 | Admin data | Dashboard/Members/Admins/Events/EventGallery/Finance use API modules; many modules still import `data/demo.ts` (Competitions, Elections, Payments, Projects, Quizzes, Rewards, RSVPs, Sessions, Settings, Teams, Messages, Newsletter, News, Gallery, MemberIds) |
 | LMS | Feature store is local; member learning routes are wired but not fully server-backed |
-| Leadership portraits | 13 temporary sample photographs, all flagged `samplePortrait: true`; page shows a placeholder notice |
+| Leadership portraits | 13 temporary sample photographs flagged `samplePortrait: true`, plus 3 members with no photograph who show initials. The page states this |
 | Admin notifications | `AdminLayout` passes a hardcoded `unread={4}` |
 | Theme system | Non-brand palettes (`sand`, `ocean`, `forest`, `ocean-dark`, `slate`) still exist and are reachable through appearance settings |
-| SVG distribution | Ornaments now cover every public masthead plus Home, Leadership, Auth and the member competitions hub; most other member/admin bodies still have none |
+| SVG distribution | Ornaments cover every public masthead; Home, About, Topics, Events, Projects, News, Leadership, Auth and the competitions hub carry section compositions; most member/admin bodies still have none |
 
 ---
 
@@ -214,9 +215,9 @@ Full task record: `docs/WORK_QUEUE.md` `MOTION-001`; evidence in
 10. **Line endings.** Git reports LF→CRLF normalisation warnings on several
     modified files. Cosmetic but noisy in diffs.
 11. **Graded hero photograph.** `public/images/club/devfest-group-wide-1600.jpg`
-    is heavily cyan-graded in the source file, so the Leadership hero does not
-    keep natural photographic colour. This conflicts with the approved brand
-    rule and predates `MOTION-001`.
+    was heavily cyan-graded in the source file. `LEAD-005` applied a mild
+    white-balance correction to the 800 px and 1600 px files; the owner's
+    ungraded original is still wanted (`LEAD-003`).
 12. **Minor build/runtime warnings.** Tailwind warns that
     `theme('colors.lime')` in `.kb-unread` is invalid, and React warns about the
     `fetchPriority` prop on the Leadership hero `<img>`. Neither is caused by
@@ -285,7 +286,7 @@ Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 | Digital Club Blue `#13A9E3` | Tokenised; used in org chart and ornaments; absent from surfaces |
 | White `#FFFFFF` | Dominant surface colour across public pages |
 | No other interface colours | Improved, not met: theme accents and ramps now use green/blue, but the `gold` token, hardcoded hex values and non-brand theme surfaces remain (`BRAND-001`, `THEME-001`) |
-| Natural photo colour | Not met: interface images are untinted, but the Leadership hero asset (`devfest-group-wide-1600.jpg`) is cyan-graded in the file itself |
+| Natural photo colour | Partly met: no CSS tint or grade is applied; the Leadership hero asset received a mild white-balance correction until the owner supplies the original (`LEAD-003`) |
 | Green and blue both visible | Partially met: green across actions and accents; blue in linework and the org chart, still no blue surfaces |
 
 ---
@@ -476,3 +477,31 @@ without reduced motion; nothing stays hidden after a full scroll.
 - Sign-in page is neutral instead of a solid green field.
 - Home hero highlights are a thin brand underline, not a filled block.
 - Old theme ids map onto the four current themes.
+
+---
+
+## 20. Leadership hero, roster and section SVG compositions (2026-12-12)
+
+- Leadership hero: the genuine group photograph fills a full-viewport section.
+  The floating pill stays over it. The near-black SVG ground is replaced by a
+  Digital Club Blue panel that rises from the bottom edge along a drawn curve
+  with a KIUT Green line, and it holds the headline and one sentence. The
+  panel's type is fixed dark ink in every theme. The photograph has no CSS tint
+  or grade.
+- Leadership directory: one continuous grid of 16 leaders. The separate left
+  profile area and its close button are gone. A compact facts panel now sits in
+  the grid directly after the selected portrait and moves with the selection.
+- Roster: 16 people. Radhia Abdallah is Deputy Secretary; Clerius Clerius is an
+  Event Planning Officer; Shamim Abdallah is a Coordination Officer; Abubakar
+  Sharifu is in Communication & Branding. The directory, panel and structure
+  chart read from one data file.
+- Portraits: the 13 existing sample photographs remain, flagged in data and alt
+  text. The three added members have no photograph on file and show initials.
+- Section SVG: `components/site/compositions.tsx` adds `AtlasField`,
+  `LatticeField`, `RidgeField` and `OrbitField`, all on `useSvgMotion` with
+  `data-draw` / `data-flow`. Home uses all four; About, Topics, Events, Projects
+  and News each use one or two. Each has its own shape, weight and loop speed.
+- Correctness note: §16 said the `sample-*` portraits were deleted. They are
+  still present in `public/images/leadership/` and still referenced. §16 is kept
+  for history; this section describes the current state.
+- Verification and files: see `docs/CHANGELOG.md` `LEAD-005`.

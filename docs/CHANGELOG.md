@@ -11,6 +11,62 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-12 · Freebuff · LEAD-005 — Full-screen Leadership hero, Option 6 panel, roster update and section SVG compositions
+
+- **Summary:** The Leadership hero is now a full-viewport section. The genuine
+  group photograph fills it, the floating pill stays over the photo, and the
+  headline and one sentence sit in a Digital Club Blue panel that rises from the
+  bottom edge along a drawn curve with a KIUT Green line. The near-black SVG
+  ground is gone, so the page's large graphic block is brand blue. The type on
+  that panel is fixed dark ink, because the panel is a brand surface in every
+  theme. The hero photograph keeps no CSS tint or grade; the source file's cyan
+  cast was reduced by a mild white-balance correction applied to the asset.
+- **Panel:** The separate left profile area and its `Close profile` button are
+  removed. The directory is one continuous grid, and the selected portrait is
+  followed inside that grid by a compact facts panel, so the panel sits beside
+  the portrait it belongs to (two grid columns on wide screens, full width on
+  phones). Choosing another leader moves the panel. There is no open/close mode,
+  no modal, drawer or flip.
+- **Roster:** 16 leaders. Radhia Abdallah replaces Clerius Clerius as Deputy
+  Secretary; Clerius moves to Event Planning Officers; Shamim Abdallah joins
+  Coordination Officers; Abubakar Sharifu joins Communication & Branding. The
+  directory, its panel and the structure chart all read from
+  `data/leadership.ts`, so the chart updates with the same change. The three
+  added members have no photograph on file and show their initials; no
+  unrelated face was used.
+- **SVG:** New `compositions.tsx` adds four large section fields (`AtlasField`,
+  `LatticeField`, `RidgeField`, `OrbitField`) built on the existing
+  `useSvgMotion` controller and the `data-draw` / `data-flow` system. Home uses
+  all four across its club, programme, learning and projects sections; About,
+  Topics, Events, Projects and News each use one or two. Opacity, weight and
+  speed differ per field so the compositions read as one language, not one
+  repeated graphic.
+- **Files changed:**
+  - `new-website-design/src/components/site/LeadershipHero.tsx`
+  - `new-website-design/src/components/site/LeadershipProfile.tsx`
+  - New: `new-website-design/src/components/site/compositions.tsx`
+  - `new-website-design/src/data/leadership.ts`
+  - `new-website-design/src/index.css`
+  - `new-website-design/src/pages/public/{Home,About,Topics,Events,Projects,News}.tsx`
+  - `new-website-design/public/images/club/devfest-group-wide-{800,1600}.jpg`
+  - Documentation: `docs/CHANGELOG.md`, `docs/DECISIONS.md`,
+    `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass (the only build
+  warning is the existing 500 kB chunk notice). Rendered `/leadership` at 1440,
+  768 and 390 px: hero height equals the viewport (900/1024/844 px), no
+  horizontal overflow, 16 names and titles in `displayOrder`, count label
+  `16 members`, panel opens beside the selected portrait (24 px gap at 1440,
+  same row and height), panel updates on a new selection, no close control
+  exists, and the structure chart lists all 16 names under the right positions.
+  Night theme renders the blue panel with its dark type. Reduced motion computes
+  `animation-name: none` and `stroke-dasharray: none` on the flow paths. Home,
+  About, Events and News compositions were viewed at 1440 px in both themes.
+- **Not verified:** The local API on `127.0.0.1:5051` is still down, so the
+  project and news lists render their empty and error states instead of data.
+  The corrected hero photograph was checked by eye, not measured.
+
+---
+
 ### 2026-12-11 · Freebuff · DESIGN-006 — Leadership portrait grid and adjacent information panel
 
 - **Summary:** The Leadership page now uses one continuous, rank-ordered

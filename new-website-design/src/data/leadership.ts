@@ -39,12 +39,14 @@ export type LeadershipMember = {
 }
 
 const SESSION = '2026/2027'
+const PORTRAITS = '/images/leadership'
 
 export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
+  /* Executive Committee */
   {
     id: 'chairperson',
     fullName: 'Isaya Benson Kibaso',
-    portrait: '/images/leadership/sample-isaya-benson-kibaso.jpg',
+    portrait: `${PORTRAITS}/sample-isaya-benson-kibaso.jpg`,
     samplePortrait: true,
     position: 'Chairperson',
     department: 'Executive Committee',
@@ -57,7 +59,7 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'vice-chairperson',
     fullName: 'Abdulrahim Saleh Badru',
-    portrait: '/images/leadership/sample-abdulrahim-saleh-badru.jpg',
+    portrait: `${PORTRAITS}/sample-abdulrahim-saleh-badru.jpg`,
     samplePortrait: true,
     position: 'Vice-Chairperson',
     department: 'Executive Committee',
@@ -70,7 +72,7 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'secretary',
     fullName: 'Martina Rhobi Genya',
-    portrait: '/images/leadership/sample-martina-rhobi-genya.jpg',
+    portrait: `${PORTRAITS}/sample-martina-rhobi-genya.jpg`,
     samplePortrait: true,
     position: 'Secretary',
     department: 'Executive Committee',
@@ -82,13 +84,9 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   },
   {
     id: 'deputy-secretary',
-    fullName: 'Clerius Clerius',
-    portrait: '/images/leadership/sample-clerius-clerius.jpg',
-    samplePortrait: true,
+    fullName: 'Radhia Abdallah',
     position: 'Deputy Secretary',
     department: 'Executive Committee',
-    programme: 'BCS',
-    academicYear: 'Year 3',
     displayOrder: 4,
     academicSession: SESSION,
     active: true,
@@ -96,7 +94,7 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'treasurer',
     fullName: 'Irene Nisaghurwe Fanuel',
-    portrait: '/images/leadership/sample-irene-nisaghurwe-fanuel.jpg',
+    portrait: `${PORTRAITS}/sample-irene-nisaghurwe-fanuel.jpg`,
     samplePortrait: true,
     position: 'Treasurer',
     department: 'Executive Committee',
@@ -106,10 +104,12 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
     academicSession: SESSION,
     active: true,
   },
+
+  /* Project Management */
   {
     id: 'project-manager-1',
     fullName: 'Paul Francis Wasira',
-    portrait: '/images/leadership/sample-paul-francis-wasira.jpg',
+    portrait: `${PORTRAITS}/sample-paul-francis-wasira.jpg`,
     samplePortrait: true,
     position: 'Project Manager',
     department: 'Project Management',
@@ -120,7 +120,7 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'project-manager-2',
     fullName: 'Marion Julius Kivuyo',
-    portrait: '/images/leadership/sample-marion-julius-kivuyo.jpg',
+    portrait: `${PORTRAITS}/sample-marion-julius-kivuyo.jpg`,
     samplePortrait: true,
     position: 'Project Manager',
     department: 'Project Management',
@@ -131,7 +131,7 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'project-manager-3',
     fullName: 'Gerry Gerald Mushi',
-    portrait: '/images/leadership/sample-gerry-gerald-mushi.jpg',
+    portrait: `${PORTRAITS}/sample-gerry-gerald-mushi.jpg`,
     samplePortrait: true,
     position: 'Project Manager',
     department: 'Project Management',
@@ -142,7 +142,7 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
   {
     id: 'project-manager-4',
     fullName: 'Perfect Sebastian Ninga',
-    portrait: '/images/leadership/sample-perfect-sebastian-ninga.jpg',
+    portrait: `${PORTRAITS}/sample-perfect-sebastian-ninga.jpg`,
     samplePortrait: true,
     position: 'Project Manager',
     department: 'Project Management',
@@ -150,10 +150,12 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
     academicSession: SESSION,
     active: true,
   },
+
+  /* Communication & Branding */
   {
-    id: 'communication-branding',
+    id: 'communication-branding-1',
     fullName: 'Isack Fulgensi Ibrahimu',
-    portrait: '/images/leadership/sample-isack-fulgensi-ibrahimu.jpg',
+    portrait: `${PORTRAITS}/sample-isack-fulgensi-ibrahimu.jpg`,
     samplePortrait: true,
     position: 'Communication & Branding',
     department: 'Communication & Branding',
@@ -162,20 +164,20 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
     active: true,
   },
   {
-    id: 'coordination-officer-1',
-    fullName: 'Jadin Kualifa Mpanda',
-    portrait: '/images/leadership/sample-jadin-kualifa-mpanda.jpg',
-    samplePortrait: true,
-    position: 'Coordination Officer',
-    department: 'Coordination Officers',
+    id: 'communication-branding-2',
+    fullName: 'Abubakar Sharifu',
+    position: 'Communication & Branding',
+    department: 'Communication & Branding',
     displayOrder: 11,
     academicSession: SESSION,
     active: true,
   },
+
+  /* Coordination Officers */
   {
-    id: 'coordination-officer-2',
-    fullName: 'Jabir Iddi Pande',
-    portrait: '/images/leadership/sample-jabir-iddi-pande.jpg',
+    id: 'coordination-officer-1',
+    fullName: 'Jadin Kualifa Mpanda',
+    portrait: `${PORTRAITS}/sample-jadin-kualifa-mpanda.jpg`,
     samplePortrait: true,
     position: 'Coordination Officer',
     department: 'Coordination Officers',
@@ -184,13 +186,48 @@ export const LEADERSHIP_MEMBERS: LeadershipMember[] = [
     active: true,
   },
   {
-    id: 'event-planning',
+    id: 'coordination-officer-2',
+    fullName: 'Jabir Iddi Pande',
+    portrait: `${PORTRAITS}/sample-jabir-iddi-pande.jpg`,
+    samplePortrait: true,
+    position: 'Coordination Officer',
+    department: 'Coordination Officers',
+    displayOrder: 13,
+    academicSession: SESSION,
+    active: true,
+  },
+  {
+    id: 'coordination-officer-3',
+    fullName: 'Shamim Abdallah',
+    position: 'Coordination Officer',
+    department: 'Coordination Officers',
+    displayOrder: 14,
+    academicSession: SESSION,
+    active: true,
+  },
+
+  /* Event Planning Officers */
+  {
+    id: 'event-planning-1',
     fullName: 'Charles Alfa',
-    portrait: '/images/leadership/sample-charles-alfa.jpg',
+    portrait: `${PORTRAITS}/sample-charles-alfa.jpg`,
     samplePortrait: true,
     position: 'Event Planning Officer',
     department: 'Event Planning Officers',
-    displayOrder: 13,
+    displayOrder: 15,
+    academicSession: SESSION,
+    active: true,
+  },
+  {
+    id: 'event-planning-2',
+    fullName: 'Clerius Clerius',
+    portrait: `${PORTRAITS}/sample-clerius-clerius.jpg`,
+    samplePortrait: true,
+    position: 'Event Planning Officer',
+    department: 'Event Planning Officers',
+    programme: 'BCS',
+    academicYear: 'Year 3',
+    displayOrder: 16,
     academicSession: SESSION,
     active: true,
   },
@@ -235,7 +272,7 @@ export const LEADERSHIP_SESSION = '2026/2027'
 
 /** Shown once on the page and in each profile while sample photographs are used. */
 export const SAMPLE_PORTRAIT_NOTE =
-  'Portraits are temporary sample photographs until official member photographs are supplied.'
+  'Portraits marked as samples are temporary. Members without a photograph on file show their initials.'
 
 export function membersByDepartment(department: LeadershipDepartment): LeadershipMember[] {
   return LEADERSHIP_MEMBERS.filter((member) => member.active && member.department === department).sort(

@@ -56,13 +56,17 @@ No historical decision is invented.
 - **Areas:** `AuthContext`, `lib/api.ts`, route guards, all API endpoints.
 - **Status:** Permanent.
 
-## D-005 — The Leadership roster is exactly the 13 supplied leaders
+## D-005 — The Leadership roster is exactly the supplied leaders
 
 - **Decision:** Record only the supplied names, positions, departments and
   verified academic details. Do not invent biographies, qualifications or
   responsibilities.
 - **Reason:** Accuracy about real people.
 - **Date:** Roster work committed 2026-12-09 (`861fc02`, `67160d9`, `2238cf8`).
+  Updated to 16 leaders on 2026-12-12 after the owner's personnel changes:
+  Radhia Abdallah became Deputy Secretary, Clerius Clerius moved to Event
+  Planning Officers, Shamim Abdallah joined Coordination Officers and Abubakar
+  Sharifu joined Communication & Branding.
 - **Areas:** `data/leadership.ts`, `LeadershipProfile.tsx`, `Leadership.tsx`.
 - **Status:** Permanent.
 
@@ -153,3 +157,15 @@ No historical decision is invented.
   component that hosts decorative SVG.
 - **Status:** Permanent. The legacy one-shot classes may coexist until
   `MOTION-002`, but new work must use this module.
+
+## D-014 — The Leadership panel is inline in the grid, with no close mode
+
+- **Decision:** The selected leader's facts panel is a grid item placed directly
+  after that portrait. There is no separate profile column, no modal, drawer or
+  flip, and no `Close profile` control. Choosing another portrait moves the
+  panel.
+- **Reason:** The owner rejected the separate open/close profile area and asked
+  for the original Option 6 adjacent panel, kept inside the continuous grid.
+- **Date:** 2026-12-12 (`LEAD-005`).
+- **Areas:** `LeadershipProfile.tsx`, `docs/DESIGN_SYSTEM.md`.
+- **Status:** Permanent unless the owner approves another interaction.

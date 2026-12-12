@@ -176,15 +176,16 @@ Rules:
   department sections and no independent category blocks.
 - Every portrait shows its full name and official title underneath, at all
   times, including when no profile is open.
-- Selecting a portrait opens the approved adjacent information panel beside the
-  selected portrait. It is part of the layout: not a modal, drawer, tooltip or
-  full-screen view, and not detached from the portrait.
-- The panel shows the selected portrait at a larger size with the verified
-  facts only. A green rule marks the selected grid portrait.
-- The panel updates on a new selection, closes with its own button, a second
-  press or Escape, and returns focus to the portrait. On wide screens it is
-  sticky beside the grid; on smaller screens the portrait and its facts stack
-  as one block.
+- Selecting a portrait shows a compact information panel inside the same grid,
+  directly after the selected portrait, so it sits beside that portrait on wide
+  screens and follows it on phones. It is not a separate profile column, modal,
+  drawer, tooltip or full-screen view.
+- The panel shows verified facts only: name, position, department, session and
+  record fields when the club supplied them. A green rule marks the selected
+  grid portrait.
+- There is no open/close mode and no close button. Choosing another leader moves
+  the panel to that portrait. The panel is a labelled region and its portrait
+  keeps `aria-pressed`.
 - Rectangular portraits, no card rounding, borders or shadows.
 
 ## 7. Responsive behaviour
@@ -219,7 +220,10 @@ Rules:
   speed. Pages combine different ornaments; no page repeats another page's set.
 - Large SVG blocks are compositions, not lines: several coordinated paths,
   layered filled shapes, organic silhouettes, clipping masks and a drawn
-  contour group. Start with `LeadershipArt.tsx` as the worked example.
+  contour group. `LeadershipArt.tsx` holds the Leadership page's worked
+  examples; `compositions.tsx` holds the reusable section fields
+  (`AtlasField`, `LatticeField`, `RidgeField`, `OrbitField`) used across Home and
+  the public pages.
 - A section keeps a neutral surface; the composition carries the brand colour in
   filled shapes at low opacity, plus clipped contour groups and drawn strokes.
   Text never sits on a saturated field.
@@ -339,8 +343,8 @@ This combined behaviour is the target language, not an exception.
 | SVG across all pages/sections | Partial (mastheads + Leadership sections + few) |
 | Reduced motion respected | Met in current hooks/CSS |
 | No AI people as members | Met while placeholders are labelled; replacement pending |
-| Leadership roster accuracy | Met (13 verified) |
-| Leadership hero SVG quality | Met for the section compositions; hero cut unchanged |
+| Leadership roster accuracy | Met (16 verified) |
+| Leadership hero SVG quality | Met: full-viewport photo with a blue panel edge |
 
 ## 15. Brand accents and the light/dark system
 

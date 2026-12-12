@@ -1495,25 +1495,14 @@ html[data-motion='reduced'] *::after {
    at once.
    --------------------------------------------------------------------------- */
 
-/* The hero field. KIUT Green carries the type; Digital Club Blue draws the
-   contours and the arcs. Both are the official values, not theme shades. */
+/* The hero field. The photograph fills the viewport; the type sits in the
+   Digital Club Blue panel that rises from the bottom edge. That panel is a
+   fixed brand surface in every theme, so its type is fixed dark ink rather
+   than the theme foreground ramp. */
 .lead-hero {
-  /* The dark ground under the photograph holds white type. It is a neutral,
-     not a brand field, so the photograph keeps its own colour. */
-  --lead-ground: 14 22 27;
-  background-color: rgb(var(--lead-ground));
-  color: rgb(255 255 255);
-}
-
-/* A soft lift at the foot of the photograph only, so the ground and the type
-   stay readable without flattening the image. */
-.lead-hero-scrim {
-  background: linear-gradient(
-    to top,
-    rgb(var(--lead-ground) / 0.72),
-    rgb(var(--lead-ground) / 0.28) 34%,
-    rgb(var(--lead-ground) / 0) 62%
-  );
+  --lead-panel-ink: 15 23 30;
+  --lead-panel-ink-soft: 27 36 44;
+  background-color: rgb(var(--brand-blue));
 }
 
 /* The photograph opens from its left edge and settles out of a slight scale. */
