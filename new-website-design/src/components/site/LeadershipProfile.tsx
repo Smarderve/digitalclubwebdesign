@@ -94,35 +94,35 @@ function LeadershipProfilePanel({ member }: { member: LeadershipMember }) {
       id="leadership-profile"
       role="region"
       aria-labelledby={PANEL_NAME_ID}
-      className="animate-fade-up flex h-full flex-col border-t-2 border-brand-600 bg-canvas/70 p-5 sm:p-6"
+      className="animate-fade-up flex items-start gap-5 sm:gap-6"
     >
-      <div className="flex gap-5 lg:block">
-        <div className="w-[5.5rem] shrink-0 sm:w-28 lg:w-full lg:max-w-[15rem]">
-          <LeadershipPortrait member={member} eager />
-        </div>
-
-        <div className="min-w-0 lg:mt-5">
-          <h3
-            id={PANEL_NAME_ID}
-            className="text-[clamp(1.375rem,2.2vw,1.875rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink-950"
-          >
-            {member.fullName}
-          </h3>
-          <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-600">{member.position}</p>
-        </div>
+      {/* The portrait holds the left edge; the details read beside it. This is
+          one open section, not a card: no panel background, border or padding. */}
+      <div className="w-[40%] max-w-[15rem] shrink-0 sm:w-[42%]">
+        <LeadershipPortrait member={member} eager />
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-line pt-4">
-        <Fact label="Department" value={member.department} />
-        <Fact label="Session" value={member.academicSession} />
-        <Fact label="Programme" value={member.programme} />
-        <Fact label="Year of study" value={member.academicYear} />
-      </dl>
+      <div className="min-w-0 flex-1">
+        <h3
+          id={PANEL_NAME_ID}
+          className="text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink-950"
+        >
+          {member.fullName}
+        </h3>
+        <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-600">{member.position}</p>
 
-      <p className="mt-auto pt-5 text-[0.8125rem] leading-6 text-ink-700">
-        KIUT Digital Club lists {member.fullName} as {member.position} for the{' '}
-        {member.academicSession} academic session.
-      </p>
+        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4">
+          <Fact label="Department" value={member.department} />
+          <Fact label="Session" value={member.academicSession} />
+          <Fact label="Programme" value={member.programme} />
+          <Fact label="Year of study" value={member.academicYear} />
+        </dl>
+
+        <p className="mt-5 text-[0.8125rem] leading-6 text-ink-700">
+          KIUT Digital Club lists {member.fullName} as {member.position} for the{' '}
+          {member.academicSession} academic session.
+        </p>
+      </div>
     </div>
   )
 }
@@ -170,9 +170,9 @@ export function LeadershipDirectory({ members }: { members: LeadershipMember[] }
 
         <div className="mt-5 border-t border-ink-950/25" />
 
-        <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-10">
+        <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-12 lg:gap-x-10 xl:gap-x-12">
           {/* Permanent profile, left. Sticky beside the grid on wide screens. */}
-          <div className="lg:col-span-4" data-reveal>
+          <div className="lg:col-span-5" data-reveal>
             <div className="lg:sticky lg:top-24">
               {selected ? <LeadershipProfilePanel key={selected.id} member={selected} /> : null}
             </div>
@@ -182,7 +182,7 @@ export function LeadershipDirectory({ members }: { members: LeadershipMember[] }
               reads left to right, then down. */}
           <ul
             aria-label="Leadership portraits"
-            className="grid grid-cols-2 items-start gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:col-span-8 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9"
+            className="grid grid-cols-2 items-start gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:col-span-7 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9"
           >
             {ordered.map((member, index) => {
               const isSelected = member.id === selected?.id

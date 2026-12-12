@@ -177,6 +177,10 @@ Rules:
 - The profile is always present. It opens with the first leader in roster order
   (the Chairperson) and changes only when another portrait is chosen. It has no
   close mode, no close button and it cannot be collapsed or hidden.
+- The profile is an open section, not a card: no panel background, border or
+  padding box. The portrait holds the left edge and the name, role, facts and
+  factual line sit beside it, to the right, at every width. The portrait never
+  sits above the details.
 - The right grid is one continuous, rank-ordered portrait grid: executive
   positions first, read left to right, then each team. No category headings, no
   separate department sections and no independent category blocks.

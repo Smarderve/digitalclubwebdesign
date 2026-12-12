@@ -11,6 +11,27 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-12 · Freebuff · DESIGN-008 — Leadership profile is an open section with the portrait on the left
+
+- **Summary:** The left profile was a card: tinted panel, green rule and padding,
+  with the portrait above the details. It is now one open section. The portrait
+  holds the left edge, and the name, role, department, session, programme, year
+  and factual line read beside it on the right at every width. The panel has no
+  background, border or padding box. The profile takes five of twelve columns and
+  the portrait grid takes seven.
+- **Files changed:**
+  - `new-website-design/src/components/site/LeadershipProfile.tsx`
+  - Documentation: `docs/CHANGELOG.md`, `docs/DESIGN_SYSTEM.md`,
+    `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass. Rendered
+  `/leadership` at 1440×1000 and 390×844: the portrait sits left of the details,
+  there is no card background or padding, no horizontal overflow, the profile
+  stays beside the grid on load, and choosing Paul Francis Wasira changes the
+  profile name and facts in place.
+- **Not verified:** The night theme was not viewed for this section.
+
+---
+
 ### 2026-12-12 · Freebuff · SVG-001 — Line-and-object hero art on every public page
 
 - **Summary:** The previous section SVG used large filled fields. Those fields

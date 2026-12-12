@@ -81,9 +81,10 @@ Gallery, Contact, ID verification, certificate verification.
 - Two areas: a permanent profile column on the left and one continuous,
   rank-ordered portrait grid on the right. On phones the profile sits above the
   grid. No category headings and no separate department blocks.
-- The profile opens with the Chairperson and changes when another portrait is
-  chosen. It shows the portrait, name, position, department, session, and
-  programme or year when recorded, plus a factual line from the roster. It is
+- The profile is an open section, not a card: no panel background, border or
+  padding. It opens with the Chairperson and changes when another portrait is
+  chosen. The portrait holds the left edge and the name, position, department,
+  session, programme or year and factual line sit beside it on the right. It is
   sticky beside the grid on wide screens and cannot be closed or collapsed.
 - Every portrait shows the full name and official title directly below it. A
   green rule marks the portrait shown in the profile. Selection uses
