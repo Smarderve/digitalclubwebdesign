@@ -11,6 +11,36 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-12 · Freebuff · DESIGN-007 — Leadership uses the reference layout: permanent profile on the left, role-ordered grid on the right
+
+- **Summary:** The Meet the team section now has two areas, as the owner's
+  reference shows. The left area is a permanent profile column: the selected
+  leader's portrait, name, position, department, session, programme and year, and
+  one factual line from the roster. It shows the Chairperson on load and changes
+  when another portrait is chosen. It has no close mode, no close button and no
+  collapse control. The right area is one continuous portrait grid in roster
+  order, so each executive position reads first, left to right, and each team
+  follows. The profile is sticky beside the grid on wide screens and sits above
+  the grid on phones. The green rule still marks the portrait shown in the
+  profile.
+- **Supersedes:** The inline panel of `LEAD-005` / `D-014`, which placed the
+  facts panel after the selected portrait inside one grid.
+- **Files changed:**
+  - `new-website-design/src/components/site/LeadershipProfile.tsx`
+  - Documentation: `docs/CHANGELOG.md`, `docs/DECISIONS.md` (D-015),
+    `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass. Rendered
+  `/leadership` at 1440, 768 and 390 px: no horizontal overflow, the profile
+  shows Isaya Benson Kibaso on load, choosing Paul Francis Wasira changes the
+  profile name and facts in place, no close or collapse control exists, the
+  profile stays at the top of the viewport while the grid scrolls (sticky at
+  1440), and the grid keeps roster order left to right. Portraits remain sample
+  images, as before.
+- **Not verified:** The local API on `127.0.0.1:5051` is still down; this section
+  reads local roster data and is not affected.
+
+---
+
 ### 2026-12-12 · Freebuff · BRAND-003 — Rebuild the club giraffe mark without a crop
 
 - **Summary:** The raster club mark was a tight crop: the horns touched the top

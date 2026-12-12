@@ -78,17 +78,16 @@ member profiles, Elections + detail, News + detail, Events + detail + RSVP,
 Gallery, Contact, ID verification, certificate verification.
 
 ### Leadership directory
-- One continuous, rank-ordered portrait grid: no category headings and no
-  separate department blocks. Ordering follows `displayOrder`.
-- Every portrait shows the full name and official title directly below it.
-- Selecting a portrait shows a compact facts panel as the next grid item, so it
-  sits beside the selected portrait on wide screens and follows it on phones:
-  name, position, department, session, and programme or year when recorded, plus
-  a factual line from the roster. It is not a separate profile column, modal or
-  drawer.
-- Selection uses `aria-pressed` and the panel is a labelled region. Choosing
-  another portrait moves the panel; there is no open/close mode or close
-  control.
+- Two areas: a permanent profile column on the left and one continuous,
+  rank-ordered portrait grid on the right. On phones the profile sits above the
+  grid. No category headings and no separate department blocks.
+- The profile opens with the Chairperson and changes when another portrait is
+  chosen. It shows the portrait, name, position, department, session, and
+  programme or year when recorded, plus a factual line from the roster. It is
+  sticky beside the grid on wide screens and cannot be closed or collapsed.
+- Every portrait shows the full name and official title directly below it. A
+  green rule marks the portrait shown in the profile. Selection uses
+  `aria-pressed`; the profile is a labelled region.
 - The structure chart and closing CTA follow the directory.
 
 ### Authentication
@@ -488,9 +487,10 @@ without reduced motion; nothing stays hidden after a full scroll.
   with a KIUT Green line, and it holds the headline and one sentence. The
   panel's type is fixed dark ink in every theme. The photograph has no CSS tint
   or grade.
-- Leadership directory: one continuous grid of 16 leaders. The separate left
-  profile area and its close button are gone. A compact facts panel now sits in
-  the grid directly after the selected portrait and moves with the selection.
+- Leadership directory: 16 leaders. A permanent profile column sits on the
+  left with the Chairperson shown on load, and the portrait grid fills the right
+  in roster order. Choosing a portrait changes the profile in place. The profile
+  has no close or collapse control. See `DESIGN-007` in `docs/CHANGELOG.md`.
 - Roster: 16 people. Radhia Abdallah is Deputy Secretary; Clerius Clerius is an
   Event Planning Officer; Shamim Abdallah is a Coordination Officer; Abubakar
   Sharifu is in Communication & Branding. The directory, panel and structure

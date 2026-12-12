@@ -168,4 +168,21 @@ No historical decision is invented.
   for the original Option 6 adjacent panel, kept inside the continuous grid.
 - **Date:** 2026-12-12 (`LEAD-005`).
 - **Areas:** `LeadershipProfile.tsx`, `docs/DESIGN_SYSTEM.md`.
-- **Status:** Permanent unless the owner approves another interaction.
+- **Status:** Superseded by D-015, after the owner asked for the reference
+  layout: a permanent profile column on the left and the grid on the right.
+
+## D-015 — Leadership keeps a permanent left profile beside the right grid
+
+- **Decision:** The Leadership directory uses two areas. The left area is a
+  permanent profile column: portrait, name, position and the supplied facts for
+  the selected leader. It shows the Chairperson on load and changes when another
+  portrait is chosen. It is sticky beside the grid on wide screens, sits above
+  the grid on phones, and has no close, collapse or hide control. The right area
+  is one continuous portrait grid in roster order, so each role level reads left
+  to right, then down.
+- **Reason:** The owner supplied a reference and asked for the details on the
+  left, always visible, and the leaders in a role-ordered grid on the right. This
+  replaces the inline panel of D-014.
+- **Date:** 2026-12-12 (`DESIGN-007`).
+- **Areas:** `LeadershipProfile.tsx`, `docs/DESIGN_SYSTEM.md`.
+- **Status:** Current. Change only with the owner's approval.

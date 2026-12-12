@@ -172,20 +172,21 @@ Rules:
 
 ### Leadership directory
 
-- One continuous, rank-ordered portrait grid. No category headings, no separate
-  department sections and no independent category blocks.
+- Two areas. On wide screens the profile is a permanent column on the left and
+  the portrait grid is on the right. On phones the profile sits above the grid.
+- The profile is always present. It opens with the first leader in roster order
+  (the Chairperson) and changes only when another portrait is chosen. It has no
+  close mode, no close button and it cannot be collapsed or hidden.
+- The right grid is one continuous, rank-ordered portrait grid: executive
+  positions first, read left to right, then each team. No category headings, no
+  separate department sections and no independent category blocks.
 - Every portrait shows its full name and official title underneath, at all
-  times, including when no profile is open.
-- Selecting a portrait shows a compact information panel inside the same grid,
-  directly after the selected portrait, so it sits beside that portrait on wide
-  screens and follows it on phones. It is not a separate profile column, modal,
-  drawer, tooltip or full-screen view.
-- The panel shows verified facts only: name, position, department, session and
-  record fields when the club supplied them. A green rule marks the selected
-  grid portrait.
-- There is no open/close mode and no close button. Choosing another leader moves
-  the panel to that portrait. The panel is a labelled region and its portrait
-  keeps `aria-pressed`.
+  times. A green rule marks the portrait shown in the profile.
+- The profile shows verified facts only: portrait, name, position, department,
+  session and record fields when the club supplied them, plus a factual line
+  from the roster. No biography is written.
+- The profile is a labelled region and the chosen portrait keeps `aria-pressed`.
+  The profile is sticky beside the grid on wide screens.
 - Rectangular portraits, no card rounding, borders or shadows.
 
 ## 7. Responsive behaviour

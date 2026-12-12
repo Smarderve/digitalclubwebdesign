@@ -1,24 +1,21 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { cn } from '../../lib/utils'
 import { SAMPLE_PORTRAIT_NOTE, type LeadershipMember } from '../../data/leadership'
 
 /* ---------------------------------------------------------------------------
    Leadership directory.
 
-   One continuous portrait grid, ordered by the roster. Every portrait keeps its
-   full name and title underneath, whether or not a portrait is selected.
+   Two areas, as the approved reference shows. The left area is the permanent
+   profile: the selected leader's portrait, name, role and the facts the club
+   supplied. It is present on load, it is not collapsible, and it has no close
+   control. The right area is one continuous portrait grid in roster order, so
+   the executive positions read first, left to right, followed by each team.
+   Selecting a portrait changes the left profile in place.
 
-   Selecting a portrait opens the approved adjacent information panel: a compact
-   facts block that sits in the grid directly after the selected portrait, beside
-   it on wide screens. It is part of the layout, not a separate profile column,
-   modal, drawer or overlay. Choosing another leader moves the panel to that
-   portrait. There is no open/close mode and no close button.
-
-   The panel shows only facts the club supplied. No biography, qualification or
-   responsibility is written here.
+   The profile shows only facts the club supplied. No biography, qualification
+   or responsibility is written here.
    --------------------------------------------------------------------------- */
 
-const PANEL_ID = 'leadership-profile'
 const PANEL_NAME_ID = 'leadership-profile-name'
 
 function initials(fullName: string) {
@@ -88,14 +85,57 @@ function Fact({ label, value }: { label: string; value?: string }) {
 }
 
 /**
- * The directory: a header and one continuous grid. The selected portrait is
- * followed by its information panel, in the same grid, so the panel is always
- * beside the portrait it belongs to instead of standing on its own.
+ * The permanent profile. It stays on the left on wide screens and above the
+ * grid on phones. It never collapses and it has no close control.
+ */
+function LeadershipProfilePanel({ member }: { member: LeadershipMember }) {
+  return (
+    <div
+      id="leadership-profile"
+      role="region"
+      aria-labelledby={PANEL_NAME_ID}
+      className="animate-fade-up flex h-full flex-col border-t-2 border-brand-600 bg-canvas/70 p-5 sm:p-6"
+    >
+      <div className="flex gap-5 lg:block">
+        <div className="w-[5.5rem] shrink-0 sm:w-28 lg:w-full lg:max-w-[15rem]">
+          <LeadershipPortrait member={member} eager />
+        </div>
+
+        <div className="min-w-0 lg:mt-5">
+          <h3
+            id={PANEL_NAME_ID}
+            className="text-[clamp(1.375rem,2.2vw,1.875rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink-950"
+          >
+            {member.fullName}
+          </h3>
+          <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-600">{member.position}</p>
+        </div>
+      </div>
+
+      <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-line pt-4">
+        <Fact label="Department" value={member.department} />
+        <Fact label="Session" value={member.academicSession} />
+        <Fact label="Programme" value={member.programme} />
+        <Fact label="Year of study" value={member.academicYear} />
+      </dl>
+
+      <p className="mt-auto pt-5 text-[0.8125rem] leading-6 text-ink-700">
+        KIUT Digital Club lists {member.fullName} as {member.position} for the{' '}
+        {member.academicSession} academic session.
+      </p>
+    </div>
+  )
+}
+
+/**
+ * The directory: header, the permanent profile on the left and the portrait
+ * grid in roster order on the right.
  */
 export function LeadershipDirectory({ members }: { members: LeadershipMember[] }) {
   const ordered = [...members].filter((member) => member.active).sort((a, b) => a.displayOrder - b.displayOrder)
 
   const [selectedId, setSelectedId] = useState<string | null>(ordered[0]?.id ?? null)
+  const selected = ordered.find((member) => member.id === selectedId) ?? ordered[0]
 
   return (
     <section aria-labelledby="leadership-directory-title" className="section relative bg-surface" id="directory">
@@ -130,22 +170,36 @@ export function LeadershipDirectory({ members }: { members: LeadershipMember[] }
 
         <div className="mt-5 border-t border-ink-950/25" />
 
-        <ul
-          aria-label="Leadership portraits"
-          className="mt-8 grid grid-cols-2 items-start gap-x-4 gap-y-8 sm:mt-10 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10"
-        >
-          {ordered.map((member, index) => {
-            const isSelected = member.id === selectedId
-            return (
-              <Fragment key={member.id}>
-                <li className="min-w-0" data-reveal style={{ transitionDelay: `${Math.min(index, 5) * 60}ms` }}>
+        <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-10">
+          {/* Permanent profile, left. Sticky beside the grid on wide screens. */}
+          <div className="lg:col-span-4" data-reveal>
+            <div className="lg:sticky lg:top-24">
+              {selected ? <LeadershipProfilePanel key={selected.id} member={selected} /> : null}
+            </div>
+          </div>
+
+          {/* Portrait grid, right. Roster order puts each role level first and
+              reads left to right, then down. */}
+          <ul
+            aria-label="Leadership portraits"
+            className="grid grid-cols-2 items-start gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:col-span-8 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9"
+          >
+            {ordered.map((member, index) => {
+              const isSelected = member.id === selected?.id
+              return (
+                <li
+                  key={member.id}
+                  className="min-w-0"
+                  data-reveal
+                  style={{ transitionDelay: `${Math.min(index, 5) * 60}ms` }}
+                >
                   <button
                     type="button"
                     onClick={() => setSelectedId(member.id)}
                     aria-pressed={isSelected}
-                    aria-controls={isSelected ? PANEL_ID : undefined}
+                    aria-controls="leadership-profile"
                     aria-label={`${member.fullName}, ${member.position}${
-                      isSelected ? '. Selected.' : '. Show details.'
+                      isSelected ? '. Shown in the profile.' : '. Show details.'
                     }`}
                     className="group block w-full text-left"
                   >
@@ -161,41 +215,10 @@ export function LeadershipDirectory({ members }: { members: LeadershipMember[] }
                     <span className="mt-0.5 block text-[0.75rem] leading-5 text-ink-500">{member.position}</span>
                   </button>
                 </li>
-
-                {isSelected ? (
-                  <li className="col-span-2 min-w-0 self-stretch">
-                    <div
-                      id={PANEL_ID}
-                      role="region"
-                      aria-labelledby={PANEL_NAME_ID}
-                      className="animate-fade-up flex h-full flex-col border-t-2 border-brand-600 bg-canvas/70 p-5 sm:p-6"
-                    >
-                      <h3
-                        id={PANEL_NAME_ID}
-                        className="text-[clamp(1.25rem,1.9vw,1.625rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-ink-950"
-                      >
-                        {member.fullName}
-                      </h3>
-                      <p className="mt-1 text-[0.8125rem] leading-6 text-ink-600">{member.position}</p>
-
-                      <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-line pt-4">
-                        <Fact label="Department" value={member.department} />
-                        <Fact label="Session" value={member.academicSession} />
-                        <Fact label="Programme" value={member.programme} />
-                        <Fact label="Year of study" value={member.academicYear} />
-                      </dl>
-
-                      <p className="mt-auto pt-5 text-[0.8125rem] leading-6 text-ink-700">
-                        KIUT Digital Club lists {member.fullName} as {member.position} for the{' '}
-                        {member.academicSession} academic session.
-                      </p>
-                    </div>
-                  </li>
-                ) : null}
-              </Fragment>
-            )
-          })}
-        </ul>
+              )
+            })}
+          </ul>
+        </div>
       </div>
     </section>
   )
