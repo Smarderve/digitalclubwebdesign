@@ -11,6 +11,28 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-12 · Freebuff · BRAND-003 — Rebuild the club giraffe mark without a crop
+
+- **Summary:** The raster club mark was a tight crop: the horns touched the top
+  edge and the hooves touched the bottom edge. The mark, its 512 and 192 px
+  copies, the 180 px touch icon and both favicons are rebuilt from the full
+  green giraffe artwork, centred with clear space, on a transparent ground.
+  The Community section of the Leadership page now places the mark inside the
+  SVG ring pair, on the ring centre, instead of positioning it with CSS. It
+  therefore scales and stays aligned with the rings.
+- **Files changed:**
+  - `new-website-design/public/brand/kiut-giraffe-mark.png`
+  - `new-website-design/public/brand/kiut-giraffe-{192,512}.png`
+  - `new-website-design/public/brand/apple-touch-icon.png`
+  - `new-website-design/public/brand/favicon-{32,96}.png`
+  - `new-website-design/src/components/site/LeadershipArt.tsx`
+- **Verification:** The rebuilt 512 px mark and favicon were viewed: the horns,
+  ears, leaf and all four legs are inside the frame. `/leadership` was rendered
+  at 1440 px and the Community mark sits on the ring centre with the full
+  giraffe visible. `npm run typecheck` and `npm run build` pass.
+
+---
+
 ### 2026-12-12 · Freebuff · LEAD-005 — Full-screen Leadership hero, Option 6 panel, roster update and section SVG compositions
 
 - **Summary:** The Leadership hero is now a full-viewport section. The genuine

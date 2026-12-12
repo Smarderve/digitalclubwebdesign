@@ -132,17 +132,18 @@ export function CommunityArt() {
         />
         <circle cx="1150" cy="292" r="7" fill={GREEN} />
         <circle cx="1150" cy="146" r="4" fill={BLUE} />
-      </svg>
 
-      {/* The club mark inside the ring pair, on large screens only. */}
-      <img
-        src="/brand/kiut-giraffe-mark.png"
-        alt=""
-        width={160}
-        height={160}
-        loading="lazy"
-        className="absolute right-[14%] top-[52%] hidden h-24 w-24 -translate-y-1/2 object-contain lg:block xl:h-28 xl:w-28"
-      />
+        {/* The club mark sits on the ring centre, so it scales with the composition. */}
+        <image
+          href="/brand/kiut-giraffe-mark.png"
+          x="1062"
+          y="204"
+          width="176"
+          height="176"
+          preserveAspectRatio="xMidYMid meet"
+          className="hidden lg:inline"
+        />
+      </svg>
     </div>
   )
 }
