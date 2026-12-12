@@ -5,7 +5,7 @@ import { Badge } from '../../components/ui/badge'
 import { Card, CardBody, CardHeader } from '../../components/ui/card'
 import { CertificateDemoNote, formatDate } from '../../features/lms/components'
 import { useLms } from '../../features/lms/store'
-import { CompassArc } from '../../components/site/ornaments'
+import { IntroArt } from '../../components/site/heroArt'
 
 /**
  * Public certificate verification. It reads the same demo records as the
@@ -36,8 +36,8 @@ export function VerifyCertificate() {
       </header>
 
       <main className="relative isolate mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <CompassArc className="right-0 top-0 hidden h-[240px] w-[240px] opacity-35 sm:block" tone="blue" speed={26} />
-        <div className="relative mb-6">
+        <IntroArt variant="compass" />
+        <div className="relative z-10 mb-6">
           <h1 className="text-[1.5rem] font-semibold tracking-[-0.01em] text-ink-950">Verify a certificate</h1>
           <p className="mt-1 text-[0.8125rem] leading-6 text-ink-500">
             Enter a certificate ID or verification code. This page checks the demonstration records stored in this browser;
@@ -45,7 +45,7 @@ export function VerifyCertificate() {
           </p>
         </div>
 
-        <Card>
+        <Card className="relative z-10">
           <CardBody>
             <label htmlFor="verification-code" className="text-[0.75rem] font-medium text-ink-700">
               Certificate ID or verification code
@@ -76,7 +76,7 @@ export function VerifyCertificate() {
 
         {normalised ? (
           certificate ? (
-            <Card className="mt-5">
+            <Card className="relative z-10 mt-5">
               <CardHeader
                 title="Certificate found"
                 description="Demonstration record — not a real qualification."
@@ -129,7 +129,7 @@ export function VerifyCertificate() {
               </CardBody>
             </Card>
           ) : (
-            <Card className="mt-5">
+            <Card className="relative z-10 mt-5">
               <CardBody className="flex items-start gap-3">
                 <Search className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" aria-hidden />
                 <div>

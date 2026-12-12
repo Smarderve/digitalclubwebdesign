@@ -200,3 +200,15 @@ No historical decision is invented.
 - **Date:** 2026-12-12 (`LEAD-007`).
 - **Areas:** `LeadershipHero.tsx`, `docs/DESIGN_SYSTEM.md`.
 - **Status:** Current. Change only with the owner's approval.
+
+## D-017 — Hero SVG is lines and individual objects, never a filled block
+
+- **Decision:** Every public hero carries a composition of lines and individual
+  objects from `components/site/heroArt.tsx`. Large filled SVG shapes and
+  full-section decorative fields are not used. Lower sections may use small
+  line groups (`SectionLines`), rails and existing ornaments.
+- **Reason:** The owner rejected the previous large blocks and incomplete
+  coverage, and asked for integrated lines and objects in every public hero.
+- **Date:** 2026-12-12 (`SVG-001`).
+- **Areas:** `heroArt.tsx`, every public hero, `docs/DESIGN_SYSTEM.md`.
+- **Status:** Current. Change only with the owner's approval.

@@ -834,9 +834,25 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     animation-direction: reverse;
   }
 
+  /* One small group in a hero composition drifts without leaving its place. */
+  .art-float {
+    animation: art-float 10s ease-in-out infinite;
+  }
+
   .motion[data-paused] [data-flow],
-  .motion[data-paused] .motion-spin {
+  .motion[data-paused] .motion-spin,
+  .motion[data-paused] .art-float {
     animation-play-state: paused;
+  }
+
+  @keyframes art-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -9px, 0);
+    }
   }
 
   @keyframes motion-flow {
@@ -860,7 +876,8 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
       animation: none !important;
       opacity: 0.45;
     }
-    .motion-spin {
+    .motion-spin,
+    .art-float {
       animation: none !important;
     }
   }
@@ -876,7 +893,8 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     opacity: 0.45;
   }
 
-  html[data-motion='reduced'] .motion-spin {
+  html[data-motion='reduced'] .motion-spin,
+  html[data-motion='reduced'] .art-float {
     animation: none !important;
   }
 

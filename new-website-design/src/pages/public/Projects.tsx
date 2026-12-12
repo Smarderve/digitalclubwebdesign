@@ -3,7 +3,7 @@ import { FolderGit2, Search, SlidersHorizontal } from '../../components/ui/icons
 import { JoinBand, LinkArrow } from '../../components/site/primitives'
 import { ProjectsMasthead } from '../../components/site/mastheads'
 import { FrameGrid } from '../../components/site/ornaments'
-import { LatticeField } from '../../components/site/compositions'
+import { SectionLines } from '../../components/site/heroArt'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { Button } from '../../components/ui/button'
 import { Input, Select } from '../../components/ui/field'
@@ -52,8 +52,8 @@ export function Projects() {
 
       {featured ? (
         <section className="section relative isolate overflow-hidden border-b border-line">
-          <LatticeField className="-right-40 top-0 h-[560px] w-[700px] opacity-70" speed={24} />
-          <div className="container-editorial relative">
+          <SectionLines variant="rail" className="inset-x-0 top-0 h-[160px] opacity-70" />
+          <div className="container-editorial relative z-10">
             <div data-reveal-group className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
               <div>
                 <h2 className="mt-3 text-display-md text-ink-950">A project record, not a screenshot.</h2>

@@ -229,19 +229,30 @@ Rules:
 - SVG must be `aria-hidden` unless it carries meaning; meaningful diagrams need
   a text alternative.
 - On a saturated green or blue field, linework takes the white tone; brand-green
-  strokes on a green field are invisible.
+  strokes on a green field need more weight, or blue beside them.
 - Ornaments are shared components in `src/components/site/ornaments.tsx`, each
   with a drawing path (`data-draw`), a travelling dash (`data-flow`) and its own
   speed. Pages combine different ornaments; no page repeats another page's set.
-- Large SVG blocks are compositions, not lines: several coordinated paths,
-  layered filled shapes, organic silhouettes, clipping masks and a drawn
-  contour group. `LeadershipArt.tsx` holds the Leadership page's worked
-  examples; `compositions.tsx` holds the reusable section fields
-  (`AtlasField`, `LatticeField`, `RidgeField`, `OrbitField`) used across Home and
-  the public pages.
-- A section keeps a neutral surface; the composition carries the brand colour in
-  filled shapes at low opacity, plus clipped contour groups and drawn strokes.
-  Text never sits on a saturated field.
+- Hero art is lines and individual objects, not a filled background block. The
+  vocabulary is flowing curves, straight guides, brackets, nodes, small rings
+  and measured ticks. Do not fill a hero or a section with a large SVG shape.
+- `components/site/heroArt.tsx` holds one composition per public hero
+  (`HomeHeroArt`, `AboutHeroArt`, `LeadershipHeroArt`, `ProjectsHeroArt`,
+  `TopicsHeroArt`, `LearnHeroArt`, `MembersHeroArt`, `EventsHeroArt`,
+  `NewsHeroArt`, `GalleryHeroArt`, `ContactHeroArt`, `ElectionsHeroArt`,
+  `DirectoryHeroArt`, and `IntroArt` for record pages). `SectionLines` holds the
+  quiet line groups used inside lower sections.
+- Every composition uses `useSvgMotion` and the shared `data-draw` /
+  `data-flow` / `motion-spin` / `art-float` model. A composition carries at
+  least one drawn line, one travelling line and one small object, with its own
+  speed and colour balance.
+- Place art inside the hero box and size it to the hero. Lines may end at the
+  box edge only when the exit reads as designed; a curve must not stop because
+  a parent happens to clip it. No horizontal page overflow.
+- On the photograph hero, white under-strokes keep brand lines legible. On a
+  saturated green or blue field, use the white tone for linework.
+- On narrow screens, hide groups that would distort into large ellipses (large
+  rings and orbit groups). Keep the rails, guides and short lines.
 - Do not use blobs, generic abstract squiggles, floating icons, or kindergarten
   illustration. An organic silhouette must belong to the content of its section.
 

@@ -4,7 +4,7 @@ import { CalendarX2, ClipboardCheck, MailCheck, MapPin, ShieldCheck } from '../.
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { EventsMasthead } from '../../components/site/mastheads'
 import { StageTrack, WaveLines } from '../../components/site/ornaments'
-import { RidgeField } from '../../components/site/compositions'
+import { SectionLines } from '../../components/site/heroArt'
 import { ButtonLink } from '../../components/ui/button'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'
@@ -49,9 +49,9 @@ export function Events() {
       <EventsMasthead />
 
       <section className="section band-green relative isolate overflow-hidden" id="calendar">
-        <RidgeField className="inset-x-0 bottom-0 h-[300px] w-full opacity-90" speed={30} />
-        <WaveLines className="right-0 top-0 h-[180px] w-[520px] opacity-25 sm:top-4 sm:h-[240px] sm:w-[840px] sm:opacity-50" speed={26} />
-        <div className="container-editorial relative">
+        <SectionLines variant="arc" className="inset-x-0 bottom-0 h-[200px] w-full opacity-70" />
+        <WaveLines className="right-0 top-0 h-[150px] w-[420px] opacity-30 sm:top-4 sm:h-[200px] sm:w-[640px] sm:opacity-45" speed={26} />
+        <div className="container-editorial relative z-10">
           <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
             <div>
               <h2 className="mt-2 text-display-md text-ink-950">What's on</h2>

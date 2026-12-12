@@ -498,10 +498,14 @@ without reduced motion; nothing stays hidden after a full scroll.
   chart read from one data file.
 - Portraits: the 13 existing sample photographs remain, flagged in data and alt
   text. The three added members have no photograph on file and show initials.
-- Section SVG: `components/site/compositions.tsx` adds `AtlasField`,
-  `LatticeField`, `RidgeField` and `OrbitField`, all on `useSvgMotion` with
-  `data-draw` / `data-flow`. Home uses all four; About, Topics, Events, Projects
-  and News each use one or two. Each has its own shape, weight and loop speed.
+- Hero SVG: `components/site/heroArt.tsx` gives every public hero its own
+  line-and-object composition on `useSvgMotion`: Home, About, Leadership,
+  Projects, Topics, Learn, Members, Events, News, Gallery, Contact, Elections,
+  the student/alumni directory, and one `IntroArt` for record pages. Each uses
+  `data-draw`, `data-flow`, a small floating group and, where it suits, a slow
+  ring. The large filled `compositions.tsx` fields are removed; lower sections
+  use `SectionLines` line groups instead. See `SVG-001` in
+  `docs/CHANGELOG.md`.
 - Correctness note: §16 said the `sample-*` portraits were deleted. They are
   still present in `public/images/leadership/` and still referenced. §16 is kept
   for history; this section describes the current state.

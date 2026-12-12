@@ -11,6 +11,61 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-12 · Freebuff · SVG-001 — Line-and-object hero art on every public page
+
+- **Summary:** The previous section SVG used large filled fields. Those fields
+  are removed. Each public hero now has its own composition of flowing curves,
+  guides, brackets, nodes, rings and ticks, built from
+  `components/site/heroArt.tsx` on the shared `useSvgMotion` controller. The art
+  sits around the hero content, not behind a filled shape. Lower sections use
+  small `SectionLines` groups, plus the existing rails and ornaments.
+- **Public pages found:** `/`, `/about`, `/leadership`, `/projects`, `/topics`,
+  `/learn`, `/members`, `/students`, `/alumni`, `/elections`, `/news`, `/events`,
+  `/gallery`, `/contact`, `/verify-id`, `/verify-certificate`, plus record routes
+  `/members/:username`, `/elections/:id`, `/news/:id`, `/events/:id`,
+  `/events/:id/rsvp`, `/verify-id/:memberId`, `/verify-certificate/:id`, and
+  `/auth/*`.
+- **Hero art added:** Home (weave of green and blue curves, ring pair, brackets),
+  About (origin arc, step ticks, rings), Leadership (haloed arc and orbit over
+  the photograph), Projects (blueprint brackets, measured guide), Topics (branch
+  tree with terminal nodes), Learn (open-page arcs, ruled lines, ring), Members
+  (constellation and connectors), Students/Alumni/Members hub (roster rail and
+  orbit), Events (date orbit, day ticks, calendar outline), News (bulletin rules,
+  marker, broadcast arcs), Gallery (frame trail and rail), Contact (signal line,
+  ring pair, measured ticks), Elections (ballot path and check box). Record pages
+  use `IntroArt` (wave or compass) with a header rule, node and ring.
+- **Animation:** every composition carries several `data-draw` paths, at least
+  one `data-flow` travelling line at its own speed, one `art-float` group, and
+  `motion-spin` where a ring is the subject. Off-screen loops pause and reduced
+  motion shows the finished state.
+- **Cropping and positioning:** all art is placed inside the hero box and sized
+  to it. Oversized rings and orbits are hidden below `sm` so they cannot distort
+  into large ellipses. No page has horizontal overflow. The old negative offsets
+  (`-right-32`, `-left-40`, and similar) are gone.
+- **Files changed:**
+  - New: `new-website-design/src/components/site/heroArt.tsx`
+  - Removed: `new-website-design/src/components/site/compositions.tsx`
+  - `new-website-design/src/components/site/{mastheads,HomeHero,LeadershipHero}.tsx`
+  - `new-website-design/src/pages/public/{Home,About,Topics,Events,Projects,News,EventDetail,EventRsvp,Elections,MemberProfile,VerifyId}.tsx`
+  - `new-website-design/src/pages/lms/VerifyCertificate.tsx`
+  - `new-website-design/src/index.css`
+  - Documentation: `docs/CHANGELOG.md`, `docs/DECISIONS.md` (D-017),
+    `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass. Sixteen public
+  routes were rendered at 1440×900 and 390×844: each has drawn and travelling
+  hero lines, no horizontal overflow, and the art stays inside its hero. Home,
+  About, Leadership, Projects, Topics, Learn, Members, Students, Alumni,
+  Elections, News, Events, Gallery, Contact, Verify ID and Verify Certificate
+  were viewed at desktop; mobile was viewed for Home, About, Leadership, Learn,
+  Members, Students, Events, Gallery and Contact.
+- **Not verified:** The local API on `127.0.0.1:5051` is down. The record routes
+  `/news/:id`, `/events/:id`, `/events/:id/rsvp`, `/elections/:id`,
+  `/members/:username` and `/verify-id/:memberId` show their not-found or empty
+  state, so their `IntroArt` was not visually checked in place. The auth pages
+  keep their existing `BrandOrbit` and were not changed.
+
+---
+
 ### 2026-12-12 · Freebuff · LEAD-007 — Smaller, layered brand-blue shelf on the Leadership hero
 
 - **Summary:** The hero used one large, flat blue panel with a shallow curve.

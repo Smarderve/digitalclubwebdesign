@@ -3,7 +3,8 @@ import { ArrowLeft, CalendarCheck, CheckCircle2, FileCheck2, ShieldCheck, Vote }
 
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { ElectionsMasthead } from '../../components/site/mastheads'
-import { CompassArc, StageTrack } from '../../components/site/ornaments'
+import { StageTrack } from '../../components/site/ornaments'
+import { IntroArt } from '../../components/site/heroArt'
 import { Alert, Badge, EmptyState, StatusText } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
@@ -134,8 +135,8 @@ export function ElectionDetail() {
 
   return (
     <div className="relative isolate overflow-hidden bg-canvas/40">
-      <CompassArc className="right-0 top-4 hidden h-[280px] w-[280px] opacity-40 lg:block" tone="blue" speed={24} />
-      <div className="container-editorial relative py-8 lg:py-10">
+      <IntroArt variant="compass" />
+      <div className="container-editorial relative z-10 py-8 lg:py-10">
         <Link to="/elections" className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-500 hover:text-brand-800">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           All elections

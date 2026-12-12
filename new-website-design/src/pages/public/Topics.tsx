@@ -3,7 +3,7 @@ import { LEARNING_PATHS, SKILL_CATEGORIES } from '../../data/site'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { TopicsMasthead } from '../../components/site/mastheads'
 import { StageTrack } from '../../components/site/ornaments'
-import { AtlasField } from '../../components/site/compositions'
+import { SectionLines } from '../../components/site/heroArt'
 import { Alert } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
@@ -18,9 +18,9 @@ export function Topics() {
       <TopicsMasthead />
 
       <section className="section relative isolate overflow-hidden border-b border-line" data-reveal>
-        <AtlasField className="-left-40 -top-10 h-[460px] w-[640px] opacity-70" speed={30} />
+        <SectionLines variant="weave" className="inset-x-0 top-0 h-[200px] opacity-70" />
         <StageTrack className="bottom-0 left-0 h-24 w-full opacity-35" speed={25} />
-        <div className="container-editorial relative">
+        <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="Technology stack"
             title="Comprehensive coverage of modern technologies"

@@ -7,7 +7,7 @@ import { Button, ButtonLink } from '../../components/ui/button'
 import { Field, Input } from '../../components/ui/field'
 import { Turnstile } from '../../components/auth/Turnstile'
 import { PageNotFoundInline } from '../../components/site/primitives'
-import { CompassArc } from '../../components/site/ornaments'
+import { IntroArt } from '../../components/site/heroArt'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
 import { ApiError } from '../../lib/api'
@@ -98,8 +98,8 @@ export function EventRsvp() {
 
   return (
     <div className="relative isolate overflow-hidden bg-canvas/50">
-      <CompassArc className="right-0 top-6 hidden h-[300px] w-[300px] opacity-40 lg:block" tone="blue" speed={25} />
-      <div className="container-editorial relative py-8 lg:py-12">
+      <IntroArt variant="compass" />
+      <div className="container-editorial relative z-10 py-8 lg:py-12">
         <Link to="/events" className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-500 hover:text-brand-800">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           Back to events
