@@ -212,3 +212,18 @@ No historical decision is invented.
 - **Date:** 2026-12-12 (`SVG-001`).
 - **Areas:** `heroArt.tsx`, every public hero, `docs/DESIGN_SYSTEM.md`.
 - **Status:** Current. Change only with the owner's approval.
+
+## D-018 — Phones and tablets get a separate SVG composition
+
+- **Decision:** Below `lg` (1024px), every public hero renders `MobileHeroArt`
+  instead of the desktop composition. Mobile art is a small corner object in the
+  empty strip above the copy plus a thin rail in the left margin. Both keep their
+  proportions and stay outside the text column. Desktop drawings remain for
+  `lg` and up. `SectionLines` shows a short phone motif below `sm`.
+- **Reason:** The owner rejected the squeezed desktop art: shapes were distorted,
+  oversized and crossing text. A separate, simpler layout is cleaner on phones
+  and keeps the brand identity.
+- **Date:** 2026-12-14 (`MOBILE-001`).
+- **Areas:** `heroArt.tsx`, `mastheads.tsx`, `HomeHero.tsx`, `LeadershipHero.tsx`,
+  record pages, `docs/DESIGN_SYSTEM.md`.
+- **Status:** Current. Change only with the owner's approval.

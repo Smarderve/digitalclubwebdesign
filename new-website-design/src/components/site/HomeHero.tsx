@@ -4,7 +4,7 @@ import { ButtonLink } from '../ui/button'
 import { clubMedia, media, type HeroMedia } from './hero'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/utils'
-import { HomeHeroArt } from './heroArt'
+import { HomeHeroArt, MobileHeroArt } from './heroArt'
 
 /**
  * Home hero — editorial photographic collage.
@@ -323,7 +323,10 @@ function HeroCopy() {
 export function HomeHero() {
   return (
     <section className="relative isolate flex min-h-[calc(100svh-4.25rem)] flex-col justify-center overflow-hidden border-b border-line bg-surface pb-12 pt-12 sm:min-h-[calc(100svh-5rem)] sm:pb-14 sm:pt-14 lg:py-14">
-      <HomeHeroArt />
+      <div className="hidden lg:block">
+        <HomeHeroArt />
+      </div>
+      <MobileHeroArt page="home" />
       <div className="container-editorial relative z-10 w-full">
         <div className="grid gap-y-8 md:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] md:items-center md:gap-x-10 lg:gap-x-16">
           <div className="md:col-start-1">

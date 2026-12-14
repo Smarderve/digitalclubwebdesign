@@ -6,7 +6,7 @@ import { PageNotFoundInline } from '../../components/site/primitives'
 import { Alert, Badge, ButtonLink } from '../../components/ui'
 import { ArticleSkeleton } from '../../components/app/LoadingStates'
 import { MemberLink } from '../../components/app/MemberLink'
-import { IntroArt } from '../../components/site/heroArt'
+import { IntroArt, MobileHeroArt } from '../../components/site/heroArt'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi, type PublicEventStatus } from '../../lib/publicApi'
 import { formatDate } from '../../lib/utils'
@@ -82,7 +82,10 @@ export function EventDetail() {
 
   return (
     <div className="container-editorial relative isolate py-8 lg:py-12">
-      <IntroArt />
+      <div className="hidden lg:block">
+        <IntroArt />
+      </div>
+      <MobileHeroArt page="events" />
       <Link to="/events" className="relative z-10 inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-500 hover:text-brand-800">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
         All events

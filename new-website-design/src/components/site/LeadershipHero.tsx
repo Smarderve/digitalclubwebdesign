@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useSvgMotion } from '../../lib/svgMotion'
-import { LeadershipHeroArt } from './heroArt'
+import { LeadershipHeroArt, MobileHeroArt } from './heroArt'
 
 /* ---------------------------------------------------------------------------
    Leadership hero.
@@ -63,7 +63,8 @@ export function LeadershipHero() {
       </div>
 
       {/* Line art sits over the photograph, clear of faces and the shelf. */}
-      <LeadershipHeroArt className="z-0" />
+      <LeadershipHeroArt className="z-0 hidden lg:block" />
+      <MobileHeroArt page="leadership" />
 
       {/* The type shelf. Its layered ridge is the page's main SVG shape. */}
       <div className="relative z-10 mt-auto">

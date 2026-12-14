@@ -12,6 +12,7 @@ import {
   GalleryHeroArt,
   LearnHeroArt,
   MembersHeroArt,
+  MobileHeroArt,
   NewsHeroArt,
   ProjectsHeroArt,
   TopicsHeroArt,
@@ -75,7 +76,10 @@ function CalendarStrip() {
 export function EventsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
-      <EventsHeroArt />
+      <div className="hidden lg:block">
+        <EventsHeroArt />
+      </div>
+      <MobileHeroArt page="events" />
       <div className="container-editorial relative z-10 py-10 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-end">
           <div className="max-w-[720px]">
@@ -109,7 +113,10 @@ export function EventsMasthead() {
 export function ProjectsMasthead() {
   return (
     <header className="band-green relative isolate overflow-hidden">
-      <ProjectsHeroArt />
+      <div className="hidden lg:block">
+        <ProjectsHeroArt />
+      </div>
+      <MobileHeroArt page="projects" />
       <div className="container-editorial relative z-10 pt-10 lg:pt-14">
         <div>
           <div>
@@ -151,7 +158,10 @@ export function TopicsMasthead() {
   const paths = LEARNING_PATHS.slice(0, 4)
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-brand-50/50">
-      <TopicsHeroArt />
+      <div className="hidden lg:block">
+        <TopicsHeroArt />
+      </div>
+      <MobileHeroArt page="topics" />
       <div className="container-editorial relative z-10 grid gap-10 py-10 lg:grid-cols-[1fr_420px] lg:items-center lg:py-14">
         <div>
           <h1 className="mt-3 max-w-[15ch] text-display-lg text-ink-950">
@@ -205,7 +215,10 @@ export function TopicsMasthead() {
 export function LearnMasthead() {
   return (
     <header className="band-green relative isolate overflow-hidden">
-      <LearnHeroArt />
+      <div className="hidden lg:block">
+        <LearnHeroArt />
+      </div>
+      <MobileHeroArt page="learn" />
       <div className="container-editorial relative z-10 py-10 lg:py-14">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div className="max-w-[640px]">
@@ -234,7 +247,10 @@ export function LearnMasthead() {
 export function MembersMasthead() {
   return (
     <header className="band-blue relative isolate overflow-hidden">
-      <MembersHeroArt />
+      <div className="hidden lg:block">
+        <MembersHeroArt />
+      </div>
+      <MobileHeroArt page="members" />
       <div className="container-editorial relative z-10 pt-10 lg:pt-14">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
@@ -273,7 +289,10 @@ export function MembersMasthead() {
 export function AboutMasthead() {
   return (
     <header className="band-green relative isolate overflow-hidden">
-      <AboutHeroArt />
+      <div className="hidden lg:block">
+        <AboutHeroArt />
+      </div>
+      <MobileHeroArt page="about" />
       <div className="container-editorial relative z-10 grid gap-10 py-12 lg:grid-cols-[260px_1fr] lg:py-16">
         <div className="flex flex-col justify-between border-t rule-strong pt-3">
           <div className="mt-8 space-y-1 lg:mt-0">
@@ -303,7 +322,10 @@ export function NewsMasthead() {
   const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <NewsHeroArt />
+      <div className="hidden lg:block">
+        <NewsHeroArt />
+      </div>
+      <MobileHeroArt page="news" />
       <div className="container-editorial relative z-10 py-9 lg:py-12">
         <div className="border-y-2 border-ink-900/70 py-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -325,7 +347,10 @@ export function NewsMasthead() {
 export function GalleryMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <GalleryHeroArt />
+      <div className="hidden lg:block">
+        <GalleryHeroArt />
+      </div>
+      <MobileHeroArt page="gallery" />
       <div className="container-editorial relative z-10 py-8 lg:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -361,7 +386,10 @@ export function GalleryMasthead() {
 export function ContactMasthead({ email, phone }: { email: string; phone: string }) {
   return (
     <header className="band-green relative isolate overflow-hidden">
-      <ContactHeroArt />
+      <div className="hidden lg:block">
+        <ContactHeroArt />
+      </div>
+      <MobileHeroArt page="contact" />
       <div className="container-editorial relative z-10 grid gap-10 py-10 lg:grid-cols-[1fr_380px] lg:items-center lg:py-14">
         <div>
           <h1 className="mt-3 max-w-[14ch] text-display-lg text-ink-950">Talk to the club.</h1>
@@ -394,7 +422,10 @@ export function ContactMasthead({ email, phone }: { email: string; phone: string
 export function ElectionsMasthead() {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <ElectionsHeroArt />
+      <div className="hidden lg:block">
+        <ElectionsHeroArt />
+      </div>
+      <MobileHeroArt page="elections" />
       <div className="container-editorial relative z-10 py-10 lg:py-14">
         <div>
           <div>
@@ -436,7 +467,10 @@ export function DirectoryMasthead({
 }) {
   return (
     <header className="relative isolate overflow-hidden border-b border-line bg-canvas">
-      <DirectoryHeroArt />
+      <div className="hidden lg:block">
+        <DirectoryHeroArt />
+      </div>
+      <MobileHeroArt page="directory" />
       <div className="container-editorial relative z-10 grid gap-8 py-10 lg:grid-cols-[1fr_320px] lg:items-end lg:py-12">
         <div>
           <h1 className="mt-3 text-display-lg text-ink-950">{title}</h1>

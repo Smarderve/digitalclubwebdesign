@@ -5,7 +5,7 @@ import { Badge } from '../../components/ui/badge'
 import { Card, CardBody, CardHeader } from '../../components/ui/card'
 import { CertificateDemoNote, formatDate } from '../../features/lms/components'
 import { useLms } from '../../features/lms/store'
-import { IntroArt } from '../../components/site/heroArt'
+import { IntroArt, MobileHeroArt } from '../../components/site/heroArt'
 
 /**
  * Public certificate verification. It reads the same demo records as the
@@ -36,7 +36,10 @@ export function VerifyCertificate() {
       </header>
 
       <main className="relative isolate mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <IntroArt variant="compass" />
+        <div className="hidden lg:block">
+          <IntroArt variant="compass" />
+        </div>
+        <MobileHeroArt page="verify" />
         <div className="relative z-10 mb-6">
           <h1 className="text-[1.5rem] font-semibold tracking-[-0.01em] text-ink-950">Verify a certificate</h1>
           <p className="mt-1 text-[0.8125rem] leading-6 text-ink-500">

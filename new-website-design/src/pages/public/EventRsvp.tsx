@@ -7,7 +7,7 @@ import { Button, ButtonLink } from '../../components/ui/button'
 import { Field, Input } from '../../components/ui/field'
 import { Turnstile } from '../../components/auth/Turnstile'
 import { PageNotFoundInline } from '../../components/site/primitives'
-import { IntroArt } from '../../components/site/heroArt'
+import { IntroArt, MobileHeroArt } from '../../components/site/heroArt'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
 import { ApiError } from '../../lib/api'
@@ -98,7 +98,10 @@ export function EventRsvp() {
 
   return (
     <div className="relative isolate overflow-hidden bg-canvas/50">
-      <IntroArt variant="compass" />
+      <div className="hidden lg:block">
+        <IntroArt variant="compass" />
+      </div>
+      <MobileHeroArt page="verify" />
       <div className="container-editorial relative z-10 py-8 lg:py-12">
         <Link to="/events" className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-500 hover:text-brand-800">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden />

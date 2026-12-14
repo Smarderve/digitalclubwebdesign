@@ -11,6 +11,52 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-14 · Freebuff · MOBILE-001 — Phone and tablet SVG has its own composition
+
+- **Summary:** The desktop hero drawings were being squeezed into the phone
+  viewport with `preserveAspectRatio="none"`. Rings became tall ellipses, curves
+  crossed headings and paragraphs, and some shapes ran past the right edge.
+  Phones and tablets below `lg` now get `MobileHeroArt`, a separate composition:
+  one small corner object in the empty strip above the copy, and one thin rail in
+  the left margin. Both keep their proportions and stay out of the text column.
+  The desktop compositions are unchanged above `lg`. `SectionLines` also gains a
+  short phone motif instead of the compressed wide line group.
+- **Page coverage (360, 390 and 430):**
+  - Home: corner weave with a ring; curve rail.
+  - About: rising arc and node; curve rail.
+  - Leadership: bracket and ring on the photograph, below the navbar; no rail.
+  - Projects: measured line and ticks; measured rail.
+  - Topics: branch corner; branch rail.
+  - Learn: page arcs; curve rail.
+  - Members, Students, Alumni: constellation and directory ticks; branch or
+    measured rail.
+  - Events: date ticks and node; stepped rail.
+  - News: bulletin rules; measured rail.
+  - Gallery: offset frame pair; stepped rail.
+  - Contact: signal ticks and ring; signal rail.
+  - Elections: ballot steps and check; stepped rail.
+  - Verify ID, Verify certificate, record pages: compass arc and node; signal
+    rail.
+- **Files changed:**
+  - `new-website-design/src/components/site/heroArt.tsx` (`MobileHeroArt`,
+    `MobileMark`, `MobileCorner`, `MobileRail`, phone `SectionLines`)
+  - `new-website-design/src/components/site/mastheads.tsx`,
+    `HomeHero.tsx`, `LeadershipHero.tsx`
+  - `new-website-design/src/pages/public/{VerifyId,News,Elections,EventRsvp,EventDetail,MemberProfile}.tsx`,
+    `new-website-design/src/pages/lms/VerifyCertificate.tsx`
+  - Documentation: `docs/CHANGELOG.md`, `docs/DECISIONS.md` (D-018),
+    `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass. Every public
+  route was rendered at 360×844, 390×844 and 430×844: no horizontal overflow,
+  the corner object sits 56–64px wide inside the top strip, the rail stays in the
+  left 20px margin, and no shape crosses the text column. Screenshots reviewed
+  for all 16 routes including the empty record states.
+- **Not verified:** The night theme was not viewed on mobile. Record routes with
+  no API data show their empty state; their mobile art was checked on the empty
+  page, not over populated records.
+
+---
+
 ### 2026-12-12 · Freebuff · DESIGN-008 — Leadership profile is an open section with the portrait on the left
 
 - **Summary:** The left profile was a card: tinted panel, green rule and padding,

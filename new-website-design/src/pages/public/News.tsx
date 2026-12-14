@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Newspaper } from '../../components/ui/icons'
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { NewsMasthead } from '../../components/site/mastheads'
-import { IntroArt, SectionLines } from '../../components/site/heroArt'
+import { IntroArt, MobileHeroArt, SectionLines } from '../../components/site/heroArt'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'
 import { ArticleSkeleton, EditorialSkeleton } from '../../components/app/LoadingStates'
@@ -106,7 +106,10 @@ export function NewsDetail() {
 
   return (
     <div className="container-editorial relative isolate py-8 lg:py-12">
-      <IntroArt />
+      <div className="hidden lg:block">
+        <IntroArt />
+      </div>
+      <MobileHeroArt page="news" />
       <Link to="/news" className="relative z-10 inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-ink-500 hover:text-brand-800">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
         All news

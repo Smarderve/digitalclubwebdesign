@@ -507,6 +507,10 @@ without reduced motion; nothing stays hidden after a full scroll.
   ring. The large filled `compositions.tsx` fields are removed; lower sections
   use `SectionLines` line groups instead. See `SVG-001` in
   `docs/CHANGELOG.md`.
+- Mobile SVG: below `lg`, `MobileHeroArt` replaces each desktop drawing with a
+  small corner object and a left-margin rail, both proportioned and clear of the
+  text column. `SectionLines` shows a short phone motif below `sm`. See
+  `MOBILE-001` in `docs/CHANGELOG.md`.
 - Correctness note: §16 said the `sample-*` portraits were deleted. They are
   still present in `public/images/leadership/` and still referenced. §16 is kept
   for history; this section describes the current state.

@@ -7,7 +7,7 @@ import { Field, Input } from '../../components/ui/field'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
 import { formatDate } from '../../lib/utils'
-import { IntroArt } from '../../components/site/heroArt'
+import { IntroArt, MobileHeroArt } from '../../components/site/heroArt'
 
 export function VerifyId() {
   const { memberId } = useParams()
@@ -27,7 +27,10 @@ export function VerifyId() {
 
   return (
     <div className="relative isolate overflow-hidden bg-canvas/50">
-      <IntroArt variant="compass" />
+      <div className="hidden lg:block">
+        <IntroArt variant="compass" />
+      </div>
+      <MobileHeroArt page="verify" />
       <div className="container-editorial relative z-10 py-12 lg:py-16">
         <div className="mx-auto max-w-[760px]">
           <div className="text-center">

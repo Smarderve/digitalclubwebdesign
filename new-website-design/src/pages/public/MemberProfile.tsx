@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, BookOpenCheck, CalendarDays, Github, Globe, Linkedin, LockKeyhole, Trophy, UserRound } from '../../components/ui/icons'
 import { PageNotFoundInline } from '../../components/site/primitives'
-import { IntroArt } from '../../components/site/heroArt'
+import { IntroArt, MobileHeroArt } from '../../components/site/heroArt'
 import { Alert, Avatar, Badge, Card, CardBody, CardHeader, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
@@ -76,7 +76,10 @@ export function MemberProfilePage({ embedded = false }: { embedded?: boolean } =
       )}
 
       <header className="relative isolate border-b border-line pb-6" data-reveal>
-        <IntroArt variant="compass" />
+        <div className="hidden lg:block">
+          <IntroArt variant="compass" />
+        </div>
+        <MobileHeroArt page="directory" />
         <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <Avatar name={profile.display_name} src={profile.avatar_url} avatar={profile.avatar} size="xl" />

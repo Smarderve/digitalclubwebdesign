@@ -73,6 +73,311 @@ function Corners({
 }
 
 /* ---------------------------------------------------------------------------
+   Mobile hero art.
+
+   Phones get their own composition, not the desktop drawing squeezed into a
+   narrow box. Two parts only: a small object in the empty strip above the copy,
+   and a thin rail in the left margin. Both keep their proportions, so rings stay
+   round, and neither crosses the text column. The corner keeps one travelling
+   dash; the rail only draws once, so the page stays calm.
+   --------------------------------------------------------------------------- */
+
+export type MobileArtPage =
+  | 'home'
+  | 'about'
+  | 'leadership'
+  | 'projects'
+  | 'topics'
+  | 'learn'
+  | 'members'
+  | 'directory'
+  | 'events'
+  | 'news'
+  | 'gallery'
+  | 'contact'
+  | 'elections'
+  | 'verify'
+
+function MobileMark({
+  className,
+  children,
+}: {
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div aria-hidden className={cn('absolute', className)}>
+      <svg viewBox="0 0 64 40" preserveAspectRatio="xMidYMid meet" fill="none" className="h-full w-full">
+        {children}
+      </svg>
+    </div>
+  )
+}
+
+function MobileCorner({ page }: { page: MobileArtPage }) {
+  const draw = { pathLength: 1, 'data-draw': true } as const
+  const flow = (duration: number) => ({
+    pathLength: 1,
+    'data-flow': true,
+    style: { animationDuration: `${duration}s` },
+  })
+
+  switch (page) {
+    case 'home':
+      return (
+        <>
+          <path d="M2 32C14 8 30 4 46 12C54 16 60 22 62 30" stroke={GREEN} strokeOpacity="0.55" strokeWidth="1.4" {...draw} />
+          <path d="M2 32C14 8 30 4 46 12C54 16 60 22 62 30" stroke={GREEN} strokeOpacity="0.85" strokeWidth="1.4" {...flow(14)} />
+          <circle cx="46" cy="12" r="7" stroke={BLUE} strokeOpacity="0.55" strokeWidth="1.2" />
+          <circle cx="46" cy="12" r="2" fill={GREEN} />
+        </>
+      )
+    case 'about':
+      return (
+        <>
+          <path d="M2 36C16 30 24 10 40 8C50 6 58 10 62 16" stroke={GREEN} strokeOpacity="0.6" strokeWidth="1.4" {...draw} />
+          <path d="M2 36C16 30 24 10 40 8C50 6 58 10 62 16" stroke={GREEN} strokeOpacity="0.9" strokeWidth="1.4" {...flow(16)} />
+          <circle cx="40" cy="8" r="3" fill={GREEN} />
+          <path d="M2 12H20" stroke={BLUE} strokeOpacity="0.4" strokeWidth="1.2" {...draw} />
+        </>
+      )
+    case 'leadership':
+      return (
+        <>
+          <path d="M2 10H22M2 10V28" stroke="rgb(255 255 255 / 0.5)" strokeWidth="4" {...draw} />
+          <path d="M2 10H22M2 10V28" stroke={GREEN} strokeWidth="1.8" {...draw} />
+          <circle cx="44" cy="20" r="9" stroke="rgb(255 255 255 / 0.45)" strokeWidth="4" />
+          <circle cx="44" cy="20" r="9" stroke={BLUE} strokeOpacity="0.85" strokeWidth="1.5" />
+          <circle cx="44" cy="20" r="2.4" fill={GREEN} />
+        </>
+      )
+    case 'projects':
+      return (
+        <>
+          <path d="M2 20H62" stroke={GREEN} strokeOpacity="0.5" strokeWidth="1.3" {...draw} />
+          {[14, 30, 46].map((x) => (
+            <path key={x} d={`M${x} 13V27`} stroke={BLUE} strokeOpacity="0.45" strokeWidth="1.2" {...draw} />
+          ))}
+          <path d="M2 20H62" stroke={GREEN} strokeOpacity="0.85" strokeWidth="1.4" {...flow(17)} />
+          <circle cx="62" cy="20" r="2.6" fill={BLUE} />
+        </>
+      )
+    case 'topics':
+      return (
+        <>
+          <path d="M4 34C4 16 18 10 34 10H58" stroke={GREEN} strokeOpacity="0.6" strokeWidth="1.5" {...draw} />
+          <path d="M34 24C44 24 48 18 58 18" stroke={BLUE} strokeOpacity="0.45" strokeWidth="1.3" {...draw} />
+          <path d="M4 34C4 16 18 10 34 10H58" stroke={GREEN} strokeOpacity="0.85" strokeWidth="1.5" {...flow(18)} />
+          <circle cx="34" cy="10" r="2.8" fill={GREEN} />
+          <circle cx="58" cy="18" r="2.2" fill={BLUE} />
+        </>
+      )
+    case 'learn':
+      return (
+        <>
+          <path d="M4 30C16 8 48 8 60 30" stroke={GREEN} strokeOpacity="0.55" strokeWidth="1.5" {...draw} />
+          <path d="M12 36C22 18 42 18 52 36" stroke={BLUE} strokeOpacity="0.4" strokeWidth="1.2" {...draw} />
+          <path d="M4 30C16 8 48 8 60 30" stroke={GREEN} strokeOpacity="0.8" strokeWidth="1.5" {...flow(15)} />
+          <circle cx="60" cy="30" r="2.6" fill={BLUE} />
+        </>
+      )
+    case 'members':
+      return (
+        <>
+          <path d="M4 32L20 14L36 24L58 8" stroke={GREEN} strokeOpacity="0.6" strokeWidth="1.4" {...draw} />
+          <path d="M4 32L20 14L36 24L58 8" stroke={GREEN} strokeOpacity="0.85" strokeWidth="1.4" {...flow(16)} />
+          <circle cx="20" cy="14" r="2.6" fill={GREEN} />
+          <circle cx="36" cy="24" r="2.3" fill={BLUE} />
+          <circle cx="58" cy="8" r="2.6" fill={GREEN} />
+        </>
+      )
+    case 'directory':
+      return (
+        <>
+          <path d="M4 14H60" stroke={GREEN} strokeOpacity="0.5" strokeWidth="1.3" {...draw} />
+          {[14, 28, 42, 56].map((x, index) => (
+            <path
+              key={x}
+              d={`M${x} ${index % 2 === 0 ? 8 : 11}V${index % 2 === 0 ? 20 : 23}`}
+              stroke={index % 2 === 0 ? GREEN : BLUE}
+              strokeOpacity="0.55"
+              strokeWidth="1.2"
+              {...draw}
+            />
+          ))}
+          <circle cx="60" cy="14" r="2.6" fill={BLUE} />
+        </>
+      )
+    case 'events':
+      return (
+        <>
+          <path d="M4 24H60" stroke={BLUE} strokeOpacity="0.4" strokeWidth="1.3" {...draw} />
+          {[16, 32, 48].map((x, index) => (
+            <path key={x} d={`M${x} 24V${index === 1 ? 33 : 30}`} stroke={index === 0 ? GREEN : BLUE} strokeOpacity="0.55" strokeWidth="1.2" {...draw} />
+          ))}
+          <circle cx="48" cy="24" r="3" fill={GREEN} />
+        </>
+      )
+    case 'news':
+      return (
+        <>
+          <path d="M4 10H56" stroke={GREEN} strokeOpacity="0.55" strokeWidth="1.4" {...draw} />
+          <path d="M4 20H40" stroke={BLUE} strokeOpacity="0.4" strokeWidth="1.2" {...draw} />
+          <path d="M4 30H48" stroke={GREEN} strokeOpacity="0.3" strokeWidth="1.2" {...draw} />
+          <path d="M4 10H56" stroke={GREEN} strokeOpacity="0.85" strokeWidth="1.5" {...flow(15)} />
+          <circle cx="56" cy="10" r="2.6" fill={BLUE} />
+        </>
+      )
+    case 'gallery':
+      return (
+        <>
+          <rect x="2" y="10" width="22" height="16" stroke={GREEN} strokeOpacity="0.6" strokeWidth="1.3" {...draw} />
+          <rect x="10" y="16" width="22" height="16" stroke={BLUE} strokeOpacity="0.45" strokeWidth="1.2" {...draw} />
+          <path d="M38 24H58" stroke={GREEN} strokeOpacity="0.5" strokeWidth="1.3" {...draw} />
+          <circle cx="58" cy="24" r="2.4" fill={GREEN} />
+        </>
+      )
+    case 'contact':
+      return (
+        <>
+          <path d="M4 20H40" stroke={BLUE} strokeOpacity="0.45" strokeWidth="1.3" {...draw} />
+          {[12, 20, 28].map((x) => (
+            <path key={x} d={`M${x} 14V26`} stroke={x === 20 ? GREEN : BLUE} strokeOpacity="0.5" strokeWidth="1.2" {...draw} />
+          ))}
+          <path d="M4 20H40" stroke={BLUE} strokeOpacity="0.8" strokeWidth="1.4" {...flow(15)} />
+          <circle cx="50" cy="20" r="8" stroke={GREEN} strokeOpacity="0.55" strokeWidth="1.3" />
+          <circle cx="50" cy="20" r="2.4" fill={GREEN} />
+        </>
+      )
+    case 'elections':
+      return (
+        <>
+          <path d="M2 32H16L24 22H36" stroke={GREEN} strokeOpacity="0.55" strokeWidth="1.4" {...draw} />
+          <path d="M44 20L48 24L58 14" stroke={GREEN} strokeOpacity="0.9" strokeWidth="1.8" strokeLinecap="round" {...draw} />
+          <path d="M2 32H16L24 22H36" stroke={GREEN} strokeOpacity="0.85" strokeWidth="1.4" {...flow(16)} />
+          <circle cx="36" cy="22" r="2.4" fill={BLUE} />
+        </>
+      )
+    default:
+      return (
+        <>
+          <path d="M4 34C18 18 36 8 58 6" stroke={GREEN} strokeOpacity="0.5" strokeWidth="1.4" {...draw} />
+          <path d="M6 12H26" stroke={BLUE} strokeOpacity="0.35" strokeWidth="1.2" {...draw} />
+          <path d="M4 34C18 18 36 8 58 6" stroke={GREEN} strokeOpacity="0.85" strokeWidth="1.4" {...flow(16)} />
+          <circle cx="58" cy="6" r="5" stroke={BLUE} strokeOpacity="0.45" strokeWidth="1.2" />
+          <circle cx="58" cy="6" r="1.8" fill={BLUE} />
+        </>
+      )
+  }
+}
+
+const RAIL_FOR: Record<MobileArtPage, 'curve' | 'rail' | 'steps' | 'branch' | 'signal'> = {
+  home: 'curve',
+  about: 'curve',
+  leadership: 'curve',
+  projects: 'rail',
+  topics: 'branch',
+  learn: 'curve',
+  members: 'branch',
+  directory: 'rail',
+  events: 'steps',
+  news: 'rail',
+  gallery: 'steps',
+  contact: 'signal',
+  elections: 'steps',
+  verify: 'signal',
+}
+
+function MobileRail({ variant }: { variant: 'curve' | 'rail' | 'steps' | 'branch' | 'signal' }) {
+  const draw = { pathLength: 1, 'data-draw': true } as const
+  if (variant === 'rail') {
+    return (
+      <>
+        <path d="M10 0V200" stroke={GREEN} strokeOpacity="0.35" strokeWidth="1.2" {...draw} />
+        {[32, 64, 96, 128, 160].map((y, index) => (
+          <path
+            key={y}
+            d={`M10 ${y}H${index % 2 === 0 ? 17 : 4}`}
+            stroke={index % 2 === 0 ? GREEN : BLUE}
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+            {...draw}
+          />
+        ))}
+        <circle cx="10" cy="128" r="2.4" fill={GREEN} />
+      </>
+    )
+  }
+  if (variant === 'steps') {
+    return (
+      <>
+        <path d="M12 0V40H6V80H12V120H6V160H12V200" stroke={GREEN} strokeOpacity="0.4" strokeWidth="1.3" {...draw} />
+        <circle cx="12" cy="120" r="2.4" fill={BLUE} />
+      </>
+    )
+  }
+  if (variant === 'branch') {
+    return (
+      <>
+        <path d="M10 0V52H3M10 88H17M10 52V140H4" stroke={GREEN} strokeOpacity="0.4" strokeWidth="1.3" {...draw} />
+        <circle cx="10" cy="88" r="2.4" fill={GREEN} />
+        <circle cx="10" cy="140" r="2" fill={BLUE} />
+      </>
+    )
+  }
+  if (variant === 'signal') {
+    return (
+      <>
+        <path d="M8 0C4 40 14 80 6 120C2 146 8 176 8 200" stroke={BLUE} strokeOpacity="0.35" strokeWidth="1.3" {...draw} />
+        <path d="M14 48H4M14 120H4M14 164H6" stroke={GREEN} strokeOpacity="0.35" strokeWidth="1.1" {...draw} />
+        <circle cx="6" cy="120" r="2.2" fill={GREEN} />
+      </>
+    )
+  }
+  return (
+    <>
+      <path d="M10 0C2 46 18 94 8 140C4 166 8 186 10 200" stroke={GREEN} strokeOpacity="0.4" strokeWidth="1.3" {...draw} />
+      <path d="M10 44H16M10 108H4M10 162H16" stroke={BLUE} strokeOpacity="0.4" strokeWidth="1.1" {...draw} />
+      <circle cx="8" cy="108" r="2.2" fill={GREEN} />
+    </>
+  )
+}
+
+/**
+ * Phone-only hero decoration. The desktop drawing is hidden below `sm`; this
+ * takes its place with two small, proportioned parts: a corner object above the
+ * copy and a rail in the left margin. No element enters the text column.
+ */
+export function MobileHeroArt({ page, className }: { page: MobileArtPage; className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn('motion pointer-events-none absolute inset-0 z-0 lg:hidden', className)}
+    >
+      <MobileMark
+        className={
+          page === 'home'
+            ? 'right-1 top-4 h-11 w-16'
+            : page === 'leadership'
+              ? 'right-5 top-24 h-10 w-16'
+              : 'right-1 top-2 h-8 w-14'
+        }
+      >
+        <MobileCorner page={page} />
+      </MobileMark>
+
+      {page !== 'leadership' ? (
+        <div className="absolute left-0 top-14 h-[200px] w-5">
+          <svg viewBox="0 0 20 200" preserveAspectRatio="xMidYMid meet" fill="none" className="h-full w-full">
+            <MobileRail variant={RAIL_FOR[page]} />
+          </svg>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------------------
    Home — a weave. Three curves thread behind the copy and between the collage
    frames, with small rings, brackets and a slowly turning ring pair.
    --------------------------------------------------------------------------- */
@@ -849,7 +1154,36 @@ export function SectionLines({
 }) {
   return (
     <div className={cn('pointer-events-none absolute', className)} aria-hidden>
-      <SectionLinesBody variant={variant} />
+      {/* Desktop keeps the full line group. Phones get one short, proportioned
+          motif so the drawing is not squeezed into a narrow band. */}
+      <div className="hidden h-full w-full sm:block">
+        <SectionLinesBody variant={variant} />
+      </div>
+      <div className="motion absolute left-0 top-0 h-8 w-36 sm:hidden">
+        <svg viewBox="0 0 144 32" preserveAspectRatio="xMinYMid meet" fill="none" className="h-full w-full">
+          {variant === 'rail' ? (
+            <>
+              <path d="M0 24H140" stroke={GREEN} strokeOpacity="0.45" strokeWidth="1.3" data-draw pathLength={1} />
+              {[30, 66, 102].map((x) => (
+                <path key={x} d={`M${x} 16V30`} stroke={BLUE} strokeOpacity="0.4" strokeWidth="1.2" data-draw pathLength={1} />
+              ))}
+              <circle cx="140" cy="24" r="2.4" fill={GREEN} />
+            </>
+          ) : variant === 'arc' ? (
+            <>
+              <path d="M2 30C24 6 52 4 76 10C104 18 124 24 142 28" stroke={GREEN} strokeOpacity="0.5" strokeWidth="1.4" data-draw pathLength={1} />
+              <path d="M2 30C24 6 52 4 76 10C104 18 124 24 142 28" stroke={GREEN} strokeOpacity="0.8" strokeWidth="1.4" data-flow pathLength={1} style={{ animationDuration: '16s' }} />
+              <circle cx="76" cy="10" r="2.4" fill={BLUE} />
+            </>
+          ) : (
+            <>
+              <path d="M0 22C24 22 32 10 54 10C80 10 86 22 108 22C124 22 132 16 144 12" stroke={GREEN} strokeOpacity="0.5" strokeWidth="1.4" data-draw pathLength={1} />
+              <path d="M0 22C24 22 32 10 54 10C80 10 86 22 108 22C124 22 132 16 144 12" stroke={GREEN} strokeOpacity="0.8" strokeWidth="1.4" data-flow pathLength={1} style={{ animationDuration: '17s' }} />
+              <circle cx="54" cy="10" r="2.4" fill={BLUE} />
+            </>
+          )}
+        </svg>
+      </div>
     </div>
   )
 }

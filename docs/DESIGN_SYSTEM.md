@@ -255,8 +255,17 @@ Rules:
   a parent happens to clip it. No horizontal page overflow.
 - On the photograph hero, white under-strokes keep brand lines legible. On a
   saturated green or blue field, use the white tone for linework.
-- On narrow screens, hide groups that would distort into large ellipses (large
-  rings and orbit groups). Keep the rails, guides and short lines.
+- Phones and tablets below `lg` (1024px) do not receive the desktop drawing.
+  `MobileHeroArt` gives them their own composition: one small corner object in
+  the empty strip above the copy and one thin rail in the left margin. Both keep
+  their proportions (`preserveAspectRatio` is not `none`), so rings stay round.
+  No mobile element enters the text column, and the desktop art is hidden with
+  `hidden lg:block` on its wrapper.
+- Hero art is never scaled down as a whole. Each page keeps its own mobile
+  corner object (weave, arc, measure, branch, page, constellation, date, news
+  rules, frames, signal, ballot, compass) and one rail from the same family.
+- Below `sm`, `SectionLines` shows one short line motif instead of the wide
+  desktop group, so lower sections do not carry squeezed curves.
 - Do not use blobs, generic abstract squiggles, floating icons, or kindergarten
   illustration. An organic silhouette must belong to the content of its section.
 
