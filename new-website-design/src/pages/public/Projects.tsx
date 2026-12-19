@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { FolderGit2, Search, SlidersHorizontal } from '../../components/ui/icons'
 import { JoinBand, LinkArrow } from '../../components/site/primitives'
 import { ProjectsMasthead } from '../../components/site/mastheads'
-import { FrameGrid } from '../../components/site/ornaments'
 import { SectionLines } from '../../components/site/heroArt'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { Button } from '../../components/ui/button'
@@ -51,8 +50,8 @@ export function Projects() {
       ) : null}
 
       {featured ? (
+        <>
         <section className="section relative isolate overflow-hidden border-b border-line">
-          <SectionLines variant="rail" className="inset-x-0 top-0 h-[160px] opacity-70" />
           <div className="container-editorial relative z-10">
             <div data-reveal-group className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
               <div>
@@ -65,7 +64,7 @@ export function Projects() {
                 {featured.cover_url ? (
                   <img src={featured.cover_url} alt={featured.title} className="aspect-[16/9] w-full object-cover" />
                 ) : (
-                  <TypeCover title={featured.title} label="Featured project" index="01" className="min-h-[200px]" />
+                  <TypeCover title={featured.title} label="Featured project" className="min-h-[200px]" />
                 )}
                 <div className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-center gap-2">
@@ -89,11 +88,14 @@ export function Projects() {
             </div>
           </div>
         </section>
+        <div className="relative h-24 w-full overflow-hidden sm:h-32">
+          <SectionLines variant="rail" className="inset-0 h-full w-full" />
+        </div>
+        </>
       ) : null}
 
       <section className="section relative isolate overflow-hidden" id="project-catalogue" data-reveal>
-        <FrameGrid className="right-0 top-0 block h-[220px] w-[180px] opacity-20 sm:h-[300px] sm:w-[260px] sm:opacity-35 lg:opacity-50" speed={30} />
-        <div className="container-editorial">
+        <div className="container-editorial relative z-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="mt-2 text-display-md text-ink-950">All projects</h2>
@@ -175,7 +177,7 @@ export function Projects() {
           <div className="mt-6">
             {results.length ? (
               <div data-reveal-group className="grid gap-4 md:grid-cols-2">
-                {results.map((project, index) => (
+                {results.map((project) => (
                   <article key={project.id} id={`project-${project.id}`} className="overflow-hidden rounded-lg border border-line bg-surface">
                     {project.cover_url ? (
                       <img src={project.cover_url} alt={project.title} className="aspect-[16/9] w-full object-cover" />
@@ -183,8 +185,7 @@ export function Projects() {
                       <TypeCover
                         title={project.title}
                         label={project.technologies[0] ?? 'Member project'}
-                        index={String(index + 1).padStart(2, '0')}
-                        tone={index % 2 === 0 ? 'soft' : 'charcoal'}
+                        tone={project.technologies.length % 2 === 0 ? 'soft' : 'charcoal'}
                         className="min-h-[170px]"
                       />
                     )}
@@ -242,6 +243,9 @@ export function Projects() {
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <SectionLines variant="weave" className="inset-0 h-full w-full" />
+      </div>
 
       <JoinBand
         eyebrow="Start your own project"

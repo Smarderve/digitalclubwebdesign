@@ -242,9 +242,9 @@ function IncomingTransactions() {
 
   const statusColors: Record<string, string> = {
     available: 'text-brand-700',
-    claimed: 'text-amber-700',
-    matched: 'text-green-700',
-    consumed: 'text-green-700',
+    claimed: 'text-blue-ink',
+    matched: 'text-brand-700',
+    consumed: 'text-brand-700',
     reversed: 'text-danger',
     disputed: 'text-danger',
   }

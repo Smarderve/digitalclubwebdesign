@@ -23,7 +23,7 @@ import { Avatar } from '../ui/misc'
 import { Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownTrigger } from '../ui/dropdown'
 import { useToast } from '../../context/ToastContext'
 import { GlobalSearch } from './GlobalSearch'
-import { THEMES, usePreferences } from '../../features/settings/preferences'
+import { usePreferences } from '../../features/settings/preferences'
 import { Select, Switch } from '../ui/field'
 import { lmsActions, resetDemoState, useLms } from '../../features/lms/store'
 import { useScrollReveal } from '../../lib/scrollReveal'
@@ -206,7 +206,7 @@ function QuickSettingsPanel({
   const { preferences, setTheme, update } = usePreferences()
   const lms = useLms()
   const { push } = useToast()
-  const dark = THEMES.find((theme) => theme.id === preferences.theme)?.dark ?? false
+  const isOcean = preferences.theme === 'ocean'
 
   return (
     <div
@@ -219,17 +219,17 @@ function QuickSettingsPanel({
 
       <div className="mt-2.5 rounded-lg border border-line p-2">
         <p className="px-1 pb-1.5 text-[0.625rem] font-semibold text-ink-400">Appearance</p>
-        <div role="group" aria-label="Appearance" className="grid grid-cols-2 gap-1">
+        <div role="group" aria-label="Palette" className="grid grid-cols-2 gap-1">
           {(['light', 'dark'] as const).map((mode) => {
-            const active = dark === (mode === 'dark')
+            const active = isOcean === (mode === 'dark')
             return (
               <button
                 key={mode}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setTheme(mode === 'dark' ? 'night' : 'fresh')}
+                onClick={() => setTheme(mode === 'dark' ? 'ocean' : 'fresh')}
                 className={cn(
-                  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md border text-[0.75rem] font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700',
+                  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md border text-[0.75rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700',
                   active
                     ? 'border-brand-300 bg-brand-50 text-brand-900'
                     : 'border-transparent text-ink-600 hover:bg-nav-hover hover:text-ink-950',
@@ -239,7 +239,7 @@ function QuickSettingsPanel({
                   aria-hidden
                   className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-brand-600' : 'bg-ink-300')}
                 />
-                {mode}
+                {mode === 'dark' ? 'Blue field' : 'Green field'}
               </button>
             )
           })}
@@ -357,7 +357,7 @@ function QuickSettingsPanel({
 
 function DashboardMotif({ pathname }: { pathname: string }) {
   if (pathname.startsWith('/admin/finance') || pathname.startsWith('/admin/payments')) {
-    return <NodeArc className="right-0 top-0 hidden h-[150px] w-[460px] opacity-30 xl:block" tone="blue" speed={26} />
+    return <NodeArc className="pointer-events-none absolute -z-10 right-0 top-0 hidden h-[170px] w-[520px] opacity-60 xl:block" tone="blue" speed={26} />
   }
   if (
     pathname.includes('/learning') ||
@@ -365,12 +365,12 @@ function DashboardMotif({ pathname }: { pathname: string }) {
     pathname.startsWith('/member/warmups') ||
     pathname.startsWith('/admin/learning')
   ) {
-    return <StageTrack className="right-0 top-0 hidden h-[120px] w-[560px] opacity-30 xl:block" speed={23} />
+    return <StageTrack className="pointer-events-none absolute -z-10 right-0 top-0 hidden h-[140px] w-[620px] opacity-60 xl:block" speed={23} />
   }
   if (pathname.startsWith('/admin/gallery') || pathname.startsWith('/member/projects')) {
-    return <FrameGrid className="right-0 top-0 hidden h-[220px] w-[220px] opacity-30 xl:block" tone="blue" speed={30} />
+    return <FrameGrid className="pointer-events-none absolute -z-10 right-0 top-0 hidden h-[220px] w-[220px] opacity-60 xl:block" tone="blue" speed={30} />
   }
-  return <SignalField className="right-0 top-0 hidden h-[120px] w-[520px] opacity-30 xl:block" tone={pathname.startsWith('/admin') ? 'green' : 'blue'} speed={20} />
+  return <SignalField className="pointer-events-none absolute -z-10 right-0 top-0 hidden h-[150px] w-[600px] opacity-60 xl:block" tone={pathname.startsWith('/admin') ? 'green' : 'blue'} speed={20} />
 }
 
 export function AppShell({
@@ -402,7 +402,7 @@ export function AppShell({
   /* Dashboard content reveals use the same system as the public pages. */
   useScrollReveal()
   /* Re-apply the stored theme on entry, so a visit to the public site cannot
-     leave the dashboard in the day/night palette. */
+     leave the dashboard on the public palette switch. */
   usePreferences()
   const totalUnread = unread
   const [mobileOpen, setMobileOpen] = useState(false)

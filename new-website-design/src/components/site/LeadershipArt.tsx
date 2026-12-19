@@ -3,23 +3,22 @@ import { useSvgMotion } from '../../lib/svgMotion'
 /* ---------------------------------------------------------------------------
    Leadership page compositions.
 
-   The directory itself is plain: rules, photographs and type. These two fields
-   belong to the sections that follow it. Each is a composition of layered filled
-   shapes, clipped contour groups and drawn paths. Content keeps its own neutral
-   surface, so portraits and type stay readable in day and night mode.
-
-   Motion uses the shared controller: `data-draw` paths follow scroll progress and
-   `data-flow` carries one travelling dash. Reduced motion shows the finished
-   state.
+   Two large SVG fields accompany the sections after the portrait directory.
+   Both are built only from KIUT Green, Digital Club Blue and white: solid
+   geometric slabs, clipped contour grids, layered rings and drawing paths.
+   Motion uses the shared controller: `data-draw` follows scroll progress,
+   `data-flow` carries travelling dashes and `motion-spin` turns a dial. Reduced
+   motion shows each finished state.
    --------------------------------------------------------------------------- */
 
 const GREEN = 'rgb(var(--brand-green))'
 const BLUE = 'rgb(var(--brand-blue))'
+const WHITE = 'rgb(255 255 255)'
 
 /**
- * Leadership structure: two soft fields behind the chart, one green for the
- * committee column and one blue for the department row, with a drawn ring at
- * each outer edge. The chart itself is drawn on top.
+ * Leadership structure field (sits on a solid Digital Club Blue section):
+ * a green slab on the left, a clipped white architectural grid, a large ring
+ * group on the right and travelling paths. The chart is drawn on top.
  */
 export function StructureField() {
   const ref = useSvgMotion<HTMLDivElement>()
@@ -32,44 +31,107 @@ export function StructureField() {
         className="h-full w-full"
         fill="none"
       >
-        <path d="M-80 120 C 120 120 240 220 268 400 C 296 580 210 740 60 900 L-80 900 Z" fill={GREEN} fillOpacity="0.09" />
-        <path d="M1520 220 C 1380 220 1290 320 1272 460 C 1254 600 1330 720 1460 820 L1520 820 Z" fill={BLUE} fillOpacity="0.1" />
-        <path d="M420 940 C 520 780 700 720 880 744 C 1040 766 1130 830 1200 940 Z" fill={GREEN} fillOpacity="0.07" />
+        <defs>
+          <clipPath id="lead-structure-left">
+            <path d="M-20 -20H250C196 180 206 420 276 604C316 710 322 806 292 920H-20Z" />
+          </clipPath>
+          <clipPath id="lead-structure-right">
+            <path d="M1460 84C1320 132 1234 246 1218 396C1200 560 1270 716 1460 816Z" />
+          </clipPath>
+        </defs>
 
-        <circle cx="120" cy="250" r="118" stroke={BLUE} strokeOpacity="0.32" strokeWidth="1.6" pathLength={1} data-draw />
-        <circle cx="120" cy="250" r="76" stroke={GREEN} strokeOpacity="0.4" strokeWidth="1.4" pathLength={1} data-draw />
-        <circle cx="1320" cy="600" r="132" stroke={GREEN} strokeOpacity="0.3" strokeWidth="1.6" pathLength={1} data-draw />
-        <circle
-          cx="1320"
-          cy="600"
-          r="132"
-          stroke={GREEN}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: '34s' }}
-        />
-
+        {/* Solid green slab anchored to the left edge. */}
         <path
-          className="hidden lg:block"
-          d="M-40 760 C 240 690 520 700 720 760 C 920 820 1180 812 1480 720"
-          stroke={BLUE}
-          strokeOpacity="0.35"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          pathLength={1}
-          data-draw
+          d="M-20 -20H250C196 180 206 420 276 604C316 710 322 806 292 920H-20Z"
+          fill={GREEN}
         />
+        <g clipPath="url(#lead-structure-left)" stroke={WHITE} strokeOpacity="0.5" strokeWidth="1.8">
+          {[0, 1, 2, 3, 4, 5, 6].map((index) => (
+            <path
+              key={`left-h-${index}`}
+              d={`M-30 ${100 + index * 110}C80 ${84 + index * 110} 190 ${110 + index * 110} 310 ${88 + index * 110}`}
+              pathLength={1}
+              data-draw
+            />
+          ))}
+          {[0, 1, 2].map((index) => (
+            <path
+              key={`left-v-${index}`}
+              d={`M${60 + index * 78} -30V930`}
+              pathLength={1}
+              data-draw
+            />
+          ))}
+        </g>
+
+        {/* Blue panel text sits over the centre; the right holds a ring cluster. */}
+        <g transform="translate(1230 470)">
+          <circle
+            r="236"
+            stroke={WHITE}
+            strokeOpacity="0.5"
+            strokeWidth="2.4"
+            strokeDasharray="4 14"
+            className="motion-spin"
+            style={{ animationDuration: '52s' }}
+          />
+          <circle r="188" stroke={GREEN} strokeWidth="10" pathLength={1} data-draw />
+          <circle r="132" stroke={WHITE} strokeWidth="6" pathLength={1} data-draw />
+          <circle r="74" fill={GREEN} />
+          <path d="M-188 0H188M0 -188V188" stroke={WHITE} strokeOpacity="0.6" strokeWidth="2.4" />
+          <circle
+            cx="0"
+            cy="-188"
+            r="10"
+            fill={WHITE}
+          />
+        </g>
+
+        {/* Solid green wedge beneath the chart at the right edge. */}
+        <path d="M1460 640C1376 690 1320 760 1300 920H1460Z" fill={GREEN} />
+        <path d="M1298 920C1320 838 1358 780 1418 738" stroke={WHITE} strokeWidth="5" pathLength={1} data-draw />
+
+        {/* Flowing white path from left slab under the chart to the right ring. */}
+        <g strokeLinecap="round">
+          <path
+            d="M-20 790C220 704 480 720 700 782C920 844 1120 820 1310 728"
+            stroke={WHITE}
+            strokeOpacity="0.85"
+            strokeWidth="4"
+            pathLength={1}
+            data-draw
+          />
+          <path
+            d="M-20 790C220 704 480 720 700 782C920 844 1120 820 1310 728"
+            stroke={GREEN}
+            strokeWidth="6"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: '24s' }}
+          />
+          <path
+            d="M-20 240C240 300 470 290 660 206C850 122 1070 98 1300 166"
+            stroke={WHITE}
+            strokeOpacity="0.55"
+            strokeWidth="3"
+            pathLength={1}
+            data-draw
+          />
+        </g>
+
+        {/* Top-right thin frame corner and white marker. */}
+        <path d="M1140 64H1372V180" stroke={WHITE} strokeWidth="4" pathLength={1} data-draw />
+        <rect x="1348" y="40" width="48" height="48" transform="rotate(45 1372 64)" fill={GREEN} />
+        <circle cx="1140" cy="64" r="9" fill={WHITE} />
       </svg>
     </div>
   )
 }
 
 /**
- * Community CTA: a composed field rather than a flat band. A green inlet and a
- * blue shelf hold the right half; a ring pair sits over them. The text column
- * keeps the neutral surface and never sits on a shape.
+ * Community CTA composition (sits on a solid KIUT Green section): a large
+ * Digital Club Blue slab with clipped white contours on the right, a solid
+ * white disc cut by blue rings and a layered green/blue ribbon flowing across.
  */
 export function CommunityArt() {
   const ref = useSvgMotion<HTMLDivElement>()
@@ -83,66 +145,106 @@ export function CommunityArt() {
         fill="none"
       >
         <defs>
-          <clipPath id="lead-cta-clip">
-            <path d="M700 560 C 790 420 860 250 1010 150 C 1140 64 1280 30 1450 24 L1450 560 Z" />
+          <clipPath id="lead-cta-slab">
+            <path d="M760 580C812 436 870 268 1016 156C1130 70 1280 32 1460 20V580Z" />
           </clipPath>
           <clipPath id="lead-cta-ring">
-            <circle cx="1150" cy="292" r="146" />
+            <circle cx="1136" cy="286" r="152" />
           </clipPath>
         </defs>
 
-        <path d="M700 560 C 790 420 860 250 1010 150 C 1140 64 1280 30 1450 24 L1450 560 Z" fill={GREEN} fillOpacity="0.16" />
-        <path d="M980 560 C 1040 442 1150 356 1280 322 C 1350 304 1400 300 1450 302 L1450 560 Z" fill={BLUE} fillOpacity="0.18" />
+        <path
+          d="M760 580C812 436 870 268 1016 156C1130 70 1280 32 1460 20V580Z"
+          fill={BLUE}
+        />
 
-        <g clipPath="url(#lead-cta-clip)" stroke={GREEN} strokeOpacity="0.34" strokeWidth="1.1">
-          {[0, 1, 2, 3, 4, 5, 6].map((index) => (
+        <g clipPath="url(#lead-cta-slab)" stroke={WHITE} strokeOpacity="0.5" strokeWidth="2">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((index) => (
             <path
-              key={index}
-              d={`M640 ${560 - index * 46} C 900 ${470 - index * 46} 1140 ${330 - index * 46} 1480 ${300 - index * 46}`}
+              key={`cta-${index}`}
+              d={`M680 ${640 - index * 72}C940 ${520 - index * 72} 1180 ${360 - index * 72} 1480 ${332 - index * 72}`}
+              pathLength={1}
+              data-draw
+            />
+          ))}
+          {[0, 1, 2, 3].map((index) => (
+            <path
+              key={`cta-v-${index}`}
+              d={`M${900 + index * 120} 40L${820 + index * 120} 600`}
               pathLength={1}
               data-draw
             />
           ))}
         </g>
 
-        <circle cx="1150" cy="292" r="146" stroke={GREEN} strokeOpacity="0.65" strokeWidth="2" pathLength={1} data-draw />
-        <circle cx="1150" cy="292" r="98" stroke={BLUE} strokeOpacity="0.8" strokeWidth="2" pathLength={1} data-draw />
+        {/* Solid white disc clipped by blue rings. */}
         <g clipPath="url(#lead-cta-ring)">
+          <circle cx="1136" cy="286" r="152" fill={WHITE} />
+          {[0, 1, 2, 3].map((index) => (
+            <path
+              key={`disc-${index}`}
+              d={`M940 ${196 + index * 60}H1336`}
+              stroke={BLUE}
+              strokeWidth="12"
+              opacity={index % 2 === 0 ? 1 : 0.7}
+            />
+          ))}
           <circle
-            cx="1150"
-            cy="292"
-            r="146"
+            cx="1136"
+            cy="286"
+            r="152"
             stroke={BLUE}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            pathLength={1}
-            data-flow
-            style={{ animationDuration: '24s' }}
+            strokeWidth="14"
+            className="motion-spin"
+            strokeDasharray="46 24"
           />
         </g>
 
-        <path
-          d="M620 520 C 800 400 1010 372 1240 396 C 1330 406 1400 420 1460 442"
-          stroke={BLUE}
-          strokeOpacity="0.6"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          pathLength={1}
-          data-draw
+        <circle cx="1136" cy="286" r="194" stroke={WHITE} strokeWidth="5" pathLength={1} data-draw />
+        <circle
+          cx="1136"
+          cy="286"
+          r="222"
+          stroke={WHITE}
+          strokeOpacity="0.7"
+          strokeWidth="2.4"
+          strokeDasharray="3 13"
+          className="motion-spin motion-spin-reverse"
+          style={{ animationDuration: '44s' }}
         />
-        <circle cx="1150" cy="292" r="7" fill={GREEN} />
-        <circle cx="1150" cy="146" r="4" fill={BLUE} />
 
-        {/* The club mark sits on the ring centre, so it scales with the composition. */}
-        <image
-          href="/brand/kiut-giraffe-mark.png"
-          x="1062"
-          y="204"
-          width="176"
-          height="176"
-          preserveAspectRatio="xMidYMid meet"
-          className="hidden lg:inline"
-        />
+        {/* Flowing white ribbon connecting the headline column to the slab. */}
+        <g strokeLinecap="round">
+          <path
+            d="M520 472C700 392 856 362 1020 388C1180 414 1310 474 1470 492"
+            stroke={WHITE}
+            strokeOpacity="0.9"
+            strokeWidth="5"
+            pathLength={1}
+            data-draw
+          />
+          <path
+            d="M520 472C700 392 856 362 1020 388C1180 414 1310 474 1470 492"
+            stroke={BLUE}
+            strokeWidth="7"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: '23s' }}
+          />
+          <path
+            d="M560 520C730 456 884 432 1040 456C1190 480 1314 526 1464 544"
+            stroke={WHITE}
+            strokeOpacity="0.65"
+            strokeWidth="3"
+            pathLength={1}
+            data-draw
+          />
+        </g>
+
+        {/* Left-edge anchor: a blue slab with a white geometric notch. */}
+        <path d="M-20 340H96C104 420 96 492 66 580H-20Z" fill={BLUE} />
+        <rect x="34" y="320" width="46" height="46" transform="rotate(45 57 343)" fill={WHITE} />
+        <circle cx="96" cy="580" r="10" fill={WHITE} />
       </svg>
     </div>
   )

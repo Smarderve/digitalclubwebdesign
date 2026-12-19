@@ -1,9 +1,9 @@
 # PROJECT STATE — KIUT Digital Club
 
-**Last verified:** 2026-12-10
-**Verified by:** OpenCode (`MOTION-001` review and completion)
-**Baseline code commit:** `eba6487` — "Lead the leadership hero with a real club photograph and one quiet cut"
-**Latest completed task:** `MOTION-001` — site-wide SVG ornaments and palette extension
+**Last verified:** 2026-12-19
+**Verified by:** OpenCode (`DESIGN-009` strict palette, SVG field system and Leadership hero correction)
+**Baseline code commit:** `6ce9d2d` — "Give phones and tablets their own SVG hero compositions"
+**Latest completed task:** `DESIGN-009` — strict three-colour palette, solid page-specific SVG system, rebuilt Leadership hero and restored floating navbar
 **Branch:** `main`
 
 This is the authoritative record of the current implementation. Code is
@@ -20,28 +20,20 @@ silently resolved.
 | Repository root | `C:/Users/Smarderve/Desktop/Projects/Digital Club` |
 | Remote | `Smarderve/digitalclubwebdesign` |
 | Branch | `main` |
-| HEAD at verification | `fbc5172` (documentation baseline) plus the `MOTION-001` commit |
-| Divergence | Local is ahead of `origin/main` by the `DOC-001` and `MOTION-001` commits; not pushed |
+| HEAD at verification | `6ce9d2d` plus the `DESIGN-009` commit |
+| Divergence | Local is ahead of `origin/main`; not pushed |
 | Nested repositories | None. `current-website/DIgital-Club` has no `.git` and is tracked as ordinary files (mode `100644`) |
 | Submodules | None (`git submodule status` empty, no `.gitmodules`) |
 | Staged files | None |
-| Modified tracked | 1 build artifact (`tsconfig.tsbuildinfo`) |
-| Untracked | 1 entry (`.vite/`) |
+| Modified tracked | None after the `DESIGN-009` commit |
+| Untracked | `.vite/` build cache at the repository root (do not commit) |
 | Ignored | `node_modules/`, `dist/`, `*.log`, `.DS_Store`, `.freebuff/project-id` |
 
-### Residual working-tree changes after `MOTION-001`
+### Working tree after `DESIGN-009`
 
-```
-new-website-design/tsconfig.tsbuildinfo      (modified build artifact; do not commit)
-```
-
-```
-.vite/                                       (root build cache; do not commit)
-```
-
-`MOTION-001` committed the previously modified ornament/palette source files and
-the two previously untracked source modules, `ornaments.tsx` and `svgMotion.ts`.
-The residual entries above are build artifacts and are not part of any task.
+The strict palette correction, SVG field system, Leadership hero rebuild and
+related fixes were committed as one logical commit (`DESIGN-009`). `tsconfig.tsbuildinfo`
+was not staged. The only untracked entry is the root `.vite/` cache.
 
 ---
 
@@ -113,13 +105,23 @@ newsletter, settings, profile.
 sample data and no session.
 
 ### Themes and motion
-- Eight theme palettes driven by CSS custom properties; public toggle uses
-  `fresh` (day) and `midnight` (night).
-- Shared reveal hook (`useScrollReveal`) on all public pages.
-- Shared SVG controller (`useSvgMotion`) with scroll progress, viewport pausing
-  and reduced-motion handling.
-- Ornament library (`ornaments.tsx`): `FlowRule`, `ContourField`, `NodeArc`,
-  `PathChain`, `BracketTrail`, `BrandOrbit`, `Seam`.
+- Three light palettes driven by CSS custom properties (`clean` white, `fresh`
+  Green Field, `ocean` Digital Blue). The public toggle switches between the
+  green-led and blue-led fields; the `night` theme and custom accent picker are
+  removed.
+- All interface tokens resolve to KIUT Green `#06AC6A`, Digital Club Blue
+  `#13A9E3`, white, or white-mixed tints of those colours. `.band-green` and
+  `.band-blue` are full-width saturated fields; `.card-on-band` restores light
+  tokens on white plates inside them.
+- Shared reveal hook (`useScrollReveal`) on all pages; content stays visible
+  without JavaScript and under reduced motion.
+- Shared SVG controller (`useSvgMotion`) with scroll progress (`--p`),
+  reversible `data-draw`, continuous `data-flow` / `motion-spin` / `art-float`,
+  viewport pausing (`data-paused`) and reduced-motion completion.
+- Solid-field SVG libraries: `ornaments.tsx` (shared ornaments and footer art),
+  `heroArt.tsx` (per-page hero fields, `SectionLines`, `StageTrack`,
+  `WaveLines`, `MobileHeroArt`, bounded `IntroArt`), `LeadershipArt.tsx` and
+  `LeadershipHero.tsx` (Leadership art-directed hero and section compositions).
 
 ---
 
@@ -132,8 +134,9 @@ sample data and no session.
 | LMS | Feature store is local; member learning routes are wired but not fully server-backed |
 | Leadership portraits | 13 temporary sample photographs flagged `samplePortrait: true`, plus 3 members with no photograph who show initials. The page states this |
 | Admin notifications | `AdminLayout` passes a hardcoded `unread={4}` |
-| Theme system | Non-brand palettes (`sand`, `ocean`, `forest`, `ocean-dark`, `slate`) still exist and are reachable through appearance settings |
-| SVG distribution | Ornaments cover every public masthead; Home, About, Topics, Events, Projects, News, Leadership, Auth and the competitions hub carry section compositions; most member/admin bodies still have none |
+| Theme system | Resolved by `DESIGN-009`: only `clean`, `fresh` and `ocean` remain and every token is an approved colour or white tint |
+| SVG distribution | Hero and section compositions cover every public page, record pages carry a bounded in-flow `IntroArt` strip, footer/auth/JoinBand use solid ornament fields, and `AppShell` renders a shared `DashboardMotif` behind preview dashboards. Member/admin body sections mostly rely on that shared shell motif |
+| Public/live data verification | Backend was offline during `DESIGN-009` verification (`ECONNREFUSED 127.0.0.1:5051`), so API-backed pages were verified in their loading/empty/error states only; preview dashboards were verified with local demo data |
 
 ---
 
@@ -175,27 +178,26 @@ Full task record: `docs/WORK_QUEUE.md` `MOTION-001`; evidence in
 
 ## 6. Known issues and verified gaps
 
-1. **White/neutral dominance.** Public section backgrounds measured as
-   `bg-surface` ×39, `bg-canvas/60` ×19, `bg-canvas` ×4; green is mostly an
-   accent. This contradicts the approved three-colour direction.
-2. **Blue absent from surfaces.** Digital Club Blue appears in tokens, the
-   leadership org chart and SVG ornaments only. It has no meaningful presence in
-   page backgrounds or typography.
-3. **Residual unapproved colours.**
-   - `tailwind.config.ts`: `gold: '#DC8A16'`
-   - `pages/member/Teams.tsx`: `#D9A441`
-   - `pages/admin/Finance.tsx`: `#D9A441`, `#8C6A3F`
-   - `pages/lms/CertificateDetail.tsx`: `#1f2937`
-   - `components/app/AppearancePanel.tsx`: conic gradient with `#6C55C8`, `#B07818`
-   - Non-brand theme ramps in `index.css` / `preferences.ts`
+1. **White/neutral dominance (resolved by `DESIGN-009`).** Public pages now
+   carry full-width `.band-green` and `.band-blue` sections (home programme and
+   community fields, About recognition and CTA, Events calendar, News field,
+   Gallery media, Elections field, Leadership closing sections, footer) plus
+   solid SVG fields in every hero and separator strip.
+2. **Blue absent from surfaces (resolved by `DESIGN-009`).** Digital Club Blue
+   owns full-width sections, solid SVG slabs, the Leadership hero slab, footer
+   and dashboard motifs, as well as typography and linework.
+3. **Residual unapproved colours (resolved by `DESIGN-009`).** Computed-style
+   audit across 69 routes × 3 widths found only `#06AC6A`, `#13A9E3`, white and
+   their white-mixed tints painted in the interface. `#0D8DBE`, gold, amber and
+   default Tailwind `text-green-*`/`text-amber-*` status colours were removed;
+   the last two default utility colours were in `pages/admin/Finance.tsx`.
 4. **Sample leadership portraits.** All 13 are placeholders. The alt text says
    "not a photograph of the member"; the note is displayed on the page. They must
-   be replaced with official photographs.
-5. **Duplicated drawing systems (partly resolved).** One-shot entrance drawing
-   (`.reveal-draw`, `.lead-scroll-draw`, `.lead-draw`) still coexists with
-   reversible scroll drawing (`.motion [data-draw]`). `MOTION-001` stopped the
-   one-shot rules from overriding `[data-flow]` paths, but full consolidation
-   remains `MOTION-002`.
+   be replaced with official photographs (`LEAD-001`).
+5. **Duplicated drawing systems (partly resolved).** Legacy one-shot classes
+   (`.reveal-draw`, `.lead-scroll-draw`, `.lead-draw`) still exist in CSS, but
+   the public hero/section SVG compositions and shared ornaments use the single
+   `useSvgMotion` model. Full CSS cleanup remains optional debt.
 6. **Dead `eyebrow` props.** `PageIntro`, `SectionHead` and `JoinBand` accept
    `eyebrow` but never render it; many call sites still pass values. Visual
    effect is nil, but it is misleading API debt.
@@ -225,17 +227,25 @@ Full task record: `docs/WORK_QUEUE.md` `MOTION-001`; evidence in
 
 ---
 
-## 7. Current design state
+## 7. Current design state (`DESIGN-009`)
 
-- Typography: Inter Variable only, sentence case, display scale
-  `display-xl → micro`.
-- Tokens: green ramp (`brand-*`, exact `#06AC6A`), blue set
-  (`blue.DEFAULT/hover/soft/ink`, exact `#13A9E3`), neutral canvas/surface/ink.
-- Layout: `container-editorial`, editorial mastheads per page, border-based
-  sections, minimal cards on public pages.
-- Navbar: floating glass pill (see §9).
-- Public pages remain visually white-dominant; the design system target is not
-  yet met.
+- Typography: Inter Variable only, sentence case; headings and emphasis in
+  KIUT Green, body and metadata in Digital Club Blue on light surfaces, white
+  with blue/green details on saturated bands, green headings + blue body inside
+  `.card-on-band`.
+- Tokens: strict three-colour system. `brand-*` and `ink-*` scales resolve to
+  KIUT Green, Digital Club Blue or exact white-mixed tints of those two; there
+  is no neutral grey ramp or dark theme.
+- Layout: `container-editorial`, page-specific editorial mastheads, alternating
+  white / solid green / solid blue fields, solid separator strips with clipped
+  SVG contours. Generic eyebrow labels, numbered badges, floating icons,
+  underlines and repeated card grids were removed from public pages.
+- Navbar: original floating rounded pill restored and recoloured only; it has
+  its own glass surface, side margins and radius at every width (390 px:
+  x=32, w=326, h=56; 768 px: x=40, w=688, h=64; 1440 px: x=122, w=1196, h=64).
+  `fixed` glass overlay over the Leadership hero, `sticky` in flow elsewhere.
+- Palette verified by computed style at 390/768/1440; no horizontal overflow on
+  any tested route after fixing the auth mobile decoration clip.
 
 ---
 
@@ -243,19 +253,25 @@ Full task record: `docs/WORK_QUEUE.md` `MOTION-001`; evidence in
 
 - No animation libraries. CSS keyframes + two hooks.
 - `useScrollReveal`: one IntersectionObserver for `[data-reveal]`, stagger
-  groups, MutationObserver for late content, content stays visible without JS.
-- `useSvgMotion`: writes `--p`, pauses loops off-screen, respects reduced motion.
+  groups, MutationObserver for late content, content stays visible without JS
+  and under reduced motion.
+- `useSvgMotion`: writes `--p`, toggles `data-paused` off screen, completes
+  paths under reduced motion.
 - Continuous: flowing dashes (`data-flow`), slow rotation (`motion-spin`),
-  hero drift (`hero-drift`).
-- Coverage: reveals across public pages and several dashboard/LMS screens;
-  ornaments on every public masthead, Home, Leadership, Auth, `CompetitionHub`,
-  and `components/app/primitives`.
-- Every ornament receives `useSvgMotion`: `--p` scroll progress, `data-paused` off
-  screen, reduced-motion completion. Verified in-browser: `motion-flow` runs
-  while visible, pauses off screen, and becomes `none` under reduced motion.
-- Main limitation: the legacy one-shot drawing model still exists alongside the
-  scroll model (`MOTION-002`), and SVG presence is sparse in most member/admin
-  body sections.
+  floating objects (`art-float`), combined with scroll-driven path draw
+  (`data-draw`) and transforms. Speeds vary by composition.
+- Coverage: every public hero has a page-specific solid SVG composition;
+  `SectionLines` / `StageTrack` / `WaveLines` provide solid separator strips;
+  `IntroArt` adds a bounded 128 px in-flow SVG strip on record pages; `JoinBand`
+  and the footer carry solid SVG fields; `AppShell` renders `DashboardMotif`
+  behind preview dashboards. All 69 audited routes reported SVG elements.
+- Verified in browser on home: `--p` changes with scroll and reverses
+  (1 → 0.53 → 0.45 → 0.53 → back to 1), off-screen ornaments receive
+  `data-paused`, and with `prefers-reduced-motion: reduce` all reveal elements
+  are visible, `stroke-dashoffset` is `0px`, and `motion-flow` / `motion-spin`
+  compute to `none`.
+- Main limitation: member/admin body sections mostly rely on the shared shell
+  motif rather than per-screen art, and the legacy one-shot CSS classes remain.
 
 Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
@@ -282,12 +298,12 @@ Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
 | Requirement | Current state |
 |---|---|
-| KIUT Green `#06AC6A` | Tokenised and used for primary actions, links, focus, many accents |
-| Digital Club Blue `#13A9E3` | Tokenised; used in org chart and ornaments; absent from surfaces |
-| White `#FFFFFF` | Dominant surface colour across public pages |
-| No other interface colours | Improved, not met: theme accents and ramps now use green/blue, but the `gold` token, hardcoded hex values and non-brand theme surfaces remain (`BRAND-001`, `THEME-001`) |
-| Natural photo colour | Partly met: no CSS tint or grade is applied; the Leadership hero asset received a mild white-balance correction until the owner supplies the original (`LEAD-003`) |
-| Green and blue both visible | Partially met: green across actions and accents; blue in linework and the org chart, still no blue surfaces |
+| KIUT Green `#06AC6A` | Tokenised and used for full-width `.band-green` fields, headings, primary actions, SVG slabs/contours, footer and focus |
+| Digital Club Blue `#13A9E3` | Tokenised and used for full-width `.band-blue` fields, body copy/labels, SVG slabs/contours, Leadership hero slab and footer |
+| White `#FFFFFF` | Contrast, photography mattes and typography/linework on saturated fields; white-tinted brand mixes form pale grounds |
+| No other interface colours | Met in computed-style audit across 69 routes × 390/768/1440: only the three colours and white-mixed tints are painted |
+| Natural photo colour | Met: no CSS tint or grade; Leadership hero uses the available club photograph (`LEAD-003` still owns supplying the ungraded original file) |
+| Green and blue both visible | Met: every public page carries full-width or solid SVG fields of both colours alongside white content areas |
 
 ---
 
@@ -319,15 +335,19 @@ Full requirements: [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
 ## 12. Next recommended task
 
-`MOTION-001` is complete and committed. Do not reopen it without a specific
-regression.
+`DESIGN-009` is complete and committed locally. Do not reopen it without a
+specific regression.
 
-**Next, in order:**
+**Remaining work, in order:**
 
-`NAV-001` is closed. The bar is a fixed overlay on the Leadership page and
-keeps the sticky pill elsewhere.
-
-1. `BRAND-001` — enforce the three-colour system through tokens, including
+1. `LEAD-001` — replace the temporary leadership portraits with official
+   photographs.
+2. Re-verify API-backed pages when the Flask backend is running; `DESIGN-009`
+   could only view their loading/empty/error states.
+3. `UI-001` — remove dead `eyebrow` props from call sites or delete the prop.
+4. `BUILD-001` — stop tracking `tsconfig.tsbuildinfo`.
+5. Remaining admin/member backend migration (`DATA-001`, `DATA-002`) and stale
+   root docs reconciliation (`DOC-002`).
    removing the remaining residual hex values.
 2. `MOTION-002` — consolidate the one-shot and scroll drawing models.
 3. `MOTION-003` — extend SVG compositions to major sections of every public page.
@@ -513,5 +533,61 @@ without reduced motion; nothing stays hidden after a full scroll.
   `MOBILE-001` in `docs/CHANGELOG.md`.
 - Correctness note: §16 said the `sample-*` portraits were deleted. They are
   still present in `public/images/leadership/` and still referenced. §16 is kept
-  for history; this section describes the current state.
+  for history; this section describes the state as of 2026-12-12.
 - Verification and files: see `docs/CHANGELOG.md` `LEAD-005`.
+
+---
+
+## 21. Strict palette, SVG field system and rebuilt Leadership hero (2026-12-19, `DESIGN-009`)
+
+This section supersedes §19, §20 and earlier notes where they conflict: the
+owner's 2026-12-19 correction rejects the night theme, neutral `ink-*` ramp,
+neutral/gradient bands, line-only SVG heroes and the blue Shelf hero.
+
+- **Palette:** only KIUT Green `#06AC6A`, Digital Club Blue `#13A9E3`, White
+  `#FFFFFF`, and white-mixed tints of the two brand colours. `night` theme,
+  custom accent picker, hardcoded `#0D8DBE`/gold/amber colours and the last
+  default Tailwind colour utilities were removed. `brand-300/400/500` were
+  aligned to exact white mixes of green.
+- **Fields:** `.band-green` and `.band-blue` are full-width saturated brand
+  fields with white typography, hairlines, badges and outlined controls; the
+  partner colour carries details. `.card-on-band` restores the light token
+  context on white panels inside bands. Public pages alternate white areas with
+  green and blue fields; the all-white template is gone.
+- **Navbar:** original floating rounded glass pill kept and recoloured only.
+  Verified geometry: 390 px → x=32, w=326, h=56; 768 px → x=40, w=688, h=64;
+  1440 px → x=122, w=1196, h=64; `border-radius: 9999px`; `sticky` in flow,
+  `fixed` over the Leadership hero.
+- **SVG:** `heroArt.tsx` rebuilt around solid clipped fields and layered
+  geometry for every page hero (`HeroFieldMotif`, `HERO_FIELDS`, `MobileField`,
+  `SectionLines`, `StageTrack`, `WaveLines`, bounded in-flow `IntroArt`);
+  `ornaments.tsx` rewritten with solid filled fields, clip paths and `--orn-*`
+  tokens; `JoinBand`, footer, auth shell and `AppShell` dashboard motif carry
+  solid SVG; all public pages use solid separator strips between sections.
+  Motion combines reversible scroll draw with flowing dashes, travelling points,
+  rotation and float in one `useSvgMotion` controller.
+- **Leadership hero:** rebuilt `LeadershipHero.tsx` + `LeadershipArt.tsx` as one
+  art-directed composition over the genuine group photograph: solid blue
+  architectural slab, solid green anchor, blue inner facet, white/green/blue
+  contours, ringed photo window, spinning dial and travelling points; headline
+  and sentence on a solid green field at the bottom. Black panel, shelf gradient
+  and `#0D8DBE` removed. `Leadership.tsx` uses a blue section field with a white
+  `.card-on-band` chart and green closing field.
+- **Generic decoration removed:** decorative eyebrows are not rendered by
+  `SectionHead`/`PageIntro`; numbered step badges, floating icon tiles, card
+  grids, standalone underline decorations and repeated captions were removed
+  from public pages. `LinkArrow` and button `link` variant no longer underline
+  statically.
+- **Defects fixed during verification:** mobile auth horizontal overflow (85 px
+  from the centred BrandOrbit, now clipped inside an `overflow-hidden`
+  decoration wrapper); `/preview/admin/projects` crash (`RangeError: Invalid
+  time value` from formatting the non-date year string `"Published on
+  homepage"`, now only ISO-like dates are formatted).
+- **Verification:** typecheck and build pass; 207 route/viewport combinations
+  (69 routes × 390/768/1440) checked for overflow, painted colours, console/page
+  errors and reveals; motion scroll/reverse/off-screen-pause/reduced-motion
+  checks on home and Leadership; screenshots reviewed at all three widths.
+- **Limitation:** Flask backend was unavailable during verification, so
+  API-backed pages were checked in loading/empty/error states and preview routes
+  with local demo data; populated live-data states and non-Chromium browsers
+  were not verified.

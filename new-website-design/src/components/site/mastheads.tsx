@@ -93,7 +93,7 @@ export function EventsMasthead() {
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href="#calendar"
-                className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-800 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
+                className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-800"
               >
                 Jump to the calendar
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
@@ -135,16 +135,15 @@ export function ProjectsMasthead() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 divide-x divide-line border-t border-line sm:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-5 sm:grid-cols-4">
           {[
-            ['01', 'Build', 'Member teams ship a real artefact.'],
-            ['02', 'Document', 'Stack and outcomes are recorded.'],
-            ['03', 'Review', 'Admins publish the record.'],
-            ['04', 'Show', 'The catalogue stays public.'],
-          ].map(([index, title, text]) => (
-            <div key={index} className="px-4 py-4 first:pl-0 sm:px-5">
-              <p className="font-mono text-[0.625rem] text-brand-700">{index}</p>
-              <p className="mt-1 text-[0.8125rem] font-semibold text-ink-900">{title}</p>
+            ['Build', 'Member teams ship a real artefact.'],
+            ['Document', 'Stack and outcomes are recorded.'],
+            ['Review', 'Admins publish the record.'],
+            ['Show', 'The catalogue stays public.'],
+          ].map(([title, text]) => (
+            <div key={title}>
+              <p className="text-[0.8125rem] font-semibold text-ink-900">{title}</p>
               <p className="mt-0.5 hidden text-[0.6875rem] leading-5 text-ink-500 sm:block">{text}</p>
             </div>
           ))}
@@ -192,12 +191,10 @@ export function TopicsMasthead() {
                   {index < paths.length - 1 ? (
                     <span
                       aria-hidden
-                      className="absolute left-[13px] top-7 h-[calc(100%-12px)] w-px border-l border-dashed border-brand-300"
+                      className="absolute left-[5px] top-5 h-[calc(100%-10px)] w-px border-l border-dashed border-brand-300"
                     />
                   ) : null}
-                  <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-300 bg-surface font-mono text-[0.625rem] text-brand-800">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
+                  <span className="relative z-10 mt-1.5 flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-2 border-brand-600 bg-surface" />
                   <div>
                     <p className="text-[0.875rem] font-semibold text-ink-950">{path.title}</p>
                     <p className="mt-0.5 text-[0.6875rem] leading-5 text-ink-500">{path.tags.slice(0, 4).join(' · ')}</p>
@@ -296,9 +293,8 @@ export function AboutMasthead() {
       <div className="container-editorial relative z-10 grid gap-10 py-12 lg:grid-cols-[260px_1fr] lg:py-16">
         <div className="flex flex-col justify-between border-t rule-strong pt-3">
           <div className="mt-8 space-y-1 lg:mt-0">
-            {['Learn', 'Build', 'Share'].map((item, index) => (
+            {['Learn', 'Build', 'Share'].map((item) => (
               <p key={item} className="flex items-baseline gap-3 text-[0.8125rem] text-ink-600">
-                <span className="font-mono text-[0.5625rem] text-brand-700">0{index + 1}</span>
                 {item}
               </p>
             ))}
@@ -399,7 +395,7 @@ export function ContactMasthead({ email, phone }: { email: string; phone: string
           </p>
         </div>
         <div className="relative">
-          <dl className="divide-y divide-line border-y border-line bg-surface">
+          <dl className="card-on-band overflow-hidden rounded-xl border border-white/60 bg-surface px-4">
             <div className="flex items-baseline justify-between gap-4 py-3">
               <dt className="font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-ink-400">Email</dt>
               <dd className="text-right text-[0.8125rem] font-medium text-ink-900">{email}</dd>
@@ -435,16 +431,10 @@ export function ElectionsMasthead() {
               candidates once the club releases them.
             </p>
           </div>
-          <ol className="grid grid-cols-2 gap-px overflow-hidden border border-line bg-line sm:grid-cols-4 lg:grid-cols-2">
-            {[
-              ['01', 'Nominations'],
-              ['02', 'Screening'],
-              ['03', 'Voting'],
-              ['04', 'Results'],
-            ].map(([index, label]) => (
-              <li key={index} className="bg-surface px-3 py-3">
-                <p className="font-mono text-[0.5625rem] text-brand-700">{index}</p>
-                <p className="mt-0.5 text-[0.75rem] font-medium text-ink-900">{label}</p>
+          <ol className="grid grid-cols-2 gap-x-8 gap-y-3 border-t border-line pt-5 sm:grid-cols-4">
+            {['Nominations', 'Screening', 'Voting', 'Results'].map((label) => (
+              <li key={label} className="text-[0.8125rem] font-semibold text-ink-900">
+                {label}
               </li>
             ))}
           </ol>

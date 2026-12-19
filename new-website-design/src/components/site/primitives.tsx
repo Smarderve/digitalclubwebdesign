@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight } from '../ui/icons'
 import { cn } from '../../lib/utils'
+import { useSvgMotion } from '../../lib/svgMotion'
 import { ButtonLink } from '../ui/button'
 import type { HeroMedia } from './hero'
 
@@ -67,7 +68,7 @@ export function LinkArrow({ to, children, className }: { to: string; children: R
     <Link
       to={to}
       className={cn(
-        'group inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-800 underline decoration-brand-300 underline-offset-4 transition-colors hover:decoration-brand-700',
+        'group inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-800 transition-colors hover:text-brand-700',
         className,
       )}
     >
@@ -79,6 +80,84 @@ export function LinkArrow({ to, children, className }: { to: string; children: R
 
 export function MetaDivider() {
   return <span aria-hidden className="inline-block h-3 w-px bg-ink-200" />
+}
+
+function JoinBandArt() {
+  const ref = useSvgMotion<HTMLDivElement>()
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  return (
+    <div ref={ref} aria-hidden className="motion pointer-events-none absolute inset-0">
+      <svg viewBox="0 0 1440 560" preserveAspectRatio="none" className="h-full w-full" fill="none">
+        <defs>
+          <clipPath id={`join-slab-${uid}`}>
+            <path d="M1010 -20H1460V580H930C904 386 936 162 1010 -20Z" />
+          </clipPath>
+          <clipPath id={`join-wedge-${uid}`}>
+            <path d="M-20 400C130 438 286 480 500 580H-20Z" />
+          </clipPath>
+        </defs>
+        <path d="M1010 -20H1460V580H930C904 386 936 162 1010 -20Z" fill="rgb(var(--brand-green))" />
+        <g clipPath={`url(#join-slab-${uid})`}>
+          {[0, 1, 2, 3, 4].map((index) => (
+            <path
+              key={index}
+              d={`M900 ${70 + index * 96}C1040 ${34 + index * 96} 1240 ${118 + index * 96} 1470 ${62 + index * 96}`}
+              stroke="rgb(255 255 255)"
+              strokeOpacity="0.7"
+              strokeWidth="3"
+              vectorEffect="non-scaling-stroke"
+              pathLength={1}
+              data-draw
+            />
+          ))}
+          <path
+            d="M900 356C1050 290 1220 386 1470 286"
+            stroke="rgb(255 255 255)"
+            strokeWidth="4"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: '18s' }}
+          />
+        </g>
+        <path d="M-20 400C130 438 286 480 500 580H-20Z" fill="rgb(var(--brand-green))" />
+        <g clipPath={`url(#join-wedge-${uid})`}>
+          <path
+            d="M-20 456C120 476 250 514 420 566"
+            stroke="rgb(255 255 255)"
+            strokeWidth="3.4"
+            vectorEffect="non-scaling-stroke"
+            pathLength={1}
+            data-draw
+          />
+        </g>
+        <g className="motion-spin" style={{ animationDuration: '54s', transformOrigin: '1080px 280px' }}>
+          <circle cx="1080" cy="280" r="252" stroke="rgb(255 255 255)" strokeWidth="3" strokeDasharray="20 16" />
+          <circle cx="1080" cy="28" r="10" fill="rgb(255 255 255)" />
+        </g>
+        <path
+          d="M-20 338C220 306 420 362 640 318C820 282 930 210 1040 150"
+          stroke="rgb(255 255 255)"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-draw
+        />
+        <path
+          d="M-20 338C220 306 420 362 640 318C820 282 930 210 1040 150"
+          stroke="rgb(var(--brand-green))"
+          strokeWidth="4"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-flow
+          style={{ animationDuration: '22s' }}
+        />
+      </svg>
+    </div>
+  )
 }
 
 export function JoinBand({
@@ -97,8 +176,9 @@ export function JoinBand({
   media?: HeroMedia
 }) {
   return (
-    <section className="band-blue">
-      <div className="container-editorial grid gap-10 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
+    <section className="band-blue relative isolate overflow-hidden">
+      <JoinBandArt />
+      <div className="container-editorial relative z-10 grid gap-10 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
         <div className="max-w-[680px]">
           <h2 className="text-display-md text-ink-950">{title}</h2>
           <p className="mt-3 max-w-[56ch] text-[0.9375rem] leading-7 text-ink-600">{description}</p>
@@ -113,7 +193,7 @@ export function JoinBand({
           </div>
         </div>
         {media ? (
-          <figure className="relative overflow-hidden rounded-xl">
+          <figure className="relative overflow-hidden rounded-xl border-4 border-white">
             <img
               src={media.src}
               srcSet={media.srcSet}
@@ -135,13 +215,11 @@ export function TypeCover({
   label,
   className,
   tone = 'green',
-  index,
 }: {
   title: string
   label?: string
   className?: string
   tone?: 'green' | 'charcoal' | 'soft'
-  index?: string
 }) {
   return (
     <div
@@ -162,7 +240,6 @@ export function TypeCover({
         >
           {label ?? 'KIUT Digital Club'}
         </span>
-        {index ? <span className="font-mono text-[0.6875rem] opacity-60">{index}</span> : null}
       </div>
       <div className="relative mt-10">
         <p

@@ -5,9 +5,8 @@ import { Loader2 } from './icons'
 import { cn } from '../../lib/utils'
 
 const variants = {
-  /* The primary action is the theme's brand colour exactly (for the green
-     themes that is #06AC6A), not a tint of it. The foreground token is dark,
-     because dark labels on this green reach 7:1 while white reaches 3:1. */
+  /* The primary action is the theme's brand colour exactly (#06AC6A or
+     #13A9E3), with white label. Hover moves to the partner brand colour. */
   primary:
     'bg-[rgb(var(--btn-primary))] btn-primary-fg shadow-xs hover:bg-[rgb(var(--btn-primary-hover))] hover:shadow-md active:bg-[rgb(var(--btn-primary-hover))] disabled:bg-ink-200 disabled:text-ink-500',
   secondary:
@@ -18,7 +17,7 @@ const variants = {
   brandSoft: 'bg-brand-50 text-brand-800 hover:bg-brand-100 active:bg-brand-200 disabled:text-ink-400',
   danger: 'bg-danger text-white hover:bg-danger-strong active:bg-danger-strong disabled:bg-ink-200',
   dangerSoft: 'bg-danger-soft text-danger hover:bg-danger-soft-strong active:bg-danger-soft-strong',
-  link: 'px-0 text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700',
+  link: 'px-0 text-brand-700 hover:text-brand-800',
 } as const
 
 const sizes = {
@@ -51,7 +50,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <button
       ref={ref}
-      className={cn(base, variants[variant], sizes[size], className)}
+      className={cn(base, 'btn', `btn-${variant}`, variants[variant], sizes[size], className)}
       disabled={disabled || loading}
       {...props}
     >
@@ -85,7 +84,7 @@ export function ButtonLink({
   rel?: string
   'aria-label'?: string
 }) {
-  const classes = cn(base, variants[variant], sizes[size], className)
+  const classes = cn(base, 'btn', `btn-${variant}`, variants[variant], sizes[size], className)
   if (to) {
     return (
       <Link to={to} className={classes} {...props}>

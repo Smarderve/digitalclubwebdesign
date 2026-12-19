@@ -44,16 +44,16 @@ export const AVATAR_ICONS: { id: AvatarIcon; label: string }[] = [
   { id: 'community', label: 'Community' },
 ]
 
-/** KIUT Green and Digital Club Blue only; every option keeps white art legible. */
+/** KIUT Green and Digital Club Blue only; solid fills keep white art legible. */
 export const AVATAR_THEMES: { id: AvatarTheme; label: string; background: string }[] = [
   { id: 'forest', label: 'Green', background: '#06AC6A' },
-  { id: 'jade', label: 'Light green', background: 'linear-gradient(145deg, #06AC6A 0%, #41C08D 100%)' },
+  { id: 'jade', label: 'Green', background: '#06AC6A' },
   { id: 'slate', label: 'Blue', background: '#13A9E3' },
-  { id: 'ocean', label: 'Deep blue', background: 'linear-gradient(145deg, #0B7098 0%, #13A9E3 100%)' },
-  { id: 'teal', label: 'Green to blue', background: 'linear-gradient(145deg, #06AC6A 0%, #13A9E3 100%)' },
-  { id: 'clay', label: 'Blue to green', background: 'linear-gradient(145deg, #13A9E3 0%, #06AC6A 100%)' },
-  { id: 'indigo', label: 'Light blue', background: 'linear-gradient(145deg, #13A9E3 0%, #7FD0F1 100%)' },
-  { id: 'stone', label: 'Pale green', background: 'linear-gradient(145deg, #06AC6A 0%, #7FD0F1 100%)' },
+  { id: 'ocean', label: 'Blue', background: '#13A9E3' },
+  { id: 'teal', label: 'Green', background: '#06AC6A' },
+  { id: 'clay', label: 'Blue', background: '#13A9E3' },
+  { id: 'indigo', label: 'Blue', background: '#13A9E3' },
+  { id: 'stone', label: 'Green', background: '#06AC6A' },
 ]
 
 export function avatarBackground(theme: AvatarTheme | null | undefined) {

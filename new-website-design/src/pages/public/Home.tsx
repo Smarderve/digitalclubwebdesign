@@ -6,7 +6,7 @@ import { Badge, EmptyState } from '../../components/ui'
 import { JoinBand, LinkArrow, SectionHead } from '../../components/site/primitives'
 import { EditorialFigure, clubMedia, media } from '../../components/site/hero'
 import { HomeHero } from '../../components/site/HomeHero'
-import { ContourField, FlowRule, FrameGrid, StageTrack } from '../../components/site/ornaments'
+import { FlowRule, StageTrack, WaveLines } from '../../components/site/ornaments'
 import { SectionLines } from '../../components/site/heroArt'
 import { homeForRole, useAuth } from '../../context/AuthContext'
 import { usePublicData } from '../../lib/usePublicData'
@@ -53,7 +53,6 @@ export function Home() {
 
       {/* The club */}
       <section className="section relative isolate overflow-hidden border-b border-line">
-        <SectionLines variant="weave" className="inset-x-0 top-0 h-[240px] opacity-70" />
         <div className="container-editorial relative z-10">
           <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
             <h2 className="max-w-[16ch] text-display-lg text-ink-950" data-reveal>
@@ -66,7 +65,6 @@ export function Home() {
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
                 <LinkArrow to="/about">Read about the club</LinkArrow>
-                <LinkArrow to="/about">About the club</LinkArrow>
               </div>
             </div>
           </div>
@@ -92,10 +90,12 @@ export function Home() {
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <SectionLines variant="weave" className="inset-0 h-full w-full" />
+      </div>
 
       {/* What members do */}
       <section className="section band-green relative isolate overflow-hidden">
-        <SectionLines variant="rail" className="inset-x-0 bottom-0 h-[130px] w-full opacity-80" />
         <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="What members do"
@@ -103,13 +103,10 @@ export function Home() {
             action={{ label: 'How to join', to: '/about#faq' }}
           />
           <div className="mt-10 grid gap-x-10 gap-y-0 sm:grid-cols-2" data-reveal>
-            {BENEFITS.slice(0, 4).map((benefit, index) => (
-              <article key={benefit.title} className="group grid grid-cols-[44px_1fr] gap-4 border-t border-line py-6">
-                <span className="font-mono text-[0.6875rem] text-ink-400">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 className="text-[1.0625rem] font-semibold text-ink-950">{benefit.title}</h3>
-                  <p className="mt-1.5 max-w-[46ch] text-[0.8125rem] leading-6 text-ink-500">{benefit.description}</p>
-                </div>
+            {BENEFITS.slice(0, 4).map((benefit) => (
+              <article key={benefit.title} className="group border-t border-line py-6">
+                <h3 className="text-[1.0625rem] font-semibold text-ink-950">{benefit.title}</h3>
+                <p className="mt-1.5 max-w-[46ch] text-[0.8125rem] leading-6 text-ink-100">{benefit.description}</p>
               </article>
             ))}
           </div>
@@ -118,6 +115,9 @@ export function Home() {
           </div>
         </div>
       </section>
+      <div className="band-green relative h-28 w-full overflow-hidden sm:h-36">
+        <SectionLines variant="rail" tone="on-green" className="inset-0 h-full w-full" />
+      </div>
 
       {/* Skills band: the club's published skill categories, moving slowly. */}
       <section aria-label="Skill categories" className="overflow-hidden border-b border-line bg-brand-50/60 py-3">
@@ -136,7 +136,6 @@ export function Home() {
 
       {/* Learning paths */}
       <section className="section relative isolate overflow-hidden border-b border-line">
-        <SectionLines variant="arc" className="inset-x-0 bottom-0 h-[180px] w-full opacity-70" />
         <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="Learning paths"
@@ -145,7 +144,7 @@ export function Home() {
           />
           <div className="mt-9 grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
             <div className="divide-y divide-line border-y border-line" role="tablist" aria-label="Learning paths">
-              {LEARNING_PATHS.map((item, index) => {
+              {LEARNING_PATHS.map((item) => {
                 const selected = item.slug === activePath
                 return (
                   <button
@@ -158,12 +157,7 @@ export function Home() {
                       selected ? 'text-ink-950' : 'text-ink-500 hover:text-ink-800',
                     )}
                   >
-                    <span className="flex items-center gap-4">
-                      <span className={cn('font-mono text-[0.625rem]', selected ? 'text-brand-700' : 'text-ink-400')}>
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className={cn('text-[1rem]', selected ? 'font-semibold' : 'font-medium')}>{item.title}</span>
-                    </span>
+                    <span className={cn('text-[1rem]', selected ? 'font-semibold' : 'font-medium')}>{item.title}</span>
                     <ArrowRight
                       className={cn(
                         'h-4 w-4 transition-transform duration-300',
@@ -202,23 +196,23 @@ export function Home() {
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <SectionLines variant="arc" className="inset-0 h-full w-full" />
+      </div>
 
       {/* Projects */}
       <section className="section band-blue relative isolate overflow-hidden">
-        <SectionLines variant="weave" className="inset-x-0 top-0 h-[190px] opacity-60" />
-        <FrameGrid className="right-0 top-12 hidden h-[300px] w-[260px] opacity-35 xl:block" tone="blue" speed={31} />
         <div className="container-editorial relative z-10 grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <div>
             <SectionHead eyebrow="Projects" title="Built by members" action={{ label: 'All projects', to: '/projects' }} />
             <div className="mt-8 divide-y divide-line border-y border-line" data-reveal>
               {projects.length ? (
-                projects.map((project, index) => (
+                projects.map((project) => (
                   <a
                     key={project.id}
                     href={`/projects#project-${project.id}`}
-                    className="group grid grid-cols-[36px_1fr_auto] items-start gap-4 py-5 transition-colors hover:bg-surface/70"
+                    className="group grid grid-cols-[1fr_auto] items-start gap-4 py-5 transition-colors hover:bg-white/10"
                   >
-                    <span className="font-mono text-[0.6875rem] text-ink-400">{String(index + 1).padStart(2, '0')}</span>
                     <span>
                       <span className="block text-[1.0625rem] font-semibold text-ink-950 group-hover:text-brand-800">
                         {project.title}
@@ -254,11 +248,13 @@ export function Home() {
           </div>
         </div>
       </section>
+      <div className="band-blue relative h-28 w-full overflow-hidden sm:h-36">
+        <SectionLines variant="weave" tone="on-blue" className="inset-0 h-full w-full" />
+      </div>
 
       {/* Programme */}
       <section className="section relative isolate overflow-hidden border-b border-line">
-        <StageTrack className="bottom-0 left-0 h-24 w-full opacity-35" speed={22} />
-        <div className="container-editorial">
+        <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="Programme"
             title="Competitions and the event calendar"
@@ -316,11 +312,13 @@ export function Home() {
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <StageTrack className="inset-0 h-full w-full" speed={22} />
+      </div>
 
       {/* Community */}
       <section className="section relative isolate overflow-hidden border-b border-line bg-canvas/60">
-        <ContourField className="right-0 top-4 hidden h-[220px] w-[340px] opacity-40 xl:block" tone="blue" speed={30} />
-        <div className="container-editorial">
+        <div className="container-editorial relative z-10">
           <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
             <div data-reveal>
               <h2 className="mt-3 max-w-[14ch] text-display-md text-ink-950">Students teaching students.</h2>
@@ -354,7 +352,9 @@ export function Home() {
           </div>
         </div>
       </section>
-
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <WaveLines className="inset-0 h-full w-full" tone="blue" speed={24} />
+      </div>
 
       <JoinBand
         media={joinImage}

@@ -11,6 +11,95 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-19 · OpenCode · DESIGN-009 — Strict three-colour palette, solid SVG field system and rebuilt Leadership hero
+
+- **Summary:** Applied the owner's latest critical design correction across the
+  whole SPA while preserving routes, content and behaviour.
+  - **Palette:** every designed interface colour is now KIUT Green `#06AC6A`,
+    Digital Club Blue `#13A9E3`, White `#FFFFFF` or a white-mixed tint of the two
+    brand colours. Removed the `night` dark theme, neutral/legacy token ramps,
+    custom accent picker, night CSS selectors, `#0D8DBE` shelf gradient, gold
+    and amber values, and the last default Tailwind colour utilities in
+    `admin/Finance.tsx`. Aligned `brand-300/400/500` to exact white mixes of green.
+  - **Fields:** `.band-green` and `.band-blue` are full-width saturated brand
+    fields with white typography, hairlines, badges and controls; the partner
+    colour carries details. `.card-on-band` restores the light token context on
+    white panels inside bands. Public pages alternate white with solid green and
+    blue sections instead of defaulting to an all-white template.
+  - **Navbar:** the original floating rounded glass pill is preserved and
+    recoloured only; no full-width block. Verified geometry 390 px → x=32, w=326,
+    h=56; 768 px → x=40, w=688, h=64; 1440 px → x=122, w=1196, h=64; radius
+    9999 px; sticky in flow, fixed over the Leadership hero.
+  - **SVG system:** rewrote `ornaments.tsx` and rebuilt `heroArt.tsx` around
+    solid brand-colour slabs, clip paths, layered geometry, connecting paths
+    and separator strips (`SectionLines`, `StageTrack`, `WaveLines`,
+    `HeroFieldMotif`, `HERO_FIELDS`, `MobileHeroArt` with solid `MobileField`,
+    and a bounded in-flow `IntroArt`). `JoinBand`, footer, auth shell,
+    Leadership sections and `AppShell` (`DashboardMotif`) carry solid SVG
+    compositions. All use the single `useSvgMotion` controller combining
+    reversible scroll progress (`--p`, `data-draw`) with continuous loops
+    (`data-flow`, `motion-spin`, `art-float`), off-screen pausing and
+    reduced-motion completion. Scroll-driven paths never hide content.
+  - **Leadership hero:** rebuilt `LeadershipHero.tsx` and `LeadershipArt.tsx` as
+    one art-directed composition over the genuine club group photograph — solid
+    blue architectural slab, solid green anchor with blue facet, white/green/blue
+    flowing contours, ringed photo window, spinning dial and travelling points,
+    with headline and sentence on a solid green field. Removed the black panel,
+    shelf gradient and `#0D8DBE`.
+  - **Generic decoration removed:** inert decorative eyebrow labels no longer
+    render; numbered step/portrait badges, floating icon tiles, repeated card
+    grids, standalone link/button underlines and repeated captions were removed
+    from public pages. `LinkArrow` and `button` link variant no longer underline
+    statically.
+  - **Defects fixed:** clipped the auth decoration wrapper to remove an 85 px
+    mobile horizontal overflow on login/register/forgot-password; guarded the
+    admin projects date formatter against the non-date year string
+    `"Published on homepage"` that crashed `/preview/admin/projects` with
+    `RangeError: Invalid time value`.
+- **Files changed:**
+  - Design tokens/config: `new-website-design/src/index.css`,
+    `new-website-design/tailwind.config.ts`
+  - Shell and settings: `new-website-design/src/App.tsx`,
+    `src/features/settings/preferences.ts`,
+    `src/components/app/AppShell.tsx`, `src/components/app/AppearancePanel.tsx`
+  - Site SVG and shared UI: `src/components/site/{LeadershipArt,LeadershipHero,ThemeToggle,cards,heroArt,mastheads,ornaments,primitives}.tsx`,
+    `src/components/ui/{badge,button,misc}.tsx`, `src/lib/avatar.ts`
+  - Pages: `src/pages/auth/AuthLayout.tsx`,
+    `src/pages/admin/{Finance,Projects}.tsx`,
+    `src/pages/member/CompetitionHub.tsx`,
+    `src/pages/public/{About,Contact,Elections,Events,Gallery,Home,Leadership,Learn,Members,News,Projects,Topics}.tsx`
+  - Documentation: `docs/CHANGELOG.md`, `docs/DECISIONS.md` (D-019, D-020;
+    D-016/D-017 marked superseded), `docs/DESIGN_SYSTEM.md`,
+    `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`
+- **Verification:**
+  - `npx tsc --noEmit -p tsconfig.json` passed (exit 0).
+  - `npm run build` finished successfully (`✓ built in 17.10s`; only the
+    existing chunk-size warning).
+  - Playwright-core + Chrome audit of 207 route/viewport combinations
+    (69 routes × 390/768/1440) covering all public, auth, record, preview
+    member/admin routes: no horizontal overflow, no console/page errors after
+    the two fixes, and computed-style inspection found only the three approved
+    colours and exact white-mixed tints (SVG `<title>`/root defaults excluded
+    as non-painted).
+  - Scroll/reverse/pause/reduced-motion checks on `/` and `/leadership`: `--p`
+    moved 1 → 0.53 → 0.45 → 0.53 → 1 on scroll forward and back; off-screen
+    ornaments set `data-paused`; under `prefers-reduced-motion: reduce` all 18
+    home and 20 Leadership reveals had opacity 1, `stroke-dashoffset: 0px`, and
+    `animation-name: none` for flows/spins.
+  - Navbar geometry measured at 390/768/1440; floating pill margins, radius and
+    sticky/fixed behaviour confirmed.
+  - Screenshots reviewed at desktop/tablet/mobile for Home, About, Leadership,
+    Events, Projects, Contact, Members, Topics, Learn, Gallery, News,
+    Elections, login, preview member/admin and admin projects.
+- **Not verified:** The Flask backend was unavailable during verification
+  (`ECONNREFUSED 127.0.0.1:5051`), so API-backed public/member/admin routes
+  were checked in loading/empty/error states only; preview routes used local
+  demo data. Populated live-data states, non-Chromium browsers and real
+  mobile devices were not verified. Strict green/blue text on white has lower
+  contrast than neutral text by design of the owner's palette.
+- **Commit:** the `DESIGN-009` commit on local `main` (see
+  `git log --grep DESIGN-009`). Not pushed or deployed.
+
 ### 2026-12-14 · Freebuff · MOBILE-001 — Phone and tablet SVG has its own composition
 
 - **Summary:** The desktop hero drawings were being squeezed into the phone

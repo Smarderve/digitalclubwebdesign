@@ -27,7 +27,7 @@ export function ProjectFeature({
       data-reveal-type="scale"
       className="grid overflow-hidden rounded-lg border border-line bg-surface lg:grid-cols-[0.92fr_1.08fr]"
     >
-      <TypeCover title={title} label="Featured project" index={index} className="min-h-[260px] lg:min-h-full" />
+      <TypeCover title={title} label="Featured project" className="min-h-[260px] lg:min-h-full" />
       <div className="flex flex-col justify-between p-6 sm:p-8">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -60,7 +60,7 @@ export function ProjectFeature({
           <div className="flex items-center justify-between gap-4">
             <Link
               to={to}
-              className="group inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-800 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
+              className="group inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-800"
             >
               View project
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />

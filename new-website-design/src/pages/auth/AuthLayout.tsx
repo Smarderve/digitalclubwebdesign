@@ -28,11 +28,13 @@ export function AuthLayout() {
       </header>
 
       <main className="relative flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:items-center sm:px-6 sm:pb-10">
-        <BrandOrbit
-          className="left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-60 md:h-[620px] md:w-[620px]"
-        />
-        <CompassArc tone="green" speed={29} className="-left-24 bottom-0 h-[300px] w-[300px] opacity-20 md:h-[380px] md:w-[380px]" />
-        <FlowRule speed={23} className="inset-x-6 bottom-12 h-4 opacity-40" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <BrandOrbit
+            className="left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-60 md:h-[620px] md:w-[620px]"
+          />
+          <CompassArc tone="green" speed={29} className="-left-24 bottom-0 h-[300px] w-[300px] opacity-20 md:h-[380px] md:w-[380px]" />
+          <FlowRule speed={23} className="inset-x-6 bottom-12 h-4 opacity-40" />
+        </div>
         <div className="relative w-full max-w-[440px] rounded-[14px] border border-line bg-surface px-5 py-7 shadow-xs sm:px-8 sm:py-9">
           <div key={pathname} className="page-enter">
             <Outlet />

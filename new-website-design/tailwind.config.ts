@@ -84,12 +84,12 @@ export default {
         '2xl': '26px',
       },
       boxShadow: {
-        xs: '0 1px 2px 0 rgba(18, 26, 22, 0.04)',
-        sm: '0 1px 3px 0 rgba(18, 26, 22, 0.06), 0 1px 2px -1px rgba(18, 26, 22, 0.04)',
-        md: '0 10px 30px -18px rgba(18, 26, 22, 0.28)',
-        lg: '0 24px 60px -30px rgba(18, 26, 22, 0.35)',
-        pop: '0 16px 40px -12px rgba(18, 26, 22, 0.18), 0 2px 8px -2px rgba(18, 26, 22, 0.06)',
-        float: '0 24px 55px -28px rgba(10, 30, 20, 0.45), 0 4px 14px -8px rgba(10, 30, 20, 0.18)',
+        xs: '0 1px 2px 0 rgb(6 172 106 / 0.08)',
+        sm: '0 1px 3px 0 rgb(6 172 106 / 0.12), 0 1px 2px -1px rgb(19 169 227 / 0.08)',
+        md: '0 10px 30px -18px rgb(19 169 227 / 0.35)',
+        lg: '0 24px 60px -30px rgb(6 172 106 / 0.4)',
+        pop: '0 16px 40px -12px rgb(6 172 106 / 0.22), 0 2px 8px -2px rgb(19 169 227 / 0.12)',
+        float: '0 24px 55px -28px rgb(6 172 106 / 0.42), 0 4px 14px -8px rgb(19 169 227 / 0.2)',
       },
       transitionTimingFunction: {
         smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',

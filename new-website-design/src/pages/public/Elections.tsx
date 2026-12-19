@@ -1,10 +1,10 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarCheck, CheckCircle2, FileCheck2, ShieldCheck, Vote } from '../../components/ui/icons'
+import { ArrowLeft, CalendarCheck } from '../../components/ui/icons'
 
 import { PageNotFoundInline, SectionHead } from '../../components/site/primitives'
 import { ElectionsMasthead } from '../../components/site/mastheads'
 import { StageTrack } from '../../components/site/ornaments'
-import { IntroArt, MobileHeroArt } from '../../components/site/heroArt'
+import { IntroArt, MobileHeroArt, SectionLines } from '../../components/site/heroArt'
 import { Alert, Badge, EmptyState, StatusText } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
@@ -12,10 +12,10 @@ import { publicApi } from '../../lib/publicApi'
 import { formatDate } from '../../lib/utils'
 
 const phases = [
-  { title: 'Nominations', description: 'Members apply for published positions with a manifesto and passport photograph.', icon: FileCheck2 },
-  { title: 'Screening', description: 'The electoral committee reviews eligibility and approves or rejects each application.', icon: ShieldCheck },
-  { title: 'Voting', description: 'Eligible members cast one vote per position during the published voting window.', icon: Vote },
-  { title: 'Results', description: 'Votes are counted, winners are recorded and the new leadership team is announced.', icon: CheckCircle2 },
+  { title: 'Nominations', description: 'Members apply for published positions with a manifesto and passport photograph.' },
+  { title: 'Screening', description: 'The electoral committee reviews eligibility and approves or rejects each application.' },
+  { title: 'Voting', description: 'Eligible members cast one vote per position during the published voting window.' },
+  { title: 'Results', description: 'Votes are counted, winners are recorded and the new leadership team is announced.' },
 ]
 
 function dateRange(open: string | null, close: string | null) {
@@ -32,30 +32,29 @@ export function Elections() {
       <ElectionsMasthead />
 
       <section className="section relative isolate overflow-hidden border-b border-line" data-reveal>
-        <StageTrack className="bottom-0 left-0 h-24 w-full opacity-40" tone="blue" speed={20} />
-        <div className="container-editorial">
+        <div className="container-editorial relative z-10">
           <SectionHead eyebrow="Process" title="Four phases, one transparent record" />
-          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {phases.map((phase, index) => {
-              const Icon = phase.icon
-              return (
-                <div key={phase.title} className="bg-surface p-5">
-                  <div className="flex items-center justify-between">
-                    <Icon className="h-4 w-4 text-brand-700" aria-hidden />
-                    <span className="font-mono text-[0.625rem] text-ink-400">0{index + 1}</span>
-                  </div>
-                  <h3 className="mt-3 text-[0.9375rem] font-semibold text-ink-950">{phase.title}</h3>
-                  <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-500">{phase.description}</p>
-                </div>
-              )
-            })}
+          <div data-reveal-group className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {phases.map((phase) => (
+              <div key={phase.title} className="border-t border-line pt-5">
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">{phase.title}</h3>
+                <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-500">{phase.description}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden border-b border-line sm:h-32">
+        <StageTrack className="inset-0 h-full w-full" speed={20} />
+      </div>
 
-      <section className="section border-b border-line bg-canvas/60">
-        <div className="container-editorial">
-          <SectionHead eyebrow="Published elections" title="Election records" />
+      <section className="section band-blue relative isolate overflow-hidden">
+        <div className="container-editorial relative z-10">
+          <SectionHead
+            eyebrow="Published elections"
+            title="Election records"
+            action={{ label: 'About the club', to: '/about' }}
+          />
           <div className="mt-6">
             {error ? (
               <Alert tone="warning" title="Elections could not be loaded">
@@ -103,11 +102,9 @@ export function Elections() {
         </div>
       </section>
 
-      <section className="section">
-        <div className="container-editorial">
-
-        </div>
-      </section>
+      <div className="band-blue relative h-28 w-full overflow-hidden sm:h-36">
+        <SectionLines variant="weave" tone="on-blue" className="inset-0 h-full w-full" />
+      </div>
     </>
   )
 }

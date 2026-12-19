@@ -107,7 +107,7 @@ export function AdminProjects() {
             { id: 'technologies', header: 'Technologies', cell: (row) => <span className="block max-w-[220px] text-[0.75rem] text-ink-500">{row.technologies}</span> },
             { id: 'visibility', header: 'Visibility', cell: (row) => <Badge tone="outline">{row.visibility}</Badge> },
             { id: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status.toLowerCase()} /> },
-            { id: 'updated', header: 'Updated', sortValue: (row) => row.updated, cell: (row) => <span className="whitespace-nowrap text-ink-500">{row.updated.length > 7 ? formatDate(row.updated) : row.updated}</span> },
+            { id: 'updated', header: 'Updated', sortValue: (row) => row.updated, cell: (row) => <span className="whitespace-nowrap text-ink-500">{/^\d{4}-\d{2}-\d{2}/.test(row.updated) ? formatDate(row.updated) : row.updated}</span> },
             {
               id: 'actions',
               header: '',

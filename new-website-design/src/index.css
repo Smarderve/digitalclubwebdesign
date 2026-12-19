@@ -6,303 +6,332 @@
    Official brand palette.
 
    Three colours only: KIUT Green #06AC6A, Digital Club Blue #13A9E3, White.
+   Tints are mixes of those colours with white. No black, grey, gold, cream or
+   extra hue enters the interface. Genuine photographs keep their own colour.
 
-   Every interface colour is one of those three, or one of them mixed with
-   white. No other hue enters the system: no black panels, no cream, no gold,
-   no grey surfaces. Genuine photographs keep their own colours.
-
-   The three themes change which brand colour leads the page. They never add a
-   colour. Large green and blue sections are set on the page with `.band-green`
-   and `.band-blue`, which also flip the text tokens to white inside.
+   Public bands `.band-green` and `.band-blue` are full saturated fields that
+   flip typography, hairlines and controls to white, with the partner brand
+   colour carried as the detail tone.
    --------------------------------------------------------------------------- */
 :root {
   --brand-green: 6 172 106;
   --brand-green-hex: #06ac6a;
-  --brand-green-hover: 5 152 94;
-  --brand-green-soft: 233 247 240;
-
+  --brand-green-hover: 19 169 227;
+  --brand-green-soft: 235 250 244;
   --brand-blue: 19 169 227;
-  --brand-blue-hover: 13 141 190;
-  --brand-blue-soft: 233 247 253;
-  --brand-blue-ink: 9 96 130;
-
+  --brand-blue-hex: #13a9e3;
+  --brand-blue-hover: 6 172 106;
+  --brand-blue-soft: 235 248 253;
+  --brand-blue-ink: 19 169 227;
   --white: 255 255 255;
-  --focus-ring: 0 0 0 3px rgb(6 172 106 / 0.24);
+  --focus-ring: 0 0 0 3px rgb(6 172 106 / 0.35);
+  --orn-green: 6 172 106;
+  --orn-blue: 19 169 227;
 }
 
-/* --- Digital Club (balanced) ------------------------------------------------
-   White page, green headings, blue supporting text and lines. */
-html[data-theme='clean'] {
+/* Shared palette. Every theme uses the same three colours; themes only choose
+   which brand colour leads controls and whether the page ground is pale. */
+:root,
+html[data-theme='clean'],
+html[data-theme='fresh'],
+html[data-theme='ocean'] {
   color-scheme: light;
   --canvas: 255 255 255;
   --surface: 255 255 255;
-  --surface-2: 233 247 240;
-  --surface-3: 233 247 253;
-  --line: 199 232 246;
-  --mint: 233 247 240;
+  --surface-2: 235 250 244;
+  --surface-3: 235 248 253;
+  --line: 168 226 247;
+  --mint: 214 243 230;
 
-  --brand-50: 233 247 240;
-  --brand-100: 209 240 226;
-  --brand-200: 170 227 204;
-  --brand-300: 121 210 175;
-  --brand-400: 65 192 141;
-  --brand-500: 26 179 118;
+  --brand-50: 235 250 244;
+  --brand-100: 214 243 230;
+  --brand-200: 180 231 211;
+  --brand-300: 135 215 183;
+  --brand-400: 78 196 149;
+  --brand-500: 31 180 121;
   --brand-600: 6 172 106;
-  --brand-700: 5 152 94;
-  --brand-800: 5 138 86;
-  --brand-900: 4 120 74;
-  --brand-950: 4 102 63;
+  --brand-700: 6 172 106;
+  --brand-800: 6 172 106;
+  --brand-900: 6 172 106;
+  --brand-950: 6 172 106;
 
-  --ink-50: 247 249 250;
-  --ink-100: 240 243 245;
-  --ink-200: 226 231 235;
-  --ink-300: 203 211 218;
-  --ink-400: 150 161 171;
-  --ink-500: 118 130 141;
-  --ink-600: 86 98 109;
-  --ink-700: 64 75 85;
-  --ink-800: 43 53 62;
-  --ink-900: 27 36 44;
-  --ink-950: 15 23 30;
+  --ink-50: 235 250 244;
+  --ink-100: 214 243 230;
+  --ink-200: 180 231 211;
+  --ink-300: 134 214 183;
+  --ink-400: 19 169 227;
+  --ink-500: 19 169 227;
+  --ink-600: 19 169 227;
+  --ink-700: 19 169 227;
+  --ink-800: 6 172 106;
+  --ink-900: 6 172 106;
+  --ink-950: 6 172 106;
 
   --nav-surface: 255 255 255;
-  --nav-hover: 233 247 240;
-  --nav-active: 209 240 226;
-  --nav-active-text: 5 138 86;
+  --nav-hover: 214 243 230;
+  --nav-active: 214 243 230;
+  --nav-active-text: 6 172 106;
   --accent: 6 172 106;
-  --accent-hover: 5 152 94;
+  --accent-hover: 19 169 227;
   --accent-fg: 255 255 255;
   --ring: 6 172 106;
   --btn-primary: 6 172 106;
-  --btn-primary-hover: 5 152 94;
+  --btn-primary-hover: 19 169 227;
   --btn-primary-fg: 255 255 255;
-  --panel-shadow: 6 60 38;
+  --panel-shadow: 6 172 106;
 
   --success: 6 172 106;
-  --success-soft: 233 247 240;
+  --success-soft: 235 250 244;
   --warning: 19 169 227;
-  --warning-soft: 233 247 253;
-  --warning-line: 199 232 246;
+  --warning-soft: 235 248 253;
+  --warning-line: 168 226 247;
   --danger: 19 169 227;
-  --danger-strong: 13 141 190;
-  --danger-soft: 233 247 253;
-  --danger-soft-strong: 209 240 250;
-  --danger-line: 199 232 246;
+  --danger-strong: 6 172 106;
+  --danger-soft: 235 248 253;
+  --danger-soft-strong: 214 243 250;
+  --danger-line: 168 226 247;
   --info: 19 169 227;
-  --info-soft: 233 247 253;
-  --info-line: 199 232 246;
+  --info-soft: 235 248 253;
+  --info-line: 168 226 247;
 }
 
-/* --- Green Field -----------------------------------------------------------
-   A green-tinted page with green navigation and green accents. */
+/* Green Field: a pale green ground with green-led controls. */
 html[data-theme='fresh'] {
-  color-scheme: light;
-  --canvas: 233 247 240;
+  --canvas: 235 250 244;
   --surface: 255 255 255;
-  --surface-2: 209 240 226;
-  --surface-3: 233 247 253;
-  --line: 170 227 204;
-  --mint: 209 240 226;
-
-  --brand-50: 233 247 240;
-  --brand-100: 209 240 226;
-  --brand-200: 170 227 204;
-  --brand-300: 121 210 175;
-  --brand-400: 65 192 141;
-  --brand-500: 26 179 118;
-  --brand-600: 6 172 106;
-  --brand-700: 5 152 94;
-  --brand-800: 5 138 86;
-  --brand-900: 4 120 74;
-  --brand-950: 4 102 63;
-
-  --ink-50: 247 249 250;
-  --ink-100: 240 243 245;
-  --ink-200: 226 231 235;
-  --ink-300: 203 211 218;
-  --ink-400: 150 161 171;
-  --ink-500: 118 130 141;
-  --ink-600: 86 98 109;
-  --ink-700: 64 75 85;
-  --ink-800: 43 53 62;
-  --ink-900: 27 36 44;
-  --ink-950: 15 23 30;
-
-  --nav-surface: 255 255 255;
-  --nav-hover: 233 247 240;
-  --nav-active: 209 240 226;
-  --nav-active-text: 5 138 86;
-  --accent: 6 172 106;
-  --accent-hover: 5 152 94;
-  --accent-fg: 255 255 255;
-  --ring: 6 172 106;
-  --btn-primary: 6 172 106;
-  --btn-primary-hover: 5 152 94;
-  --btn-primary-fg: 255 255 255;
-  --panel-shadow: 6 60 38;
-
-  --success: 6 172 106;
-  --success-soft: 233 247 240;
-  --warning: 19 169 227;
-  --warning-soft: 233 247 253;
-  --warning-line: 199 232 246;
-  --danger: 19 169 227;
-  --danger-strong: 13 141 190;
-  --danger-soft: 233 247 253;
-  --danger-soft-strong: 209 240 250;
-  --danger-line: 199 232 246;
-  --info: 19 169 227;
-  --info-soft: 233 247 253;
-  --info-line: 199 232 246;
+  --surface-2: 214 243 230;
+  --surface-3: 235 248 253;
+  --line: 180 231 211;
+  --nav-hover: 214 243 230;
+  --nav-active: 6 172 106;
+  --nav-active-text: 255 255 255;
 }
 
-/* --- Digital Blue ----------------------------------------------------------
-   A blue-tinted page with blue navigation, green headings and blue accents. */
+/* Digital Blue: a pale blue ground with blue-led controls and green detail. */
 html[data-theme='ocean'] {
-  color-scheme: light;
-  --canvas: 233 247 253;
+  --canvas: 235 248 253;
   --surface: 255 255 255;
-  --surface-2: 209 240 250;
-  --surface-3: 233 247 240;
-  --line: 170 224 244;
-  --mint: 209 240 250;
-
-  --brand-50: 233 247 240;
-  --brand-100: 209 240 226;
-  --brand-200: 170 227 204;
-  --brand-300: 121 210 175;
-  --brand-400: 65 192 141;
-  --brand-500: 26 179 118;
-  --brand-600: 6 172 106;
-  --brand-700: 5 152 94;
-  --brand-800: 5 138 86;
-  --brand-900: 4 120 74;
-  --brand-950: 4 102 63;
-
-  --ink-50: 247 249 250;
-  --ink-100: 240 243 245;
-  --ink-200: 226 231 235;
-  --ink-300: 203 211 218;
-  --ink-400: 150 161 171;
-  --ink-500: 118 130 141;
-  --ink-600: 86 98 109;
-  --ink-700: 64 75 85;
-  --ink-800: 43 53 62;
-  --ink-900: 27 36 44;
-  --ink-950: 15 23 30;
-
-  --nav-surface: 255 255 255;
-  --nav-hover: 233 247 253;
-  --nav-active: 209 240 250;
-  --nav-active-text: 9 96 130;
+  --surface-2: 214 243 250;
+  --surface-3: 235 250 244;
+  --line: 168 226 247;
   --accent: 19 169 227;
-  --accent-hover: 13 141 190;
-  --accent-fg: 255 255 255;
+  --accent-hover: 6 172 106;
   --ring: 19 169 227;
   --btn-primary: 19 169 227;
-  --btn-primary-hover: 13 141 190;
-  --btn-primary-fg: 255 255 255;
-  --panel-shadow: 6 60 90;
-
-  --success: 6 172 106;
-  --success-soft: 233 247 240;
-  --warning: 19 169 227;
-  --warning-soft: 233 247 253;
-  --warning-line: 199 232 246;
-  --danger: 19 169 227;
-  --danger-strong: 13 141 190;
-  --danger-soft: 233 247 253;
-  --danger-soft-strong: 209 240 250;
-  --danger-line: 199 232 246;
-  --info: 19 169 227;
-  --info-soft: 233 247 253;
-  --info-line: 199 232 246;
+  --btn-primary-hover: 6 172 106;
+  --nav-hover: 214 243 250;
+  --nav-active: 6 172 106;
+  --nav-active-text: 255 255 255;
 }
 
-/* --- Section accents -------------------------------------------------------
-   A band is a neutral section with a brand accent, not a coloured field. The
-   page keeps its surface and the neutral text ramp; the brand colour appears in
-   the hairline, the ornaments and the controls. Both names are kept so existing
-   pages need no markup change. */
+/* ---------------------------------------------------------------------------
+   Full-width brand fields. Solid brand colour, white typography, partner colour
+   details. Cards, controls and SVG ornaments adapt through these tokens.
+   --------------------------------------------------------------------------- */
 .band-green,
 .band-blue {
-  background-color: rgb(var(--surface-2));
-  border-block: 1px solid rgb(var(--line));
+  --ink-50: 255 255 255;
+  --ink-100: 255 255 255;
+  --ink-200: 255 255 255;
+  --ink-300: 255 255 255;
+  --ink-400: 235 250 244;
+  --ink-500: 235 250 244;
+  --ink-600: 255 255 255;
+  --ink-700: 255 255 255;
+  --ink-800: 255 255 255;
+  --ink-900: 255 255 255;
+  --ink-950: 255 255 255;
+  --line: 255 255 255;
+  --brand-50: 255 255 255;
+  --brand-100: 255 255 255;
+  --brand-200: 255 255 255;
+  --brand-300: 255 255 255;
+  --brand-700: 255 255 255;
+  --brand-800: 255 255 255;
+  --brand-900: 255 255 255;
+  --brand-950: 255 255 255;
+  --mint: 255 255 255;
+  --panel-shadow: 255 255 255;
+  --ring: 255 255 255;
+  color: rgb(255 255 255);
+  border-block: 0;
 }
 
+/* White badge chips become outlined white chips on a saturated field. */
+.band-green .badge,
+.band-blue .badge {
+  background-color: transparent !important;
+  border-color: rgb(255 255 255 / 0.7) !important;
+  color: rgb(255 255 255) !important;
+}
+
+/* Solid brand pills inside a band invert so the label stays legible. */
+.band-green [class~='bg-brand-500'],
+.band-green [class~='bg-brand-600'],
+.band-green [class~='bg-brand-700'],
+.band-green [class~='bg-brand-800'],
+.band-blue [class~='bg-brand-500'],
+.band-blue [class~='bg-brand-600'],
+.band-blue [class~='bg-brand-700'],
+.band-blue [class~='bg-brand-800'] {
+  background-color: rgb(255 255 255) !important;
+  border-color: rgb(255 255 255) !important;
+  color: rgb(var(--brand-green)) !important;
+}
+.band-blue [class~='bg-brand-500'],
+.band-blue [class~='bg-brand-600'],
+.band-blue [class~='bg-brand-700'],
+.band-blue [class~='bg-brand-800'] {
+  color: rgb(var(--brand-blue)) !important;
+}
+
+/* Soft tinted chips and tiles on a saturated field become white outlines, so
+   their labels never land white-on-white through the overridden tokens. */
+.band-green :where([class~='bg-brand-50'], [class~='bg-brand-100'], [class~='bg-brand-200'], [class~='bg-ink-50'], [class~='bg-ink-100'], [class~='bg-ink-200']),
+.band-blue :where([class~='bg-brand-50'], [class~='bg-brand-100'], [class~='bg-brand-200'], [class~='bg-ink-50'], [class~='bg-ink-100'], [class~='bg-ink-200']) {
+  background-color: rgb(255 255 255 / 0.12) !important;
+  border-color: rgb(255 255 255 / 0.55) !important;
+  color: rgb(255 255 255) !important;
+}
+
+/* Alerts on a band read as white notice cards with brand typography. */
+.band-green [role='status'],
+.band-green [role='alert'],
+.band-blue [role='status'],
+.band-blue [role='alert'] {
+  background-color: rgb(255 255 255) !important;
+  border-color: rgb(255 255 255 / 0.7) !important;
+  --ink-600: 19 169 227;
+  --ink-700: 19 169 227;
+  --ink-800: 6 172 106;
+  --ink-900: 6 172 106;
+  --ink-950: 6 172 106;
+  --line: 168 226 247;
+  --brand-50: 235 250 244;
+  --brand-200: 180 231 211;
+  --brand-700: 6 172 106;
+  --warning: 19 169 227;
+}
+
+.band-green {
+  background-color: rgb(var(--brand-green));
+  --surface: 6 172 106;
+  --surface-2: 6 172 106;
+  --surface-3: 6 172 106;
+  --canvas: 6 172 106;
+  --orn-green: 255 255 255;
+  --nav-hover: 6 172 106;
+  --nav-active: 255 255 255;
+  --nav-active-text: 6 172 106;
+}
+
+.band-blue {
+  background-color: rgb(var(--brand-blue));
+  --surface: 19 169 227;
+  --surface-2: 19 169 227;
+  --surface-3: 19 169 227;
+  --canvas: 19 169 227;
+  --orn-blue: 255 255 255;
+  --nav-hover: 19 169 227;
+  --nav-active: 255 255 255;
+  --nav-active-text: 19 169 227;
+}
+
+/* Controls on a saturated band switch to white or the partner brand colour. */
+.band-green .btn-primary,
+.band-blue .btn-primary {
+  background-color: rgb(255 255 255) !important;
+  color: rgb(var(--brand-green)) !important;
+  box-shadow: none !important;
+}
+.band-blue .btn-primary {
+  color: rgb(var(--brand-blue)) !important;
+}
+.band-green .btn-primary:hover,
+.band-green .btn-primary:active {
+  background-color: rgb(var(--brand-blue)) !important;
+  color: rgb(255 255 255) !important;
+}
+.band-blue .btn-primary:hover,
+.band-blue .btn-primary:active {
+  background-color: rgb(var(--brand-green)) !important;
+  color: rgb(255 255 255) !important;
+}
+.band-green .btn-secondary,
+.band-blue .btn-secondary,
+.band-green .btn-outline,
+.band-blue .btn-outline,
+.band-green .btn-ghost,
+.band-blue .btn-ghost {
+  background-color: transparent !important;
+  border-color: rgb(255 255 255) !important;
+  color: rgb(255 255 255) !important;
+  box-shadow: none !important;
+}
+.band-green .btn-secondary:hover,
+.band-green .btn-outline:hover,
+.band-green .btn-ghost:hover {
+  background-color: rgb(255 255 255) !important;
+  color: rgb(var(--brand-green)) !important;
+}
+.band-blue .btn-secondary:hover,
+.band-blue .btn-outline:hover,
+.band-blue .btn-ghost:hover {
+  background-color: rgb(255 255 255) !important;
+  color: rgb(var(--brand-blue)) !important;
+}
+
+/* A white card placed on a saturated band restores its own text tokens. */
 .band-green .card-on-band,
 .band-blue .card-on-band {
-  background-color: rgb(var(--surface));
-}
-
-/* --- Night ---------------------------------------------------------------
-   A deliberate dark theme: deep neutral surfaces, light text, brand colour
-   reserved for accents and controls. */
-html[data-theme='night'] {
-  color-scheme: dark;
-  --canvas: 12 19 23;
-  --surface: 17 25 30;
-  --surface-2: 22 32 38;
-  --surface-3: 20 29 34;
-  --line: 46 62 71;
-  --mint: 30 48 41;
-
-  --brand-50: 12 32 25;
-  --brand-100: 15 44 33;
-  --brand-200: 19 62 46;
-  --brand-300: 24 92 66;
-  --brand-400: 25 124 82;
-  --brand-500: 20 152 96;
-  --brand-600: 6 172 106;
-  --brand-700: 65 192 141;
-  --brand-800: 121 210 175;
-  --brand-900: 170 227 204;
-  --brand-950: 209 240 226;
-
-  --ink-50: 18 26 31;
-  --ink-100: 24 34 40;
-  --ink-200: 38 52 60;
-  --ink-300: 62 77 86;
-  --ink-400: 105 121 131;
-  --ink-500: 137 152 161;
-  --ink-600: 166 179 187;
-  --ink-700: 190 201 208;
-  --ink-800: 213 222 227;
-  --ink-900: 235 240 243;
-  --ink-950: 248 251 252;
-
-  --nav-surface: 20 29 34;
-  --nav-hover: 28 40 46;
-  --nav-active: 30 52 44;
-  --nav-active-text: 121 210 175;
-  --accent: 6 172 106;
-  --accent-hover: 26 179 118;
-  --accent-fg: 255 255 255;
+  background-color: rgb(255 255 255);
+  color: rgb(var(--ink-950));
+  --surface: 255 255 255;
+  --surface-2: 235 250 244;
+  --surface-3: 235 248 253;
+  --brand-50: 235 250 244;
+  --brand-100: 214 243 230;
+  --brand-200: 180 231 211;
+  --brand-300: 134 214 183;
+  --brand-700: 6 172 106;
+  --brand-800: 6 172 106;
+  --brand-900: 6 172 106;
+  --brand-950: 6 172 106;
+  --ink-200: 180 231 211;
+  --ink-300: 134 214 183;
+  --ink-400: 19 169 227;
+  --ink-500: 19 169 227;
+  --ink-600: 19 169 227;
+  --ink-700: 19 169 227;
+  --ink-800: 6 172 106;
+  --ink-900: 6 172 106;
+  --ink-950: 6 172 106;
+  --line: 168 226 247;
   --ring: 6 172 106;
-  --btn-primary: 6 172 106;
-  --btn-primary-hover: 26 179 118;
-  --btn-primary-fg: 255 255 255;
-  --panel-shadow: 0 0 0;
-
-  --success: 65 192 141;
-  --success-soft: 18 46 34;
-  --warning: 90 191 235;
-  --warning-soft: 18 38 48;
-  --warning-line: 40 70 84;
-  --danger: 90 191 235;
-  --danger-strong: 130 208 241;
-  --danger-soft: 18 38 48;
-  --danger-soft-strong: 24 52 64;
-  --danger-line: 40 70 84;
-  --info: 90 191 235;
-  --info-soft: 18 38 48;
-  --info-line: 40 70 84;
 }
 
-/* The glass navigation and surfaces keep their blur, but on dark values. */
-html[data-theme='night'] .glass-nav {
-  background-color: rgb(var(--nav-surface) / 0.82);
-  border-color: rgb(var(--line));
+.band-green .card-on-band .badge,
+.band-blue .card-on-band .badge {
+  background-color: rgb(var(--brand-50)) !important;
+  border-color: rgb(var(--brand-200)) !important;
+  color: rgb(var(--brand-800)) !important;
+}
+
+/* Controls inside a white panel on a band keep their light-surface colours. */
+.band-green .card-on-band .btn-primary,
+.band-blue .card-on-band .btn-primary {
+  background-color: rgb(var(--btn-primary)) !important;
+  color: rgb(255 255 255) !important;
+}
+.band-green .card-on-band .btn-outline,
+.band-blue .card-on-band .btn-outline,
+.band-green .card-on-band .btn-secondary,
+.band-blue .card-on-band .btn-secondary,
+.band-green .card-on-band .btn-ghost,
+.band-blue .card-on-band .btn-ghost {
+  background-color: rgb(255 255 255) !important;
+  border-color: rgb(var(--line)) !important;
+  color: rgb(var(--ink-700)) !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -338,20 +367,12 @@ html {
   background-color: rgb(var(--surface-2));
 }
 
-/* High contrast strengthens separators and secondary text without changing hue. */
+/* High contrast strengthens separators and secondary text in the brand palette. */
 html[data-contrast='high'] {
-  --line: 160 172 165;
-  --ink-400: 96 108 101;
-  --ink-500: 78 90 84;
-}
-
-html[data-theme='midnight'][data-contrast='high'],
-html[data-theme='forest'][data-contrast='high'],
-html[data-theme='slate'][data-contrast='high'],
-html[data-theme='ocean-dark'][data-contrast='high'] {
-  --line: 110 130 119;
-  --ink-400: 185 199 190;
-  --ink-500: 200 213 204;
+  --line: 19 169 227;
+  --ink-400: 19 169 227;
+  --ink-500: 6 172 106;
+  --ink-600: 6 172 106;
 }
 
 @layer base {
@@ -503,8 +524,8 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     background-color: theme('colors.brand.600');
     color: #fff;
     box-shadow:
-      0 14px 30px -12px rgba(22, 75, 48, 0.55),
-      0 2px 6px -2px rgba(18, 26, 22, 0.18);
+      0 14px 30px -12px rgb(6 172 106 / 0.45),
+      0 2px 6px -2px rgb(19 169 227 / 0.25);
     transition:
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 220ms ease,
@@ -538,7 +559,7 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     width: 10px;
     height: 10px;
     border-radius: 9999px;
-    background-color: theme('colors.lime');
+    background-color: rgb(var(--brand-blue));
     box-shadow: 0 0 0 2px #fff;
   }
 
@@ -689,32 +710,7 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
   }
 
   /* Dark themes invert the ramps, so the blocks pick deeper accents there. */
-  html[data-theme='forest'] .hero-backing,
-  html[data-theme='midnight'] .hero-backing,
-  html[data-theme='slate'] .hero-backing,
-  html[data-theme='ocean-dark'] .hero-backing {
-    background-color: rgb(var(--ink-200));
-  }
-  html[data-theme='forest'] .hero-backing-green,
-  html[data-theme='midnight'] .hero-backing-green,
-  html[data-theme='slate'] .hero-backing-green,
-  html[data-theme='ocean-dark'] .hero-backing-green {
-    background-color: rgb(var(--brand-200));
-  }
-  html[data-theme='forest'] .hero-backing-moss,
-  html[data-theme='midnight'] .hero-backing-moss,
-  html[data-theme='slate'] .hero-backing-moss,
-  html[data-theme='ocean-dark'] .hero-backing-moss {
-    background-color: rgb(var(--brand-300));
-  }
-  html[data-theme='forest'] .hero-backing-slate,
-  html[data-theme='midnight'] .hero-backing-slate,
-  html[data-theme='slate'] .hero-backing-slate,
-  html[data-theme='ocean-dark'] .hero-backing-slate {
-    background-color: rgb(var(--ink-300));
-  }
-
-  /* -----------------------------------------------------------------
+/* -----------------------------------------------------------------
      Scroll reveal system (src/lib/scrollReveal.ts).
 
      Nothing is hidden until the hook sets `data-reveal-motion="on"`, so the
@@ -1170,14 +1166,6 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
       0 16px 30px -24px rgb(var(--panel-shadow) / 0.32);
   }
 
-  html[data-theme='forest'] .rail-block,
-  html[data-theme='midnight'] .rail-block,
-  html[data-theme='slate'] .rail-block,
-  html[data-theme='ocean-dark'] .rail-block {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.04),
-      0 16px 32px -24px rgb(0 0 0 / 0.85);
-  }
 }
 
 @layer utilities {
@@ -1189,18 +1177,7 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
 
   /* On dark themes the accent scale is inverted for text; buttons that pair a
      bright accent with white text switch to dark text for contrast. */
-  html[data-theme='forest'] .bg-brand-700.text-white,
-  html[data-theme='forest'] .bg-brand-800.text-white,
-  html[data-theme='midnight'] .bg-brand-700.text-white,
-  html[data-theme='midnight'] .bg-brand-800.text-white,
-  html[data-theme='slate'] .bg-brand-700.text-white,
-  html[data-theme='slate'] .bg-brand-800.text-white,
-  html[data-theme='ocean-dark'] .bg-brand-700.text-white,
-  html[data-theme='ocean-dark'] .bg-brand-800.text-white {
-    color: rgb(var(--ink-950));
-  }
-
-  .dash-surface {
+.dash-surface {
     background-color: rgb(var(--surface));
     border: 1px solid rgb(var(--line));
   }
@@ -1214,20 +1191,12 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
   .floating-panel {
     background-color: rgb(var(--surface) / 0.92);
     border: 1px solid rgb(var(--line));
-    box-shadow: 0 24px 55px -30px rgba(10, 30, 20, 0.4), 0 3px 12px -8px rgba(10, 30, 20, 0.18);
+    box-shadow: 0 24px 55px -30px rgb(6 172 106 / 0.35), 0 3px 12px -8px rgb(19 169 227 / 0.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.05);
     backdrop-filter: blur(14px) saturate(1.05);
   }
 
-  html[data-theme='forest'] .floating-panel,
-  html[data-theme='midnight'] .floating-panel,
-  html[data-theme='slate'] .floating-panel,
-  html[data-theme='ocean-dark'] .floating-panel {
-    background-color: rgb(var(--surface) / 0.94);
-    box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgb(var(--line) / 0.5);
-  }
-
-  .result-mark {
+.result-mark {
     background-color: rgb(var(--brand-100));
     color: rgb(var(--brand-900));
     border-radius: 3px;
@@ -1250,12 +1219,7 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     border-color: rgb(255 255 255 / 0.6);
   }
 
-  html[data-theme='night'] .nav-over-hero .glass-nav {
-    background-color: rgb(var(--surface) / 0.88);
-    border-color: rgb(255 255 255 / 0.1);
-  }
-
-  .glass-nav {
+.glass-nav {
     position: relative;
     background-color: rgb(var(--surface) / 0.72);
     border: 1px solid rgb(255 255 255 / 0.45);
@@ -1268,19 +1232,7 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     backdrop-filter: blur(18px) saturate(1.7);
   }
 
-  html[data-theme='midnight'] .glass-nav,
-  html[data-theme='forest'] .glass-nav,
-  html[data-theme='slate'] .glass-nav,
-  html[data-theme='ocean-dark'] .glass-nav {
-    background-color: rgb(var(--surface) / 0.62);
-    border-color: rgb(255 255 255 / 0.08);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.06) inset,
-      0 18px 40px -24px rgb(0 0 0 / 0.9),
-      0 1px 2px rgb(0 0 0 / 0.5);
-  }
-
-  .glass-search {
+.glass-search {
     background-color: rgb(var(--surface-3) / 0.55);
     border: 1px solid rgb(var(--line) / 0.7);
     box-shadow:
@@ -1311,17 +1263,7 @@ html[data-theme='ocean-dark'][data-contrast='high'] {
     backdrop-filter: blur(20px) saturate(1.6);
   }
 
-  html[data-theme='midnight'] .glass-pop,
-  html[data-theme='forest'] .glass-pop,
-  html[data-theme='slate'] .glass-pop,
-  html[data-theme='ocean-dark'] .glass-pop {
-    border-color: rgb(var(--line) / 0.8);
-    box-shadow:
-      0 18px 44px -22px rgb(0 0 0 / 0.9),
-      0 0 0 1px rgb(var(--line) / 0.35);
-  }
-
-  /* Browsers without backdrop filtering fall back to a near-opaque surface. */
+/* Browsers without backdrop filtering fall back to a near-opaque surface. */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass-nav,
     .glass-search,
@@ -1513,14 +1455,10 @@ html[data-motion='reduced'] *::after {
    at once.
    --------------------------------------------------------------------------- */
 
-/* The hero field. The photograph fills the viewport; the type sits in the
-   Digital Club Blue panel that rises from the bottom edge. That panel is a
-   fixed brand surface in every theme, so its type is fixed dark ink rather
-   than the theme foreground ramp. */
+/* The hero field. The photograph fills the viewport; the type sits on the solid
+   KIUT Green field at the bottom edge with white typography and a blue rule. */
 .lead-hero {
-  --lead-panel-ink: 15 23 30;
-  --lead-panel-ink-soft: 27 36 44;
-  background-color: rgb(var(--brand-blue));
+  background-color: rgb(var(--brand-green));
 }
 
 /* The photograph opens from its left edge and settles out of a slight scale. */

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ImageIcon, Images, Upload } from '../../components/ui/icons'
+import { Images, Upload } from '../../components/ui/icons'
 import { SectionHead } from '../../components/site/primitives'
 import { GalleryMasthead } from '../../components/site/mastheads'
 import { FrameGrid } from '../../components/site/ornaments'
+import { SectionLines } from '../../components/site/heroArt'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { usePublicData } from '../../lib/usePublicData'
@@ -27,9 +28,9 @@ export function Gallery() {
       <GalleryMasthead />
 
       <section className="section band-blue relative isolate overflow-hidden" data-reveal>
-        <FrameGrid className="left-0 top-6 h-[220px] w-[180px] opacity-20 sm:h-[340px] sm:w-[300px] sm:opacity-40" tone="blue" speed={32} />
-        <div className="container-editorial">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <FrameGrid className="right-6 top-0 hidden h-[190px] w-[260px] lg:block" speed={32} />
+        <div className="container-editorial relative z-10">
+          <div className="flex flex-col items-start gap-5 lg:max-w-[calc(100%-300px)]">
             <SectionHead title="Club media" className="mb-0" />
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter gallery by category">
               {categories.map((item) => (
@@ -103,19 +104,21 @@ export function Gallery() {
           </div>
         </div>
       </section>
+      <div className="band-blue relative h-28 w-full overflow-hidden sm:h-36">
+        <SectionLines variant="weave" tone="on-blue" className="inset-0 h-full w-full" />
+      </div>
 
       <section className="section border-b border-line bg-canvas/60">
         <div className="container-editorial">
           <SectionHead eyebrow="What belongs here" title="A record of the work, not decoration" />
-          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+          <div data-reveal-group className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-3">
             {[
               { title: 'Workshops & sessions', text: 'Photos from weekly sessions, bootcamps and technical workshops.' },
               { title: 'Competitions', text: 'Challenge briefings, judging sessions and award moments.' },
               { title: 'Projects & community', text: 'Project showcases, team working sessions and community meetups.' },
             ].map((item) => (
-              <div key={item.title} className="bg-surface p-5">
-                <ImageIcon className="h-4 w-4 text-brand-700" aria-hidden />
-                <h3 className="mt-3 text-[0.9375rem] font-semibold text-ink-950">{item.title}</h3>
+              <div key={item.title} className="border-t border-line pt-5">
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">{item.title}</h3>
                 <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-500">{item.text}</p>
               </div>
             ))}

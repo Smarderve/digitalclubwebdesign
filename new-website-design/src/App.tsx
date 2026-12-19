@@ -235,7 +235,7 @@ const adminNav: NavSection[] = [
 function PublicLayout() {
   const { pathname } = useLocation()
 
-  /* Public pages use the shared day/night mode: fresh by day, midnight by night. */
+  /* Public pages use the shared three-colour palette switch: Green Field or Digital Blue. */
   usePublicTheme()
 
   /* The same reveal system runs on every page of the site. */

@@ -8,7 +8,6 @@ import { Alert, Badge } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { Accordion } from '../../components/ui/accordion'
 import { AboutMasthead } from '../../components/site/mastheads'
-import { ContourField } from '../../components/site/ornaments'
 import { SectionLines } from '../../components/site/heroArt'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi } from '../../lib/publicApi'
@@ -40,8 +39,6 @@ export function About() {
       <AboutMasthead />
 
       <section className="section relative isolate overflow-hidden border-b border-line">
-        <SectionLines variant="arc" className="inset-x-0 top-0 h-[200px] opacity-70" />
-        <ContourField className="right-0 top-0 hidden h-[240px] w-[300px] opacity-35 sm:block sm:h-[320px] sm:w-[440px]" tone="blue" speed={30} />
         <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="Mission & vision"
@@ -57,6 +54,9 @@ export function About() {
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <SectionLines variant="arc" className="inset-0 h-full w-full" />
+      </div>
 
       <section className="section border-b border-line bg-canvas/60" data-reveal>
         <div className="container-editorial">
@@ -66,13 +66,10 @@ export function About() {
             description="Four areas of activity, run by members and supported by mentors and partners."
           />
           <div className="mt-9 grid gap-x-12 gap-y-0 sm:grid-cols-2">
-            {ABOUT.whatWeDo.map((item, index) => (
-              <article key={item.title} className="grid grid-cols-[40px_1fr] gap-4 border-t border-line py-6">
-                <span className="font-mono text-[0.6875rem] text-ink-400">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 className="text-[1.0625rem] font-semibold text-ink-950">{item.title}</h3>
-                  <p className="mt-1.5 max-w-[48ch] text-[0.8125rem] leading-6 text-ink-500">{item.description}</p>
-                </div>
+            {ABOUT.whatWeDo.map((item) => (
+              <article key={item.title} className="border-t border-line py-6">
+                <h3 className="text-[1.0625rem] font-semibold text-ink-950">{item.title}</h3>
+                <p className="mt-1.5 max-w-[48ch] text-[0.8125rem] leading-6 text-ink-500">{item.description}</p>
               </article>
             ))}
           </div>
@@ -84,7 +81,6 @@ export function About() {
       </section>
 
       <section className="section relative isolate overflow-hidden border-b border-line">
-        <SectionLines variant="weave" className="inset-x-0 bottom-0 h-[170px] opacity-70" />
         <div className="container-editorial relative z-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <h2 className="mt-3 text-display-md text-ink-950">Guidance from people a few steps ahead.</h2>
@@ -111,15 +107,17 @@ export function About() {
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <SectionLines variant="weave" className="inset-0 h-full w-full" />
+      </div>
 
       <section className="section border-b border-line bg-canvas/60">
         <div className="container-editorial">
           <SectionHead eyebrow="Values" title="Principles that guide everything we do" />
-          <div className="mt-9 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {ABOUT.values.map((value, index) => (
-              <div key={value.title} className="bg-surface p-5">
-                <span className="font-mono text-[0.6875rem] text-brand-700">{String(index + 1).padStart(2, '0')}</span>
-                <h3 className="mt-3 text-[0.9375rem] font-semibold text-ink-950">{value.title}</h3>
+          <div className="mt-9 grid gap-x-10 gap-y-0 sm:grid-cols-2 lg:grid-cols-4">
+            {ABOUT.values.map((value) => (
+              <div key={value.title} className="border-t border-line pt-5">
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">{value.title}</h3>
                 <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-500">{value.description}</p>
               </div>
             ))}
@@ -137,9 +135,9 @@ export function About() {
               </p>
             </div>
             <div>
-              <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+              <div className="grid gap-6 sm:grid-cols-3">
                 {facts.map((fact) => (
-                  <div key={fact.label} className="bg-surface p-5">
+                  <div key={fact.label} className="border-t border-line pt-5">
                     <p className="text-[2rem] font-semibold tabular leading-none tracking-tight text-ink-950">{fact.value}</p>
                     <p className="mt-1.5 text-[0.75rem] text-ink-500">{fact.label}</p>
                   </div>
@@ -153,8 +151,8 @@ export function About() {
         </div>
       </section>
 
-      <section className="section band-blue">
-        <div className="container-editorial">
+      <section className="section band-blue relative isolate overflow-hidden">
+        <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="Recognition"
             title="Achievements and partners"
@@ -187,7 +185,7 @@ export function About() {
               </div>
               <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
                 {PARTNERS.map((partner) => (
-                  <div key={partner.name} className="bg-surface p-4">
+                  <div key={partner.name} className="card-on-band p-4">
                     <p className="text-[0.875rem] font-semibold tracking-tight text-ink-900">{partner.name}</p>
                     <p className="mt-1 text-[0.75rem] leading-5 text-ink-500">{partner.description}</p>
                   </div>
@@ -197,6 +195,9 @@ export function About() {
           </div>
         </div>
       </section>
+      <div className="band-blue relative h-28 w-full overflow-hidden sm:h-36">
+        <SectionLines variant="rail" tone="on-blue" className="inset-0 h-full w-full" />
+      </div>
 
       <section className="section border-b border-line">
         <div className="container-editorial">

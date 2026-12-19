@@ -13,8 +13,8 @@ export function Leadership() {
       {/* One continuous, rank-ordered portrait grid with the adjacent panel. */}
       <LeadershipDirectory members={LEADERSHIP_MEMBERS} />
 
-      {/* Leadership structure. The chart sits on two soft brand fields and a ring pair. */}
-      <section className="section relative overflow-hidden border-t border-line bg-surface pt-20 lg:pt-24" id="structure">
+      {/* Leadership structure. A full Digital Club Blue field with the chart drawn on top. */}
+      <section className="section band-blue relative isolate overflow-hidden pt-20 lg:pt-24" id="structure">
         <StructureField />
         <div className="container-editorial relative">
           <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-x-10" data-reveal>
@@ -24,20 +24,20 @@ export function Leadership() {
               teams that support them.
             </p>
           </div>
-          <div className="mt-12 lg:mt-14">
+          <div className="card-on-band mt-12 rounded-2xl border border-white/40 p-4 sm:p-6 lg:mt-14 lg:p-8">
             <LeadershipStructure />
           </div>
         </div>
       </section>
 
-      {/* Closing CTA. A composed green and blue field, not a flat band. */}
+      {/* Closing CTA. A KIUT Green field with a blue slab and white detail. */}
       <section
-        className="relative overflow-hidden bg-surface"
+        className="section band-green relative isolate overflow-hidden"
         aria-labelledby="community-cta-title"
         id="community"
       >
         <CommunityArt />
-        <div className="container-editorial relative py-16 sm:py-20 lg:py-24">
+        <div className="container-editorial relative py-4 sm:py-6 lg:py-8">
           <div data-reveal className="max-w-[34rem]">
             <h2 id="community-cta-title" className="text-display-md text-ink-950">
               Be Part of Our Community

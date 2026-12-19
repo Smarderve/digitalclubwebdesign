@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarX2, ClipboardCheck, MailCheck, MapPin, ShieldCheck } from '../../components/ui/icons'
+import { CalendarX2, MapPin } from '../../components/ui/icons'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { EventsMasthead } from '../../components/site/mastheads'
-import { StageTrack, WaveLines } from '../../components/site/ornaments'
+import { StageTrack } from '../../components/site/ornaments'
 import { SectionLines } from '../../components/site/heroArt'
 import { ButtonLink } from '../../components/ui/button'
 import { Alert, Badge, EmptyState } from '../../components/ui'
@@ -49,8 +49,6 @@ export function Events() {
       <EventsMasthead />
 
       <section className="section band-green relative isolate overflow-hidden" id="calendar">
-        <SectionLines variant="arc" className="inset-x-0 bottom-0 h-[200px] w-full opacity-70" />
-        <WaveLines className="right-0 top-0 h-[150px] w-[420px] opacity-30 sm:top-4 sm:h-[200px] sm:w-[640px] sm:opacity-45" speed={26} />
         <div className="container-editorial relative z-10">
           <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
             <div>
@@ -149,7 +147,7 @@ export function Events() {
                 <h3 className="text-[0.9375rem] font-semibold text-ink-950">Past events · archive</h3>
                 <span className="text-[0.6875rem] text-ink-400">Archive</span>
               </div>
-              <div className="rounded-lg border border-line bg-surface p-5">
+              <div className="card-on-band rounded-lg border border-white/60 p-5">
                 {filteredPast.length ? (
                   filteredPast.map((event) => (
                     <article key={event.id}>
@@ -191,15 +189,18 @@ export function Events() {
           </div>
         </div>
       </section>
+      <div className="band-green relative h-28 w-full overflow-hidden sm:h-36">
+        <SectionLines variant="arc" tone="on-green" className="inset-0 h-full w-full" />
+      </div>
 
-      <section className="section band-blue">
-        <div className="container-editorial">
+      <section className="section band-blue relative isolate overflow-hidden">
+        <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="Competitions & challenges"
             title="Hackathons and coding challenges"
             description="Current competitions, submissions and leaderboards are member-only. Public dates appear in the event calendar above when the club publishes them."
           />
-          <div className="mt-6 rounded-lg border border-dashed border-ink-200 bg-surface p-5">
+          <div className="card-on-band mt-6 rounded-lg border border-white/60 border-dashed p-5">
             <p className="text-[0.8125rem] leading-6 text-ink-500">
               Sign in as a member to see competition briefs, eligibility rules and submission windows.
             </p>
@@ -211,29 +212,24 @@ export function Events() {
           </div>
         </div>
       </section>
+      <div className="band-blue relative h-28 w-full overflow-hidden sm:h-36">
+        <SectionLines variant="weave" tone="on-blue" className="inset-0 h-full w-full" />
+      </div>
 
       <section className="section relative isolate overflow-hidden border-b border-line">
-        <StageTrack className="bottom-0 left-0 h-24 w-full opacity-60" speed={21} />
-        <div className="container-editorial">
+        <div className="container-editorial relative z-10">
           <SectionHead eyebrow="How RSVP works" title="Three steps, reviewed by a person" />
           <div data-reveal-group className="mt-8 grid gap-6 sm:grid-cols-3">
             {[
-              { icon: ClipboardCheck, title: 'Submit the form', text: 'Provide your details and any access needs.' },
-              { icon: ShieldCheck, title: 'Organiser review', text: 'Your RSVP is reviewed by the event organiser. Capacity and eligibility are checked.' },
-              { icon: MailCheck, title: 'Confirmation', text: 'You receive an email confirmation once your RSVP is approved.' },
-            ].map((item, index) => {
-              const Icon = item.icon
-              return (
-                <div key={item.title} className="border-t border-line pt-5">
-                  <div className="flex items-center justify-between">
-                    <Icon className="h-4 w-4 text-brand-700" aria-hidden />
-                    <span className="font-mono text-[0.625rem] text-ink-400">0{index + 1}</span>
-                  </div>
-                  <h3 className="mt-3 text-[0.9375rem] font-semibold text-ink-950">{item.title}</h3>
-                  <p className="mt-1 text-[0.8125rem] leading-6 text-ink-500">{item.text}</p>
-                </div>
-              )
-            })}
+              { title: 'Submit the form', text: 'Provide your details and any access needs.' },
+              { title: 'Organiser review', text: 'Your RSVP is reviewed by the event organiser. Capacity and eligibility are checked.' },
+              { title: 'Confirmation', text: 'You receive an email confirmation once your RSVP is approved.' },
+            ].map((item) => (
+              <div key={item.title} className="border-t border-line pt-5">
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">{item.title}</h3>
+                <p className="mt-1 text-[0.8125rem] leading-6 text-ink-500">{item.text}</p>
+              </div>
+            ))}
           </div>
           <div className="mt-6 flex items-start gap-2 rounded-md border border-line bg-canvas px-4 py-3">
             <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
@@ -243,6 +239,9 @@ export function Events() {
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <StageTrack className="inset-0 h-full w-full" speed={21} />
+      </div>
 
       <JoinBand
         eyebrow="Never miss an event"

@@ -62,7 +62,7 @@ function ThemePreview({ tokens }: { tokens: ThemePreviewTokens }) {
 export function AppearancePanel() {
   const { preferences, setTheme, setAccent, update } = usePreferences()
   const selectedAccent = ACCENTS.find((entry) => entry.id === preferences.accent) ?? ACCENTS[0]
-  const selectedHex = accentHex(preferences.accent, preferences.customAccent)
+  const selectedHex = accentHex(preferences.accent)
 
   return (
     <div className="space-y-5">
@@ -81,46 +81,42 @@ export function AppearancePanel() {
           }
         />
         <CardBody className="space-y-6">
-          {(['light', 'dark'] as const).map((group) => (
-            <div key={group}>
-              <div className="mb-2.5 flex items-center gap-2">
-                <p className="text-[0.6875rem] font-semibold text-ink-500">
-                  {group === 'light' ? 'Light' : 'Dark'}
-                </p>
-                <span aria-hidden className="h-px flex-1 bg-line" />
-              </div>
-              <div role="radiogroup" aria-label={`${group} themes`} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {THEMES.filter((theme) => theme.dark === (group === 'dark')).map((theme) => {
-                  const active = preferences.theme === theme.id
-                  return (
-                    <button
-                      key={theme.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setTheme(theme.id)}
-                      className={cn(
-                        'group rounded-xl border p-2.5 text-left transition-[border-color,box-shadow,transform] duration-200 press',
-                        active
-                          ? 'border-accent shadow-[0_0_0_1px_rgb(var(--accent))]'
-                          : 'border-line hover:border-ink-300 hover:shadow-xs',
-                      )}
-                    >
-                      <ThemePreview tokens={theme.preview} />
-                      <span className="mt-2.5 flex items-center justify-between gap-1.5">
-                        <span className="min-w-0 truncate text-[0.8125rem] font-semibold text-ink-900">{theme.label}</span>
-                        {active ? (
-                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accent-fg">
-                            <Check className="h-3 w-3" aria-hidden />
-                          </span>
-                        ) : null}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
+          <div>
+            <div className="mb-2.5 flex items-center gap-2">
+              <p className="text-[0.6875rem] font-semibold text-ink-500">Approved three-colour palettes</p>
+              <span aria-hidden className="h-px flex-1 bg-line" />
             </div>
-          ))}
+            <div role="radiogroup" aria-label="Colour themes" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {THEMES.map((theme) => {
+                const active = preferences.theme === theme.id
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setTheme(theme.id)}
+                    className={cn(
+                      'group rounded-xl border p-2.5 text-left transition-[border-color,box-shadow,transform] duration-200 press',
+                      active
+                        ? 'border-accent shadow-[0_0_0_1px_rgb(var(--accent))]'
+                        : 'border-line hover:border-ink-300 hover:shadow-xs',
+                    )}
+                  >
+                    <ThemePreview tokens={theme.preview} />
+                    <span className="mt-2.5 flex items-center justify-between gap-1.5">
+                      <span className="min-w-0 truncate text-[0.8125rem] font-semibold text-ink-900">{theme.label}</span>
+                      {active ? (
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accent-fg">
+                          <Check className="h-3 w-3" aria-hidden />
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </CardBody>
       </Card>
 
@@ -150,7 +146,7 @@ export function AppearancePanel() {
                   aria-checked={active}
                   aria-label={accent.label}
                   title={accent.label}
-                  onClick={() => setAccent(accent.id, accent.hex ?? undefined)}
+                  onClick={() => setAccent(accent.id)}
                   className={cn(
                     'group flex flex-col items-center gap-1.5 rounded-lg border px-1 py-2 transition-colors press',
                     active ? 'border-accent bg-accent/10' : 'border-line hover:border-ink-300 hover:bg-nav-hover',
@@ -159,16 +155,17 @@ export function AppearancePanel() {
                   <span
                     aria-hidden
                     className={cn(
-                      'flex h-8 w-8 items-center justify-center rounded-full shadow-inner ring-1 ring-inset ring-ink-950/10',
-                      !accent.hex &&
-                        accent.id === 'default' &&
-                        'bg-[conic-gradient(at_50%_50%,#06AC6A,#13A9E3,#06AC6A)]',
+                      'relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full shadow-inner ring-1 ring-inset ring-ink-950/10',
+                      !accent.hex && accent.id === 'default' && 'bg-brand-600',
                     )}
                     style={accent.hex ? { backgroundColor: accent.hex } : undefined}
                   >
+                    {!accent.hex && accent.id === 'default' ? (
+                      <span className="absolute inset-y-0 right-0 w-1/2 bg-blue" />
+                    ) : null}
                     {active ? (
                       <Check
-                        className={cn('h-4 w-4 drop-shadow', accent.hex ? 'text-white' : 'text-ink-950')}
+                        className={cn('relative h-4 w-4', accent.hex ? 'text-white' : 'text-white')}
                         aria-hidden
                       />
                     ) : null}

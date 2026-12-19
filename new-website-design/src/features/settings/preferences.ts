@@ -4,29 +4,18 @@ import { useCallback, useEffect, useState } from 'react'
  * Application preferences. There is no account preference API yet, so the
  * selection is persisted in localStorage under a single key and applied to the
  * document root as design-token attributes.
+ *
+ * The palette is fixed to the three approved colours: KIUT Green #06AC6A,
+ * Digital Club Blue #13A9E3 and white. Preferences only choose which of those
+ * colours leads controls and whether the pale page ground leans green or blue.
  */
-export type ThemeId = 'clean' | 'fresh' | 'ocean' | 'night'
+export type ThemeId = 'clean' | 'fresh' | 'ocean'
 
-export type AccentId =
-  | 'default'
-  | 'green'
-  | 'emerald'
-  | 'teal'
-  | 'sky'
-  | 'blue'
-  | 'indigo'
-  | 'violet'
-  | 'magenta'
-  | 'crimson'
-  | 'orange'
-  | 'amber'
-  | 'custom'
+export type AccentId = 'default' | 'green' | 'blue'
 
 export type Preferences = {
   theme: ThemeId
   accent: AccentId
-  /** Hex value used when `accent` is `custom`. */
-  customAccent: string
   textScale: 'compact' | 'default' | 'large'
   motion: 'system' | 'reduced'
   contrast: 'normal' | 'high'
@@ -62,7 +51,7 @@ export const THEMES: {
       page: '#FFFFFF',
       surface: '#FFFFFF',
       nav: '#FFFFFF',
-      border: '#C7E8F6',
+      border: '#13A9E3',
       text: '#06AC6A',
       muted: '#13A9E3',
       accent: '#06AC6A',
@@ -74,14 +63,14 @@ export const THEMES: {
     label: 'Green Field',
     dark: false,
     preview: {
-      page: '#E9F7F0',
+      page: '#FFFFFF',
       surface: '#FFFFFF',
-      nav: '#FFFFFF',
-      border: '#AAE3CC',
-      text: '#06AC6A',
-      muted: '#13A9E3',
-      accent: '#06AC6A',
-      accentFg: '#FFFFFF',
+      nav: '#06AC6A',
+      border: '#06AC6A',
+      text: '#FFFFFF',
+      muted: '#FFFFFF',
+      accent: '#FFFFFF',
+      accentFg: '#06AC6A',
     },
   },
   {
@@ -89,29 +78,14 @@ export const THEMES: {
     label: 'Digital Blue',
     dark: false,
     preview: {
-      page: '#E9F7FD',
+      page: '#FFFFFF',
       surface: '#FFFFFF',
-      nav: '#FFFFFF',
-      border: '#AAE0F4',
-      text: '#06AC6A',
-      muted: '#13A9E3',
-      accent: '#13A9E3',
-      accentFg: '#FFFFFF',
-    },
-  },
-  {
-    id: 'night',
-    label: 'Night',
-    dark: true,
-    preview: {
-      page: '#0C1317',
-      surface: '#11191E',
-      nav: '#141D22',
-      border: '#2E3E47',
-      text: '#F8FBFC',
-      muted: '#A6B3BB',
-      accent: '#06AC6A',
-      accentFg: '#FFFFFF',
+      nav: '#13A9E3',
+      border: '#13A9E3',
+      text: '#FFFFFF',
+      muted: '#FFFFFF',
+      accent: '#FFFFFF',
+      accentFg: '#13A9E3',
     },
   },
 ]
@@ -122,12 +96,9 @@ export const ACCENTS: { id: AccentId; label: string; hex: string | null }[] = [
   { id: 'blue', label: 'Digital Club Blue', hex: '#13A9E3' },
 ]
 
-export const DEFAULT_CUSTOM_ACCENT = '#06AC6A'
-
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'fresh',
   accent: 'default',
-  customAccent: DEFAULT_CUSTOM_ACCENT,
   textScale: 'default',
   motion: 'system',
   contrast: 'normal',
@@ -141,20 +112,19 @@ const TEXT_SCALE: Record<Preferences['textScale'], string> = {
   large: '112.5%',
 }
 
-/** Themes that existed before the eight-theme palette was introduced. */
+/** Keys from earlier palettes, mapped onto the three-colour themes. */
 const LEGACY_THEMES: Record<string, ThemeId> = {
   light: 'clean',
   yellow: 'fresh',
   sand: 'fresh',
   glass: 'clean',
-  'dark-green': 'night',
-  midnight: 'night',
-  forest: 'night',
-  'ocean-dark': 'night',
-  slate: 'night',
+  'dark-green': 'ocean',
+  midnight: 'ocean',
+  forest: 'ocean',
+  'ocean-dark': 'ocean',
+  slate: 'ocean',
+  night: 'ocean',
 }
-
-const HEX = /^#[0-9a-f]{6}$/i
 
 export function readPreferences(): Preferences {
   try {
@@ -165,10 +135,6 @@ export function readPreferences(): Preferences {
     return {
       theme: THEMES.some((theme) => theme.id === requested) ? (requested as ThemeId) : DEFAULT_PREFERENCES.theme,
       accent: ACCENTS.some((accent) => accent.id === parsed.accent) ? (parsed.accent as AccentId) : 'default',
-      customAccent:
-        typeof parsed.customAccent === 'string' && HEX.test(parsed.customAccent)
-          ? parsed.customAccent
-          : DEFAULT_CUSTOM_ACCENT,
       textScale: parsed.textScale === 'compact' || parsed.textScale === 'large' ? parsed.textScale : 'default',
       motion: parsed.motion === 'reduced' ? 'reduced' : 'system',
       contrast: parsed.contrast === 'high' ? 'high' : 'normal',
@@ -178,104 +144,60 @@ export function readPreferences(): Preferences {
   }
 }
 
-/* --- Accent colour ---------------------------------------------------------
-   A user-selected accent is expanded into the same 50–950 ramp the components
-   already use. Dark themes invert the ramp (50 darkest, 950 lightest), so the
-   generated stops are reversed there — buttons, links, progress bars, switches,
-   focus rings and active navigation then follow the chosen accent everywhere. */
-
-const hexChannels = (hex: string) => {
-  const value = hex.replace('#', '')
-  return [
-    parseInt(value.slice(0, 2), 16),
-    parseInt(value.slice(2, 4), 16),
-    parseInt(value.slice(4, 6), 16),
-  ] as [number, number, number]
-}
-
-const mix = (from: [number, number, number], to: [number, number, number], amount: number) =>
-  from.map((channel, index) => Math.round(channel + (to[index] - channel) * amount)) as [number, number, number]
-
-const WHITE: [number, number, number] = [255, 255, 255]
-const BLACK: [number, number, number] = [0, 0, 0]
-const LIGHT_WHITE = [0.92, 0.83, 0.66, 0.46, 0.24, 0.08]
-const LIGHT_BLACK = [0.14, 0.27, 0.4, 0.58]
-const DARK_BLACK = [0.72, 0.62, 0.5, 0.36, 0.22, 0.1]
-const DARK_WHITE = [0.16, 0.32, 0.5, 0.66]
-const RAMP = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
-
-/** Resolve the accent to a hex value: the custom picker or a predefined swatch. */
-export function accentHex(accent: AccentId, customAccent: string): string | null {
-  if (accent === 'custom') return HEX.test(customAccent) ? customAccent : null
+/** Resolve a swatch to the approved brand colour, if it selects one. */
+export function accentHex(accent: AccentId): string | null {
   return ACCENTS.find((item) => item.id === accent)?.hex ?? null
 }
 
-function accentTokens(hex: string | null, dark: boolean) {
-  if (!hex) return null
-  const base = hexChannels(hex)
-  const ramp = RAMP.map((stop, index) => {
-    let value: [number, number, number]
-    if (index === 6) value = base
-    else if (index < 6) value = dark ? mix(base, BLACK, DARK_BLACK[index]) : mix(base, WHITE, LIGHT_WHITE[index])
-    else value = dark ? mix(base, WHITE, DARK_WHITE[index - 7]) : mix(base, BLACK, LIGHT_BLACK[index - 7])
-    return [stop, value] as const
-  })
-  const byStop = Object.fromEntries(ramp)
-  /* Pick the label colour with the better contrast ratio. KIUT Green (#06AC6A)
-     is light enough for dark labels (7:1) but not for white ones (3:1), and a
-     deep blue accent still needs white labels. */
-  const channel = (value: number) => {
-    const unit = value / 255
-    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4
-  }
-  const relativeLuminance = (value: [number, number, number]) =>
-    0.2126 * channel(value[0]) + 0.7152 * channel(value[1]) + 0.0722 * channel(value[2])
-  const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-  const darkLabel: [number, number, number] = [10, 14, 18]
-  const baseLuminance = relativeLuminance(base)
-  const foreground =
-    ratio(baseLuminance, relativeLuminance(darkLabel)) >= ratio(baseLuminance, 1)
-      ? darkLabel
-      : ([255, 255, 255] as [number, number, number])
-  const asChannels = (value: [number, number, number]) => `${value[0]} ${value[1]} ${value[2]}`
-  const tokens: Record<string, string> = {
-    '--accent': asChannels(byStop[600]),
-    '--accent-hover': asChannels(byStop[700]),
-    '--accent-fg': asChannels(foreground as [number, number, number]),
-    '--ring': asChannels(byStop[600]),
-    '--nav-hover': asChannels(byStop[50]),
-    '--nav-active': asChannels(byStop[100]),
-    '--nav-active-text': asChannels(byStop[dark ? 900 : 800]),
-    '--btn-primary': asChannels(byStop[600]),
-    '--btn-primary-hover': asChannels(byStop[700]),
-    '--btn-primary-fg': asChannels(foreground as [number, number, number]),
-    '--focus-ring': `0 0 0 3px rgb(${asChannels(byStop[600])} / 0.24)`,
-  }
-  for (const [stop, value] of ramp) tokens[`--brand-${stop}`] = asChannels(value)
-  return tokens
+const ACCENT_TOKENS: Record<Exclude<AccentId, 'default'>, Record<string, string>> = {
+  green: {
+    '--accent': '6 172 106',
+    '--accent-hover': '19 169 227',
+    '--accent-fg': '255 255 255',
+    '--ring': '6 172 106',
+    '--nav-hover': '214 243 230',
+    '--nav-active': '214 243 230',
+    '--nav-active-text': '6 172 106',
+    '--btn-primary': '6 172 106',
+    '--btn-primary-hover': '19 169 227',
+    '--btn-primary-fg': '255 255 255',
+    '--focus-ring': '0 0 0 3px rgb(6 172 106 / 0.35)',
+  },
+  blue: {
+    '--accent': '19 169 227',
+    '--accent-hover': '6 172 106',
+    '--accent-fg': '255 255 255',
+    '--ring': '19 169 227',
+    '--nav-hover': '214 243 250',
+    '--nav-active': '214 243 250',
+    '--nav-active-text': '19 169 227',
+    '--btn-primary': '19 169 227',
+    '--btn-primary-hover': '6 172 106',
+    '--btn-primary-fg': '255 255 255',
+    '--focus-ring': '0 0 0 3px rgb(19 169 227 / 0.35)',
+  },
 }
 
-function applyAccent(accent: AccentId, customAccent: string, dark: boolean) {
+const ACCENT_PROPS = [
+  '--accent',
+  '--accent-hover',
+  '--accent-fg',
+  '--ring',
+  '--nav-hover',
+  '--nav-active',
+  '--nav-active-text',
+  '--btn-primary',
+  '--btn-primary-hover',
+  '--btn-primary-fg',
+  '--focus-ring',
+]
+
+function applyAccent(accent: AccentId) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
-  for (const stop of RAMP) root.style.removeProperty(`--brand-${stop}`)
-  for (const name of [
-    '--accent',
-    '--accent-hover',
-    '--accent-fg',
-    '--ring',
-    '--nav-hover',
-    '--nav-active',
-    '--nav-active-text',
-    '--btn-primary',
-    '--btn-primary-hover',
-    '--btn-primary-fg',
-    '--focus-ring',
-  ]) {
-    root.style.removeProperty(name)
-  }
-  const tokens = accentTokens(accentHex(accent, customAccent), dark)
-  if (!tokens) return
+  for (const name of ACCENT_PROPS) root.style.removeProperty(name)
+  if (accent === 'default') return
+  const tokens = ACCENT_TOKENS[accent]
   for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value)
 }
 
@@ -287,8 +209,8 @@ export function applyPreferences(preferences: Preferences) {
   root.dataset.contrast = preferences.contrast
   root.dataset.motion = preferences.motion
   root.style.fontSize = TEXT_SCALE[preferences.textScale]
-  root.style.colorScheme = theme.dark ? 'dark' : 'light'
-  applyAccent(preferences.accent, preferences.customAccent, theme.dark)
+  root.style.colorScheme = 'light'
+  applyAccent(preferences.accent)
 }
 
 export function savePreferences(next: Preferences) {
@@ -305,40 +227,38 @@ export function resetPreferences() {
   savePreferences(DEFAULT_PREFERENCES)
 }
 
+/**
+ * The public palette switch resolves to one of two light identities: the green
+ * field (`fresh`) or the blue field (`ocean`). `dark` is kept as the type name
+ * for the switch state, but both modes are strictly light brand surfaces.
+ */
 export type ColorMode = 'light' | 'dark'
 
-/**
- * The public site resolves the saved theme to a light or dark colour mode. With
- * no saved preference it opens in its light identity.
- */
 export function readColorMode(): ColorMode {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Preferences> & { theme?: string }
       const id = parsed.theme ? LEGACY_THEMES[parsed.theme] ?? parsed.theme : undefined
-      const theme = THEMES.find((entry) => entry.id === id)
-      if (theme) return theme.dark ? 'dark' : 'light'
+      if (id === 'ocean') return 'dark'
     }
   } catch {
-    /* fall through to the light default */
+    /* fall through to the green default */
   }
-
   return 'light'
 }
 
-/** Public surfaces use the fresh palette by day and midnight by night. */
+/** Public surfaces use the Green Field palette by default and Digital Blue on switch. */
 export function applyColorMode(mode: ColorMode) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
-  root.dataset.theme = mode === 'dark' ? 'night' : 'fresh'
-  root.style.colorScheme = mode
-  const preferences = readPreferences()
-  applyAccent(preferences.accent, preferences.customAccent, mode === 'dark')
+  root.dataset.theme = mode === 'dark' ? 'ocean' : 'fresh'
+  root.style.colorScheme = 'light'
+  applyAccent(readPreferences().accent)
 }
 
 /**
- * Day/night mode for the public site, shared by the navbar toggle and the
+ * Palette switch for the public site, shared by the navbar control and the
  * public layouts. The selection is written through the existing preference
  * store, so dashboards and the footer follow the same theme.
  */
@@ -394,12 +314,7 @@ export function usePreferences() {
   return {
     preferences,
     setTheme: (theme: ThemeId) => savePreferences({ ...preferences, theme }),
-    setAccent: (accent: AccentId, customAccent?: string) =>
-      savePreferences({
-        ...preferences,
-        accent,
-        customAccent: customAccent ?? preferences.customAccent,
-      }),
+    setAccent: (accent: AccentId) => savePreferences({ ...preferences, accent }),
     update: (patch: Partial<Preferences>) => savePreferences({ ...preferences, ...patch }),
     reset: resetPreferences,
   }

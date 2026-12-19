@@ -23,21 +23,21 @@ These are the only approved interface colours:
   recolour club photography to match the palette.
 - No other brand hue is approved. Remove legacy terracotta, gold, copper, navy,
   violet and amber values when encountered in interface code.
-- **Two colour systems, not one.** The brand palette paints the interface:
-  backgrounds, bands, navigation, buttons, borders, icons, SVG and states. It is
-  not the text colour. Ordinary text uses a separate neutral foreground ramp
-  (`ink-*`). See §3 for the typography rules.
-- **Functional neutrals.** `ink-*` is a cool neutral grey ramp, tuned to sit with
-  the blue without becoming blue. It is not a fourth brand colour and must never
-  introduce a competing hue.
+- **Strict three-colour interface.** There is no separate neutral foreground
+  ramp and no fourth brand colour. Every designed colour is one of the three
+  approved colours or a white-mixed tint of KIUT Green or Digital Club Blue.
+  Earlier neutral `ink-*` greys, near-black panels, terracotta, gold, copper,
+  navy, violet and amber values are rejected.
 
-### Verified state
-- The interface uses only the three approved colours plus the neutral `ink-*`
-  foreground ramp and their white mixes.
-- Themes: `clean` (white), `fresh` (green-tinted page), `ocean` (blue-tinted
-  page). Legacy cream, gold, grey and near-black themes are removed and old saved
-  values map onto these three.
-- No legacy brand green (`#3AB658`) remains in active styling.
+### Verified state (2026-12-19, `DESIGN-009`)
+- A computed-style audit of 69 routes at 390, 768 and 1440 px found no painted
+  colour outside the three approved colours and their white tints; the `ink-*`
+  and `brand-*` tokens resolve to approved green/blue values.
+- Themes: `clean` (white), `fresh` (Green Field, pale green-mixed ground),
+  `ocean` (Digital Blue, pale blue-mixed ground). The `night` dark theme and
+  custom accent picker are removed; old saved values map onto these three.
+- No legacy brand green, dark blue (`#0D8DBE`), gradient shelf or legacy palette
+  remains in active styling.
 
 ---
 
@@ -69,35 +69,38 @@ Every public page should show all three colours with intent. A reasonable target
 is a composition where green and blue each own at least one meaningful surface or
 SVG moment, and white provides contrast — not 90% white with accent buttons.
 
-### Bands
-`.band-green` and `.band-blue` paint a full-width section and flip the text and
-line tokens inside it to white. Any white or tinted panel inside a band restores
-the neutral foreground ramp, so cards stay readable on colour.
+### Bands and white panels
+`.band-green` and `.band-blue` paint a full-width section in the exact,
+saturated brand colour and flip the text, hairlines, badges and controls inside
+it to white (with the partner colour as the detail tone). A white panel inside a
+band uses `.card-on-band`, which restores the normal light-surface token
+context: green headings/rules, blue body copy and links. Never leave white text
+on a white surface.
 
 ---
 
 ## 3. Typography
 
 ### Typography colours
-Text has its own neutral ramp. Brand colours do not colour ordinary text.
 
-| Role | Token | Value | Use |
-|---|---|---|---|
-| Primary headings | `ink-950` | `15 23 30` | Page and section headings |
-| Strong text | `ink-900` / `ink-800` | `27 36 44` / `43 53 62` | Emphasis, table values |
-| Body | `ink-700` / `ink-600` | `64 75 85` / `86 98 109` | Paragraphs, descriptions |
-| Secondary | `ink-500` | `118 130 141` | Supporting copy, captions |
-| Metadata | `ink-400` | `150 161 171` | Dates, counts, hints |
-| Links and actions | `brand-700` / `brand-800` | `5 152 94` / `5 138 86` | Text links, active states |
+All typography uses the same three approved colours.
+
+| Context | Colour | Use |
+|---|---|---|
+| On white or pale tinted grounds | KIUT Green `#06AC6A` | Headings, titles, emphasis and links |
+| On white or pale tinted grounds | Digital Club Blue `#13A9E3` | Body copy, descriptions, metadata, table values and links |
+| On a green band | White with blue details | Headings, body, badges and rules |
+| On a blue band | White with green details | Headings, body, badges and rules |
+| Inside `.card-on-band` | Green headings, blue body | Restores the light-surface pairing on a white plate |
 
 Rules:
-- Never set a paragraph, description or label in green or blue.
-- Brand colour is allowed on links, focus rings, selected states and short
-  emphasis inside a heading.
-- On a green or blue band, all text is white. On a white panel inside a band, the
-  neutral ramp returns.
+- The three colours are the entire interface palette; green and blue both carry
+  real typographic weight rather than acting as occasional accents.
+- On a saturated band all ordinary text is white; brand colour appears only as
+  the partner detail tone or inside a white `card-on-band` panel.
 - Never place white text on a white or near-white surface.
-- Minimum contrast: 4.5:1 for body text, 3:1 for text at 24 px and above.
+- Contrast is accepted as defined by the owner's strict palette; do not
+  introduce a grey or black text colour to raise it.
 
 - **Family:** Inter Variable only (`@fontsource-variable/inter`). System fallback
   is acceptable; do not add a second display family without a decision record.
@@ -116,21 +119,25 @@ Rules:
 
 ## 4. Background composition
 
-- Sections should form a deliberate sequence of fields: white, green-tinted,
-  blue-tinted, photographic, and deep neutral.
-- Vary section rhythm. Do not repeat the same light surface for every block.
-- Use large colour fields and photographic bands to carry composition instead of
-  decorating white space.
-- Section boundaries may be curved (`Seam`), ruled, or photographic, but must not
-  become repetitive dividers.
-- Gradients are not a substitute for composition. If used, they must be subtle,
-  purposeful and within the three-colour system.
-- Dark or saturated surfaces are allowed and encouraged where the content
-  benefits; they are not forbidden.
+- Sections form a deliberate sequence of fields: white, full-width KIUT Green
+  (`.band-green`), full-width Digital Club Blue (`.band-blue`), pale
+  white-mixed tints of either brand colour, and genuine photography.
+- Public pages must not be an all-white template with green accents. Green and
+  blue each own at least one meaningful full-width field or SVG moment on every
+  major page, with white providing contrast and breathing room.
+- Prefer deliberate solid-colour compositions and clipped architectural shapes
+  over gradients. No unapproved gradient shelf, no black/near-black panel, no
+  cream, beige or gold.
+- Vary section rhythm and layout; do not repeat the same card grid or decorative
+  divider on every block.
+- Section transitions are designed with solid colour strips, clipped SVG
+  contours and connecting paths, not generic blobs or repeated wave dividers.
 
-### Current gap
-- The site is predominantly white/neutral with green accents. This is the largest
-  gap against the approved direction.
+### Verified state (2026-12-19, `DESIGN-009`)
+- Public pages use full-width green and blue bands for major sections (hero
+  fields, calendars, recognition, media, elections, calls to action, footer).
+- Layout and structure are preserved; colour fields and SVG compositions were
+  changed around the existing content.
 
 ---
 
@@ -193,19 +200,21 @@ Rules:
   The profile is sticky beside the grid on wide screens.
 - Rectangular portraits, no card rounding, borders or shadows.
 
-### Leadership hero shelf
+### Leadership hero composition
 
-- The genuine group photograph fills the viewport. A blue shelf holds the
-  headline and one sentence at the bottom edge; it must not cover more than
-  about a third of the viewport.
-- The shelf edge is one long ridge: high at the left, where the headline starts,
-  and settling into the shelf top about two thirds across so the right side of
-  the photograph stays open. A deeper brand blue sits one step above it as a
-  second shelf. A KIUT Green line follows the front edge, with one green node.
-- The shelf uses the brand blues only: `#13A9E3` across the left and middle,
-  settling to `#0D8DBE` at the right. Do not add another blue.
-- Panel type is fixed dark ink in every theme, because the shelf is a fixed
-  brand surface. White is not used on the shelf.
+- The genuine group photograph remains authentic and in natural colour.
+- One coherent art-directed SVG composition sits over the full-viewport hero:
+  a solid Digital Club Blue architectural slab with white clipped grid lines in
+  the upper right, a solid KIUT Green anchor with a blue inner facet in the lower
+  left, white/green/blue flowing contours that draw with scroll and carry
+  travelling dashes, layered rings and a slowly spinning dial, plus travelling
+  points. The photograph shows through a ringed window in the slab.
+- The headline and supporting sentence sit on a solid KIUT Green field at the
+  bottom of the hero, with white type and a blue ridge/detail line. The old
+  black panel, shelf gradient and `#0D8DBE` are removed.
+- Phones receive the same art-directed idea in a dedicated composition: the
+  group photograph with clipped solid blue/green contours, rings and a white
+  contour, keeping the headline on the green field below the image.
 
 ## 7. Responsive behaviour
 
@@ -237,37 +246,41 @@ Rules:
 - Ornaments are shared components in `src/components/site/ornaments.tsx`, each
   with a drawing path (`data-draw`), a travelling dash (`data-flow`) and its own
   speed. Pages combine different ornaments; no page repeats another page's set.
-- Hero art is lines and individual objects, not a filled background block. The
-  vocabulary is flowing curves, straight guides, brackets, nodes, small rings
-  and measured ticks. Do not fill a hero or a section with a large SVG shape.
+- Hero art and section art are substantial layered compositions, not tiny faint
+  decoration. Use solid brand-colour fills, clip paths, flowing curves, layered
+  geometric objects, line networks, architectural shapes and paths that connect
+  content. Green, blue and white all participate with deliberate area and
+  contrast; avoid gradients and random squiggles.
 - `components/site/heroArt.tsx` holds one composition per public hero
   (`HomeHeroArt`, `AboutHeroArt`, `LeadershipHeroArt`, `ProjectsHeroArt`,
   `TopicsHeroArt`, `LearnHeroArt`, `MembersHeroArt`, `EventsHeroArt`,
   `NewsHeroArt`, `GalleryHeroArt`, `ContactHeroArt`, `ElectionsHeroArt`,
-  `DirectoryHeroArt`, and `IntroArt` for record pages). `SectionLines` holds the
-  quiet line groups used inside lower sections.
-- Every composition uses `useSvgMotion` and the shared `data-draw` /
-  `data-flow` / `motion-spin` / `art-float` model. A composition carries at
-  least one drawn line, one travelling line and one small object, with its own
-  speed and colour balance.
-- Place art inside the hero box and size it to the hero. Lines may end at the
-  box edge only when the exit reads as designed; a curve must not stop because
-  a parent happens to clip it. No horizontal page overflow.
-- On the photograph hero, white under-strokes keep brand lines legible. On a
-  saturated green or blue field, use the white tone for linework.
+  `DirectoryHeroArt`, and a bounded in-flow `IntroArt` strip for record pages).
+  `SectionLines`, `StageTrack` and `WaveLines` provide clipped solid-colour
+  section separator strips. `components/site/ornaments.tsx` holds the shared
+  solid-field ornament library used by footers, auth, calls to action and
+  dashboards.
+- Every composition uses `useSvgMotion` and the shared `data-draw` / `data-flow`
+  / `motion-spin` / `art-float` model. Combine reversible scroll-driven drawing
+  and transforms with continuous loops (flowing dashes, travelling points, slow
+  rotation), vary speeds, pause work off screen with `data-paused`, and respect
+  reduced motion. Scroll-driven paths must never hide content.
+- Place art inside its section or hero box and size it to that box. No
+  horizontal page overflow at 390, 768 or 1440 px.
+- On a saturated green or blue field, linework uses white and the partner brand
+  tone so contours stay visible over the matching slab. On the photograph hero,
+  white and partner-colour contours keep the linework legible.
 - Phones and tablets below `lg` (1024px) do not receive the desktop drawing.
-  `MobileHeroArt` gives them their own composition: one small corner object in
-  the empty strip above the copy and one thin rail in the left margin. Both keep
-  their proportions (`preserveAspectRatio` is not `none`), so rings stay round.
-  No mobile element enters the text column, and the desktop art is hidden with
-  `hidden lg:block` on its wrapper.
-- Hero art is never scaled down as a whole. Each page keeps its own mobile
-  corner object (weave, arc, measure, branch, page, constellation, date, news
-  rules, frames, signal, ballot, compass) and one rail from the same family.
-- Below `sm`, `SectionLines` shows one short line motif instead of the wide
-  desktop group, so lower sections do not carry squeezed curves.
-- Do not use blobs, generic abstract squiggles, floating icons, or kindergarten
-  illustration. An organic silhouette must belong to the content of its section.
+  `MobileHeroArt` gives them their own composition: a solid clipped corner field
+  with a small object in the empty strip above the copy, plus a thin rail in the
+  left margin. Both keep their proportions (`preserveAspectRatio` is not
+  `none`). No mobile element enters the text column, and the desktop art is
+  hidden with `hidden lg:block` on its wrapper.
+- Below `sm`, `SectionLines` shows one compact separator composition instead of
+  the wide desktop group, so lower sections do not carry squeezed curves.
+- Do not use blobs, generic abstract squiggles, floating icons, number badges,
+  kindergarten illustration or decorative eyebrow labels. An organic silhouette
+  must belong to the content of its section.
 
 ---
 

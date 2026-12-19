@@ -18,7 +18,6 @@ export function News() {
       <NewsMasthead />
 
       <section className="section band-blue relative isolate overflow-hidden" data-reveal>
-        <SectionLines variant="arc" className="inset-x-0 top-0 h-[200px] opacity-70" />
         <div className="container-editorial relative z-10">
           <SectionHead title="Latest news" className="mb-0" />
 
@@ -46,7 +45,7 @@ export function News() {
                   <p className="mt-3 max-w-[62ch] text-[0.9375rem] leading-7 text-ink-600">{items[0].summary}</p>
                   <Link
                     to={`/news/${items[0].id}`}
-                    className="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-800 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
+                    className="mt-4 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-800 transition-colors hover:text-brand-700"
                   >
                     Read the notice
                   </Link>
@@ -84,6 +83,9 @@ export function News() {
           </div>
         </div>
       </section>
+      <div className="band-blue relative h-28 w-full overflow-hidden sm:h-36">
+        <SectionLines variant="arc" tone="on-blue" className="inset-0 h-full w-full" />
+      </div>
     </>
   )
 }

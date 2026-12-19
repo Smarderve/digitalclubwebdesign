@@ -199,7 +199,8 @@ No historical decision is invented.
   weak and its blue did not read as the approved palette.
 - **Date:** 2026-12-12 (`LEAD-007`).
 - **Areas:** `LeadershipHero.tsx`, `docs/DESIGN_SYSTEM.md`.
-- **Status:** Current. Change only with the owner's approval.
+- **Status:** Superseded by D-020. The shelf gradient, `#0D8DBE` and
+  "no saturated blue" rule are rejected by the owner's 2026-12-19 correction.
 
 ## D-017 — Hero SVG is lines and individual objects, never a filled block
 
@@ -211,7 +212,8 @@ No historical decision is invented.
   coverage, and asked for integrated lines and objects in every public hero.
 - **Date:** 2026-12-12 (`SVG-001`).
 - **Areas:** `heroArt.tsx`, every public hero, `docs/DESIGN_SYSTEM.md`.
-- **Status:** Current. Change only with the owner's approval.
+- **Status:** Superseded by D-020. Filled, layered SVG compositions are now
+  required; faint line-only decoration is rejected.
 
 ## D-018 — Phones and tablets get a separate SVG composition
 
@@ -226,4 +228,52 @@ No historical decision is invented.
 - **Date:** 2026-12-14 (`MOBILE-001`).
 - **Areas:** `heroArt.tsx`, `mastheads.tsx`, `HomeHero.tsx`, `LeadershipHero.tsx`,
   record pages, `docs/DESIGN_SYSTEM.md`.
+- **Status:** Still current for the separate mobile layout. D-020 adds a solid
+  SVG field to the mobile corner object so it reads as layered form rather than
+  a faint line.
+
+## D-019 — Only the three approved colours, including full-width brand fields
+
+- **Decision:** Every designed interface colour is KIUT Green `#06AC6A`,
+  Digital Club Blue `#13A9E3`, White `#FFFFFF`, or a white-mixed tint of one of
+  the two brand colours. There is no neutral grey/ink ramp, no black or
+  near-black panel, no night/dark theme and no legacy palette. Genuine
+  photographs keep their natural colours. `.band-green` and `.band-blue` are
+  full-width, saturated fields of the exact brand colour; text, hairlines and
+  controls inside them switch to white with the partner brand colour as the
+  detail. White panels inside a band use `.card-on-band`, which restores the
+  light-surface token context. The three reachable themes (`clean`, `fresh`,
+  `ocean`) differ only in which approved colour leads controls and whether the
+  page ground is white or a pale white-mix of green or blue. All three colours
+  must have meaningful presence across pages and sections; white is not the
+  automatic background for everything.
+- **Reason:** The owner's 2026-12-19 correction supersedes the earlier neutral
+  typography ramp, night theme and "brand as accent only" direction.
+- **Date:** 2026-12-19 (`DESIGN-009`).
+- **Areas:** `index.css`, `tailwind.config.ts`, `preferences.ts`,
+  `AppearancePanel.tsx`, `AppShell.tsx`, `AuthLayout.tsx`, every page and shared
+  component.
+- **Status:** Current. Permanent unless the owner changes the brand direction.
+
+## D-020 — Page-specific solid SVG compositions and the rebuilt Leadership hero
+
+- **Decision:** Decorative SVG is part of the layout on every page and major
+  section, built from solid brand-colour fills, layered geometry, clip paths,
+  connecting paths and large art-directed fields, with green, blue and white
+  all present. One shared controller (`useSvgMotion`) drives both scroll-driven
+  progress (`--p`, reversible `data-draw`, objects and reveals) and continuous
+  loops (`data-flow`, `motion-spin`, `art-float`), pausing off screen and
+  completing under reduced motion. The Leadership hero is one coherent
+  composition over the genuine club group photograph: a solid Digital Club Blue
+  architectural slab in the upper right, a solid KIUT Green anchor lower left,
+  white/green/blue flowing contours, layered rings and a spinning dial, with the
+  headline and sentence on a solid KIUT Green field at the bottom. The black
+  panel, the shelf gradient and `#0D8DBE` are removed. The original floating
+  rounded navigation pill is restored with its geometry intact and only
+  recoloured.
+- **Reason:** The owner's 2026-12-19 correction rejected tiny/faint repeated SVG
+  decoration, generic AI patterns and the previous Leadership shelf.
+- **Date:** 2026-12-19 (`DESIGN-009`).
+- **Areas:** `components/site/{heroArt,ornaments,LeadershipHero,LeadershipArt,mastheads,primitives}.tsx`,
+  `index.css`, public pages, `SiteHeader.tsx`.
 - **Status:** Current. Change only with the owner's approval.

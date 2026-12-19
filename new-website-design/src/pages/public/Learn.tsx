@@ -138,22 +138,19 @@ export function Learn() {
       </section>
 
       <section className="section relative isolate overflow-hidden border-b border-line bg-canvas/60">
-        <StageTrack className="right-0 top-6 h-20 w-[520px] opacity-20 sm:h-28 sm:w-[760px] sm:opacity-45" tone="blue" speed={24} />
-        <div className="container-editorial">
+        <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="Learning resources"
             title="Where to find the rest"
             description="The club's wider resource hub links study material, recordings, code, tools and the event calendar. Only destinations that exist are linked."
           />
-          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-group className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {resources.map((resource) => {
-              const Icon = resource.icon
               const disabled = !resource.action.to
               return (
-                <div key={resource.title} className="flex flex-col justify-between gap-4 bg-surface p-5">
+                <div key={resource.title} className="flex flex-col justify-between gap-4 border-t border-line pt-5">
                   <div>
-                    <Icon className="h-4 w-4 text-brand-700" aria-hidden />
-                    <h3 className="mt-3 text-[0.9375rem] font-semibold text-ink-950">{resource.title}</h3>
+                    <h3 className="text-[0.9375rem] font-semibold text-ink-950">{resource.title}</h3>
                     <p className="mt-1.5 text-[0.8125rem] leading-6 text-ink-500">{resource.description}</p>
                   </div>
                   {disabled ? (
@@ -163,7 +160,7 @@ export function Learn() {
                   ) : (
                     <Link
                       to={resource.action.to}
-                      className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-brand-800 hover:underline"
+                      className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-brand-800 transition-colors hover:text-brand-700"
                     >
                       {resource.action.label}
                       <ArrowUpRight className="h-3 w-3" aria-hidden />
@@ -175,6 +172,9 @@ export function Learn() {
           </div>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <StageTrack className="inset-0 h-full w-full" speed={24} />
+      </div>
     </>
   )
 }

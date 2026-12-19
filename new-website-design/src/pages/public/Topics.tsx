@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Layers } from '../../components/ui/icons'
+import { ArrowRight } from '../../components/ui/icons'
 import { LEARNING_PATHS, SKILL_CATEGORIES } from '../../data/site'
 import { JoinBand, SectionHead } from '../../components/site/primitives'
 import { TopicsMasthead } from '../../components/site/mastheads'
@@ -18,8 +18,6 @@ export function Topics() {
       <TopicsMasthead />
 
       <section className="section relative isolate overflow-hidden border-b border-line" data-reveal>
-        <SectionLines variant="weave" className="inset-x-0 top-0 h-[200px] opacity-70" />
-        <StageTrack className="bottom-0 left-0 h-24 w-full opacity-35" speed={25} />
         <div className="container-editorial relative z-10">
           <SectionHead
             eyebrow="Technology stack"
@@ -36,14 +34,10 @@ export function Topics() {
 
           <div className="mt-9 grid gap-x-12 gap-y-0 sm:grid-cols-2">
             {topics.length ? (
-              topics.map((topic, index) => (
-                <article key={topic.id} className="group grid grid-cols-[44px_1fr_auto] items-start gap-4 border-t border-line py-5">
-                  <span className="font-mono text-[0.6875rem] text-ink-400">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h3 className="text-[1.0625rem] font-semibold text-ink-950">{topic.name}</h3>
-                    <p className="mt-1 max-w-[46ch] text-[0.8125rem] leading-6 text-ink-500">{topic.description}</p>
-                  </div>
-                  <BookOpen className="mt-0.5 h-4 w-4 text-ink-200 transition-colors group-hover:text-brand-600" aria-hidden />
+              topics.map((topic) => (
+                <article key={topic.id} className="group border-t border-line py-5">
+                  <h3 className="text-[1.0625rem] font-semibold text-ink-950">{topic.name}</h3>
+                  <p className="mt-1 max-w-[52ch] text-[0.8125rem] leading-6 text-ink-500">{topic.description}</p>
                 </article>
               ))
             ) : (
@@ -55,6 +49,9 @@ export function Topics() {
 
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <SectionLines variant="weave" className="inset-0 h-full w-full" />
+      </div>
 
       <section className="section border-b border-line bg-canvas/60">
         <div className="container-editorial">
@@ -64,12 +61,8 @@ export function Topics() {
             description="Each path describes the direction and a recommended stack. Members can combine paths as their interests develop."
           />
           <div className="mt-9 space-y-0 divide-y divide-line border-y border-line">
-            {LEARNING_PATHS.map((path, index) => (
-              <article key={path.slug} className="grid gap-5 py-7 lg:grid-cols-[56px_1fr_280px] lg:gap-8">
-                <div className="flex items-start gap-3 lg:block">
-                  <span className="font-mono text-[0.75rem] text-brand-700">{String(index + 1).padStart(2, '0')}</span>
-                  <span aria-hidden className="mt-2 hidden h-px w-6 bg-brand-400 lg:block" />
-                </div>
+            {LEARNING_PATHS.map((path) => (
+              <article key={path.slug} className="grid gap-5 py-7 lg:grid-cols-[1fr_280px] lg:gap-8">
                 <div>
                   <h3 className="text-h3 text-ink-950">{path.title}</h3>
                   <p className="mt-2 max-w-[62ch] text-[0.875rem] leading-7 text-ink-600">{path.description}</p>
@@ -97,14 +90,11 @@ export function Topics() {
             title="Organised learning tracks"
             description="Beyond a single language or framework, these categories cover the breadth of a working technology practice."
           />
-          <div data-reveal-group className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div data-reveal-group className="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {SKILL_CATEGORIES.map((category) => (
-              <div key={category.title} className="bg-surface p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-[0.9375rem] font-semibold text-ink-950">{category.title}</h3>
-                  <Layers className="h-3.5 w-3.5 shrink-0 text-ink-300" aria-hidden />
-                </div>
-                <p className="mt-1 text-[0.6875rem] font-medium text-brand-700">{category.count}</p>
+              <div key={category.title} className="border-t border-line pt-5">
+                <h3 className="text-[0.9375rem] font-semibold text-ink-950">{category.title}</h3>
+                <p className="mt-1 text-[0.6875rem] font-semibold text-brand-700">{category.count}</p>
                 <p className="mt-2 text-[0.8125rem] leading-6 text-ink-500">{category.description}</p>
               </div>
             ))}
@@ -128,19 +118,21 @@ export function Topics() {
           </div>
           <ol className="grid gap-4 sm:grid-cols-3">
             {[
-              { step: '01', title: 'Pick a path', text: 'Choose a direction based on what you want to build.' },
-              { step: '02', title: 'Attend sessions', text: 'Weekly published sessions and workshops build the foundations.' },
-              { step: '03', title: 'Ship a project', text: 'Apply the skills in a project, competition or warmup challenge.' },
+              { title: 'Pick a path', text: 'Choose a direction based on what you want to build.' },
+              { title: 'Attend sessions', text: 'Weekly published sessions and workshops build the foundations.' },
+              { title: 'Ship a project', text: 'Apply the skills in a project, competition or warmup challenge.' },
             ].map((item) => (
-              <li key={item.step} className="border-t border-line pt-4">
-                <span className="font-mono text-[0.625rem] text-brand-700">{item.step}</span>
-                <p className="mt-2 text-[0.875rem] font-semibold text-ink-950">{item.title}</p>
+              <li key={item.title} className="border-t border-line pt-4">
+                <p className="text-[0.875rem] font-semibold text-ink-950">{item.title}</p>
                 <p className="mt-1 text-[0.75rem] leading-5 text-ink-500">{item.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
+      <div className="relative h-24 w-full overflow-hidden sm:h-32">
+        <StageTrack className="inset-0 h-full w-full" speed={25} />
+      </div>
 
       <JoinBand
         eyebrow="Ready to learn?"

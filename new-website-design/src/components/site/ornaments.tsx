@@ -1,67 +1,76 @@
-import type { CSSProperties } from 'react'
+import { useId, type CSSProperties } from 'react'
 import { cn } from '../../lib/utils'
 import { useSvgMotion } from '../../lib/svgMotion'
 
 /* ---------------------------------------------------------------------------
    Decorative SVG for the whole site.
 
-   Every ornament is built from the same three parts, so the language stays one:
+   Every ornament is built from the same parts, so the language stays one:
 
-   - `data-draw`  a path that draws with scroll progress (`--p`, set by
-                  useSvgMotion) and draws back when the visitor scrolls up.
-   - `data-flow`  a path with a dashed segment that travels the path forever.
-   - `motion-spin` a group that turns slowly, used only where a circle is the
-                  subject.
+   - a solid brand slab or geometric body in green or blue, clipped with a
+     contour drawing in the field colour (`--surface`) so the form reads first;
+   - `data-draw` paths that draw with scroll progress (`--p`) and draw back when
+     the visitor scrolls up;
+   - `data-flow` paths carrying a travelling dash forever;
+   - `motion-spin` groups that turn slowly where a circle is the subject.
 
-   Each page gets the shape that fits its content, at its own size, speed and
-   colour weight. Nothing here carries meaning; all of it is `aria-hidden`.
+   `--orn-green` and `--orn-blue` swap to white and the partner colour inside
+   `.band-green` and `.band-blue`, so the same ornament adapts to solid fields.
+   Nothing here carries meaning; all of it is `aria-hidden`.
    --------------------------------------------------------------------------- */
 
-const GREEN = 'rgb(var(--brand-green))'
-const BLUE = 'rgb(var(--brand-blue))'
+const ORN_GREEN = 'rgb(var(--orn-green))'
+const ORN_BLUE = 'rgb(var(--orn-blue))'
 const WHITE = 'rgb(255 255 255)'
+const FIELD = 'rgb(var(--surface))'
 
 type OrnamentProps = {
   className?: string
   /** Seconds for one full loop. Different pages use different speeds. */
   speed?: number
-  /** Draw with Digital Club Blue, or white on a saturated brand field. */
+  /** Primary colour of the composition. */
   tone?: 'green' | 'blue' | 'white'
+}
+
+function tones(tone: OrnamentProps['tone'] = 'green') {
+  const a = tone === 'blue' ? ORN_BLUE : tone === 'white' ? WHITE : ORN_GREEN
+  const b = tone === 'blue' ? ORN_GREEN : tone === 'white' ? ORN_BLUE : ORN_BLUE
+  return { a, b, detail: FIELD }
 }
 
 /** A hairline that draws on scroll and carries one travelling dash. */
 export function FlowRule({ className, speed = 14, tone = 'green' }: OrnamentProps) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const { a, b } = tones(tone)
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 1200 24" preserveAspectRatio="none" className="h-full w-full" fill="none">
         <path
-          d="M0 12H1200"
-          stroke={colour}
-          strokeOpacity="0.3"
-          strokeWidth="1.25"
+          d="M0 12H1160"
+          stroke={a}
+          strokeOpacity="0.45"
+          strokeWidth="2"
           vectorEffect="non-scaling-stroke"
           pathLength={1}
           data-draw
         />
         <path
-          d="M0 12H1200"
-          stroke={colour}
-          strokeOpacity="0.75"
-          strokeWidth="1.25"
+          d="M0 12H1160"
+          stroke={b}
+          strokeWidth="2.4"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           pathLength={1}
           data-flow
           style={{ animationDuration: `${speed}s` }}
         />
+        <path d="M1162 3L1176 12L1162 21L1148 12Z" fill={a} />
       </svg>
     </div>
   )
 }
 
-/** Three offset curves that drift along themselves, for section backdrops. */
+/** A solid contour slab with clipped terraces, for section backdrops. */
 export function ContourField({
   className,
   speed = 22,
@@ -69,7 +78,9 @@ export function ContourField({
   flip = false,
 }: OrnamentProps & { flip?: boolean }) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const slab = 'M566 -10H170C242 66 202 148 152 208C102 268 118 320 166 370H566Z'
   return (
     <div
       ref={ref}
@@ -77,62 +88,100 @@ export function ContourField({
       className={cn('motion pointer-events-none absolute', flip && '-scale-x-100', className)}
     >
       <svg viewBox="0 0 560 360" className="h-full w-full" fill="none">
+        <defs>
+          <clipPath id={`orn-contour-${uid}`}>
+            <path d={slab} />
+          </clipPath>
+        </defs>
+        <path d={slab} fill={a} />
+        <g clipPath={`url(#orn-contour-${uid})`}>
+          {[0, 1, 2, 3].map((index) => {
+            const d = `M-20 ${96 + index * 54}C110 ${98 + index * 54} 190 ${58 + index * 54} 290 ${26 + index * 54}C380 ${-4 + index * 54} 480 ${10 + index * 54} 580 ${42 + index * 54}`
+            return (
+              <path
+                key={d}
+                d={d}
+                stroke={detail}
+                strokeOpacity="0.72"
+                strokeWidth="2.4"
+                vectorEffect="non-scaling-stroke"
+                pathLength={1}
+                data-draw
+              />
+            )
+          })}
+          <path
+            d="M-20 262C110 220 220 268 320 214C400 170 480 178 580 216"
+            stroke={detail}
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: `${speed}s` }}
+          />
+        </g>
         <path
-          d="M-10 344C120 344 196 250 292 196C382 145 470 118 566 58"
-          stroke={colour}
-          strokeOpacity="0.24"
-          strokeWidth="1"
-          pathLength={1}
-          data-draw
-        />
-        <path
-          d="M-10 300C120 300 196 206 292 152C382 101 470 74 566 14"
-          stroke={colour}
-          strokeOpacity="0.32"
-          strokeWidth="1"
+          d="M420 -10C452 76 500 142 566 186"
+          stroke={b}
+          strokeWidth="3"
+          strokeLinecap="round"
           pathLength={1}
           data-flow
-          style={{ animationDuration: `${speed}s` }}
+          style={{ animationDuration: `${speed + 5}s` }}
         />
-        <path
-          d="M-10 256C120 256 196 162 292 108C382 57 470 30 566 -30"
-          stroke={BLUE}
-          strokeOpacity="0.22"
-          strokeWidth="1"
-          pathLength={1}
-          data-draw
-        />
+        <circle cx="566" cy="186" r="9" fill={b} />
+        <circle cx="152" cy="208" r="7" fill={detail} />
       </svg>
     </div>
   )
 }
 
-/** One sweeping arc with two marked points: connection between sections. */
+/** A filled arc ribbon with a solid disc node, for connecting sections. */
 export function NodeArc({ className, speed = 18, tone = 'green' }: OrnamentProps) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const arc = 'M-10 208C180 208 268 62 452 62C600 62 742 108 910 108'
+  const ribbon = `${arc}L910 150C730 150 610 106 452 106C300 106 214 250 -10 250Z`
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 900 220" className="h-full w-full" fill="none">
-        <path
-          d="M-10 208C180 208 268 62 452 62C600 62 742 108 910 108"
-          stroke={colour}
-          strokeOpacity="0.4"
-          strokeWidth="1.25"
-          pathLength={1}
-          data-draw
-        />
-        <path
-          d="M-10 208C180 208 268 62 452 62C600 62 742 108 910 108"
-          stroke={colour}
-          strokeOpacity="0.7"
-          strokeWidth="1.25"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: `${speed}s` }}
-        />
-        <circle cx="452" cy="62" r="3" fill={colour} fillOpacity="0.75" />
-        <circle cx="910" cy="108" r="3" fill={colour} fillOpacity="0.45" />
+        <defs>
+          <clipPath id={`orn-arc-${uid}`}>
+            <path d={ribbon} />
+          </clipPath>
+        </defs>
+        <path d={ribbon} fill={a} fillOpacity="0.92" />
+        <g clipPath={`url(#orn-arc-${uid})`}>
+          {[0, 1, 2].map((index) => (
+            <path
+              key={index}
+              d={`M-10 ${222 + index * 12}C180 ${222 + index * 12} 272 ${76 + index * 12} 452 ${76 + index * 12}C600 ${76 + index * 12} 740 ${122 + index * 12} 910 ${122 + index * 12}`}
+              stroke={detail}
+              strokeOpacity="0.55"
+              strokeWidth="2.2"
+              pathLength={1}
+              data-draw
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          <path
+            d={arc}
+            stroke={detail}
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: `${speed}s` }}
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
+        <g className="motion-spin" style={{ animationDuration: '52s', transformOrigin: '452px 62px' }}>
+          <circle cx="452" cy="62" r="26" fill={b} />
+          <circle cx="452" cy="62" r="12" fill={detail} />
+        </g>
+        <circle cx="910" cy="108" r="9" fill={b} />
       </svg>
     </div>
   )
@@ -140,8 +189,7 @@ export function NodeArc({ className, speed = 18, tone = 'green' }: OrnamentProps
 
 /**
  * A staged path: right angles between named points, for processes, brackets and
- * learning stages. The number of steps changes the shape, so two pages that
- * both need a process do not show the same line.
+ * learning stages. Solid blocks mark each stop so the route reads as structure.
  */
 export function PathChain({
   className,
@@ -151,7 +199,7 @@ export function PathChain({
   flip = false,
 }: OrnamentProps & { steps?: number; flip?: boolean }) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const { a, b, detail } = tones(tone)
   const span = 1160 / steps
   const points = Array.from({ length: steps + 1 }, (_, index) => ({
     x: 20 + index * span,
@@ -163,34 +211,42 @@ export function PathChain({
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', flip && '-scale-y-100', className)}>
       <svg viewBox="0 0 1200 170" preserveAspectRatio="none" className="h-full w-full" fill="none">
+        {points.map((point, index) => (
+          <path
+            key={point.x}
+            d={`M${point.x - 16} ${point.y}H${point.x + 16}V170H${point.x - 16}Z`}
+            fill={index % 2 === 0 ? a : b}
+            fillOpacity="0.9"
+          />
+        ))}
         <path
           d={line}
-          stroke={colour}
-          strokeOpacity="0.34"
-          strokeWidth="1.25"
+          stroke={a}
+          strokeWidth="3"
+          strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
           pathLength={1}
           data-draw
         />
         <path
           d={line}
-          stroke={colour}
-          strokeOpacity="0.7"
-          strokeWidth="1.25"
+          stroke={detail}
+          strokeWidth="3"
+          strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
           pathLength={1}
           data-flow
           style={{ animationDuration: `${speed}s` }}
         />
         {points.map((point) => (
-          <circle key={point.x} cx={point.x} cy={point.y} r="2.6" fill={colour} fillOpacity="0.5" />
+          <circle key={point.x} cx={point.x} cy={point.y} r="7" fill={detail} />
         ))}
       </svg>
     </div>
   )
 }
 
-/** Long horizontal waveforms, for calendars, feeds and gallery floors. */
+/** A solid wave band with travelling crests, for calendars and floors. */
 export function WaveLines({
   className,
   speed = 24,
@@ -198,7 +254,10 @@ export function WaveLines({
   flip = false,
 }: OrnamentProps & { flip?: boolean }) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const crest = 'M-20 168C220 168 320 88 560 88C760 88 900 152 1220 152'
+  const body = `${crest}V260H-20Z`
   return (
     <div
       ref={ref}
@@ -206,94 +265,119 @@ export function WaveLines({
       className={cn('motion pointer-events-none absolute', flip && '-scale-y-100', className)}
     >
       <svg viewBox="0 0 1200 260" preserveAspectRatio="none" className="h-full w-full" fill="none">
+        <defs>
+          <clipPath id={`orn-wave-${uid}`}>
+            <path d={body} />
+          </clipPath>
+        </defs>
+        <path d={body} fill={a} />
+        <g clipPath={`url(#orn-wave-${uid})`}>
+          {[0, 1, 2].map((index) => (
+            <path
+              key={index}
+              d={`M-20 ${198 + index * 24}C220 ${198 + index * 24} 320 ${118 + index * 24} 560 ${118 + index * 24}C760 ${118 + index * 24} 900 ${182 + index * 24} 1220 ${182 + index * 24}`}
+              stroke={detail}
+              strokeOpacity="0.5"
+              strokeWidth="2.2"
+              vectorEffect="non-scaling-stroke"
+              pathLength={1}
+              data-draw
+            />
+          ))}
+          <path
+            d={crest}
+            stroke={detail}
+            strokeWidth="3.4"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: `${speed}s` }}
+          />
+        </g>
         <path
-          d="M-20 196C220 196 320 116 560 116C760 116 900 180 1220 180"
-          stroke={colour}
-          strokeOpacity="0.2"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          data-draw
-        />
-        <path
-          d="M-20 168C220 168 320 88 560 88C760 88 900 152 1220 152"
-          stroke={colour}
-          strokeOpacity="0.55"
-          strokeWidth="1.25"
+          d="M-20 128C220 128 320 48 560 48C760 48 900 112 1220 112"
+          stroke={b}
+          strokeWidth="3"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           pathLength={1}
-          data-flow
-          style={{ animationDuration: `${speed}s` }}
-        />
-        <path
-          d="M-20 140C220 140 320 60 560 60C760 60 900 124 1220 124"
-          stroke={BLUE}
-          strokeOpacity="0.22"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
           data-draw
         />
-        <circle cx="560" cy="88" r="3" fill={colour} fillOpacity="0.6" />
-        <circle cx="900" cy="152" r="2.5" fill={BLUE} fillOpacity="0.5" />
+        <circle cx="560" cy="48" r="9" fill={b} />
+        <circle cx="900" cy="112" r="6" fill={a} />
       </svg>
     </div>
   )
 }
 
-/** Staggered frames that draw open, for catalogues and image floors. */
+/** Staggered filled frames with clipped corners, for catalogues and floors. */
 export function FrameGrid({ className, speed = 28, tone = 'green' }: OrnamentProps) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const frames = [
+    { x: 24, y: 24, fill: a, lines: 4, draw: true },
+    { x: 108, y: 104, fill: b, lines: 3, draw: false },
+    { x: 192, y: 184, fill: a, lines: 2, draw: true },
+  ]
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 560 460" className="h-full w-full" fill="none">
-        <rect
-          x="24"
-          y="24"
-          width="320"
-          height="250"
-          stroke={colour}
-          strokeOpacity="0.28"
-          strokeWidth="1"
-          pathLength={1}
-          data-draw
-        />
-        <rect
-          x="108"
-          y="104"
-          width="320"
-          height="250"
-          stroke={colour}
-          strokeOpacity="0.5"
-          strokeWidth="1"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: `${speed}s` }}
-        />
-        <rect
-          x="192"
-          y="184"
-          width="320"
-          height="250"
-          stroke={BLUE}
-          strokeOpacity="0.2"
-          strokeWidth="1"
-          pathLength={1}
-          data-draw
-        />
-        <path d="M24 24H60M24 24V60" stroke={colour} strokeOpacity="0.55" strokeWidth="1.25" />
-        <path d="M512 184H476M512 184V220" stroke={BLUE} strokeOpacity="0.4" strokeWidth="1.25" />
+        <defs>
+          {frames.map((frame, index) => (
+            <clipPath key={index} id={`orn-frame-${uid}-${index}`}>
+              <rect x={frame.x} y={frame.y} width="320" height="250" />
+            </clipPath>
+          ))}
+        </defs>
+        {frames.map((frame, index) => (
+          <g key={index}>
+            <rect x={frame.x} y={frame.y} width="320" height="250" fill={frame.fill} />
+            <g clipPath={`url(#orn-frame-${uid}-${index})`}>
+              {Array.from({ length: frame.lines }, (_, line) => (
+                <path
+                  key={line}
+                  d={`M${frame.x + 20} ${frame.y + 56 + line * 46}H${frame.x + 300}`}
+                  stroke={detail}
+                  strokeOpacity="0.55"
+                  strokeWidth="2.4"
+                  pathLength={1}
+                  data-draw
+                />
+              ))}
+              <path
+                d={`M${frame.x} ${frame.y + 200}H${frame.x + 320}`}
+                stroke={detail}
+                strokeOpacity="0.9"
+                strokeWidth="3.2"
+                pathLength={1}
+                data-flow
+                style={{ animationDuration: `${speed + index * 4}s` }}
+              />
+            </g>
+          </g>
+        ))}
+        <path d="M24 24H84M24 24V84" stroke={detail} strokeWidth="4" />
+        <circle cx="512" cy="184" r="9" fill={b} />
       </svg>
     </div>
   )
 }
 
-/** A curved learning route with staged stops, for programmes and pathways. */
+/** A curved route with solid stop plates, for programmes and pathways. */
 export function StageTrack({ className, speed = 22, tone = 'green', flip = false }: OrnamentProps & { flip?: boolean }) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const route = 'M20 236C220 236 250 106 440 106C630 106 660 210 850 210C1040 210 1070 74 1180 74'
+  const stops = [
+    { cx: 20, cy: 236 },
+    { cx: 440, cy: 106 },
+    { cx: 850, cy: 210 },
+    { cx: 1180, cy: 74 },
+  ]
+  const ridge = 'M0 280V246C200 246 240 116 440 116C630 116 660 220 850 220C1020 220 1060 112 1150 88L1200 94V280Z'
   return (
     <div
       ref={ref}
@@ -301,158 +385,191 @@ export function StageTrack({ className, speed = 22, tone = 'green', flip = false
       className={cn('motion pointer-events-none absolute', flip && '-scale-x-100', className)}
     >
       <svg viewBox="0 0 1200 280" preserveAspectRatio="none" className="h-full w-full" fill="none">
-        <path
-          d="M20 236C220 236 250 106 440 106C630 106 660 210 850 210C1040 210 1070 74 1180 74"
-          stroke={colour}
-          strokeOpacity="0.24"
-          strokeWidth="1.25"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          data-draw
-        />
-        <path
-          d="M20 236C220 236 250 106 440 106C630 106 660 210 850 210C1040 210 1070 74 1180 74"
-          stroke={colour}
-          strokeOpacity="0.65"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: `${speed}s` }}
-        />
-        <path
-          d="M20 276C220 276 250 146 440 146C630 146 660 250 850 250C1040 250 1070 114 1180 114"
-          stroke={BLUE}
-          strokeOpacity="0.2"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          data-draw
-        />
-        {[
-          { cx: 20, cy: 236, r: 3 },
-          { cx: 440, cy: 106, r: 3.4 },
-          { cx: 850, cy: 210, r: 3.4 },
-          { cx: 1180, cy: 74, r: 3 },
-        ].map((node) => (
-          <circle key={node.cx} cx={node.cx} cy={node.cy} r={node.r} fill={colour} fillOpacity="0.65" />
+        <defs>
+          <clipPath id={`orn-stage-${uid}`}>
+            <path d={ridge} />
+          </clipPath>
+        </defs>
+        <path d={ridge} fill={a} fillOpacity="0.9" />
+        <g clipPath={`url(#orn-stage-${uid})`}>
+          {[0, 1, 2].map((index) => (
+            <path
+              key={index}
+              d={`M0 ${252 + index * 14}C200 ${252 + index * 14} 240 ${122 + index * 14} 440 ${122 + index * 14}C630 ${122 + index * 14} 660 ${226 + index * 14} 850 ${226 + index * 14}C1020 ${226 + index * 14} 1060 ${120 + index * 14} 1200 ${112 + index * 14}`}
+              stroke={detail}
+              strokeOpacity="0.55"
+              strokeWidth="2.2"
+              vectorEffect="non-scaling-stroke"
+              pathLength={1}
+              data-draw
+            />
+          ))}
+          <path
+            d={route}
+            stroke={detail}
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: `${speed}s` }}
+          />
+        </g>
+        {stops.map((stop, index) => (
+          <g key={stop.cx} className={index === 1 || index === 3 ? 'motion-spin' : undefined} style={index === 1 || index === 3 ? { animationDuration: `${38 + index * 8}s`, transformOrigin: `${stop.cx}px ${stop.cy}px` } : undefined}>
+            <circle cx={stop.cx} cy={stop.cy} r={index === 1 || index === 2 ? 14 : 10} fill={index % 2 === 0 ? b : detail} />
+            <circle cx={stop.cx} cy={stop.cy} r={index === 1 || index === 2 ? 5 : 4} fill={index % 2 === 0 ? detail : b} />
+          </g>
         ))}
       </svg>
     </div>
   )
 }
 
-/** A quiet measurement grid for dashboard surfaces. */
+/** Solid measurement bars with a travelling signal, for dashboard headers. */
 export function SignalField({ className, speed = 18, tone = 'green' }: OrnamentProps) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
-  const ticks = Array.from({ length: 13 }, (_, index) => 24 + index * 96)
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const ticks = Array.from({ length: 9 }, (_, index) => 40 + index * 140)
+  const tall = [40, 220, 90, 260, 140, 220, 80, 260, 170]
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 1200 280" preserveAspectRatio="none" className="h-full w-full" fill="none">
-        <path d="M0 232H1200" stroke={colour} strokeOpacity="0.16" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        <path
-          d="M0 176H1200"
-          stroke={colour}
-          strokeOpacity="0.55"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: `${speed}s` }}
-        />
-        {ticks.map((x, index) => (
+        <defs>
+          <clipPath id={`orn-signal-${uid}`}>
+            <path d="M0 280V138H1200V280Z" />
+          </clipPath>
+        </defs>
+        <path d="M0 280V138H1200V280Z" fill={a} fillOpacity="0.92" />
+        <g clipPath={`url(#orn-signal-${uid})`}>
+          {ticks.map((x, index) => (
+            <path
+              key={x}
+              d={`M${x} ${280 - tall[index]}V280`}
+              stroke={detail}
+              strokeOpacity="0.8"
+              strokeWidth="8"
+              pathLength={1}
+              data-draw
+            />
+          ))}
           <path
-            key={x}
-            d={`M${x} ${index % 3 === 0 ? 150 : 196}V232`}
-            stroke={index % 3 === 0 ? colour : BLUE}
-            strokeOpacity={index % 3 === 0 ? 0.32 : 0.18}
-            strokeWidth="1"
+            d="M0 192H1200"
+            stroke={detail}
+            strokeWidth="3.6"
+            strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
             pathLength={1}
-            data-draw
+            data-flow
+            style={{ animationDuration: `${speed}s` }}
           />
-        ))}
+        </g>
+        <path
+          d="M0 106H1200"
+          stroke={b}
+          strokeWidth="3"
+          vectorEffect="non-scaling-stroke"
+          pathLength={1}
+          data-draw
+        />
+        <circle cx="940" cy="106" r="8" fill={b} />
       </svg>
     </div>
   )
 }
 
-/** Quarter arcs and fixed nodes, for verification, contact and identity. */
+/** Solid quarter-disc and arcs, for verification, contact and identity. */
 export function CompassArc({ className, speed = 26, tone = 'green' }: OrnamentProps) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : tone === 'white' ? WHITE : GREEN
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const disc = 'M396 396H176C176 274 274 176 396 176Z'
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 420 420" className="h-full w-full" fill="none">
-        <path
-          d="M30 396C30 194 194 30 396 30"
-          stroke={colour}
-          strokeOpacity="0.22"
-          strokeWidth="1"
-          pathLength={1}
-          data-draw
-        />
-        <path
-          d="M70 396C70 220 220 70 396 70"
-          stroke={colour}
-          strokeOpacity="0.55"
-          strokeWidth="1.25"
-          strokeLinecap="round"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: `${speed}s` }}
-        />
-        <path
-          d="M110 396C110 246 246 110 396 110"
-          stroke={BLUE}
-          strokeOpacity="0.22"
-          strokeWidth="1"
-          pathLength={1}
-          data-draw
-        />
-        <circle cx="70" cy="396" r="3" fill={colour} fillOpacity="0.6" />
-        <circle cx="396" cy="70" r="3" fill={BLUE} fillOpacity="0.55" />
+        <defs>
+          <clipPath id={`orn-compass-${uid}`}>
+            <path d={disc} />
+          </clipPath>
+        </defs>
+        <g className="motion-spin" style={{ animationDuration: '70s', transformOrigin: '396px 396px' }}>
+          <circle cx="396" cy="396" r="248" stroke={b} strokeWidth="3" strokeDasharray="18 14" />
+          <circle cx="148" cy="396" r="10" fill={b} />
+        </g>
+        <path d={disc} fill={a} />
+        <g clipPath={`url(#orn-compass-${uid})`}>
+          {[0, 1, 2, 3].map((index) => (
+            <path
+              key={index}
+              d={`M${150 + index * 40} 400C${150 + index * 40} ${262 + index * 24} ${262 + index * 20} ${150 + index * 40} 400 ${150 + index * 40}`}
+              stroke={detail}
+              strokeOpacity="0.62"
+              strokeWidth="2.4"
+              pathLength={1}
+              data-draw
+            />
+          ))}
+          <path
+            d="M176 396C176 274 274 176 396 176"
+            stroke={detail}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: `${speed}s` }}
+          />
+        </g>
+        <circle cx="70" cy="396" r="8" fill={a} />
+        <circle cx="396" cy="70" r="8" fill={b} />
       </svg>
     </div>
   )
 }
 
-/** Geometric corners for catalogue and editorial pages. */
+/** A solid corner bracket with a partner-colour outline. */
 export function BracketTrail({ className, speed = 26, tone = 'green' }: OrnamentProps) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const colour = tone === 'blue' ? BLUE : GREEN
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const body = 'M200 24H40V204H200V96H156V160H84V68H200Z'
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 240 240" className="h-full w-full" fill="none">
-        <path
-          d="M200 24H40V204H200V96"
-          stroke={colour}
-          strokeOpacity="0.3"
-          strokeWidth="1"
-          pathLength={1}
-          data-draw
-        />
-        <path
-          d="M200 24H40V204H200V96"
-          stroke={colour}
-          strokeOpacity="0.5"
-          strokeWidth="1"
-          pathLength={1}
-          data-flow
-          style={{ animationDuration: `${speed}s` }}
-        />
-        <path d="M224 48V228H52" stroke={BLUE} strokeOpacity="0.22" strokeWidth="1" pathLength={1} data-draw />
+        <defs>
+          <clipPath id={`orn-bracket-${uid}`}>
+            <path d={body} />
+          </clipPath>
+        </defs>
+        <path d={body} fill={a} />
+        <g clipPath={`url(#orn-bracket-${uid})`}>
+          <path
+            d="M40 68H200M40 114H200M40 160H200"
+            stroke={detail}
+            strokeOpacity="0.55"
+            strokeWidth="2.2"
+            pathLength={1}
+            data-draw
+          />
+          <path
+            d="M40 24V204H200"
+            stroke={detail}
+            strokeWidth="3.4"
+            pathLength={1}
+            data-flow
+            style={{ animationDuration: `${speed}s` }}
+          />
+        </g>
+        <path d="M224 48V228H52" stroke={b} strokeWidth="3.2" pathLength={1} data-draw />
+        <circle cx="224" cy="48" r="8" fill={b} />
       </svg>
     </div>
   )
 }
 
 /**
- * Two orbits and one node, for the sign-in and registration pages. The white
- * tone is for the green sign-in field, where green linework would vanish.
+ * Two solid orbit segments and a cut disc, for the sign-in and registration
+ * pages and the not-found page.
  */
 export function BrandOrbit({
   className,
@@ -462,27 +579,69 @@ export function BrandOrbit({
   tone?: 'green' | 'blue' | 'white'
 }) {
   const ref = useSvgMotion<HTMLDivElement>()
-  const outer = tone === 'blue' ? BLUE : tone === 'white' ? WHITE : GREEN
-  const inner = tone === 'white' ? WHITE : BLUE
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const { a, b, detail } = tones(tone)
+  const outerRing = 'M200 200L200 38A162 162 0 0 1 340 119Z'
+  const innerRing = 'M200 200L200 88A112 112 0 0 0 104 254Z'
   return (
     <div ref={ref} aria-hidden className={cn('motion pointer-events-none absolute', className)}>
       <svg viewBox="0 0 400 400" className="h-full w-full" fill="none">
-        <g className="motion-spin" style={{ animationDuration: '64s' }}>
-          <circle cx="200" cy="200" r="150" stroke={outer} strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 11" />
-          <circle cx="350" cy="200" r="3.5" fill={outer} fillOpacity="0.55" />
+        <defs>
+          <clipPath id={`orn-orbit-outer-${uid}`}>
+            <path d={outerRing} />
+          </clipPath>
+          <clipPath id={`orn-orbit-inner-${uid}`}>
+            <path d={innerRing} />
+          </clipPath>
+        </defs>
+        <g className="motion-spin" style={{ animationDuration: '64s', transformOrigin: '200px 200px' }}>
+          <path d={outerRing} fill={a} fillOpacity="0.9" />
+          <g clipPath={`url(#orn-orbit-outer-${uid})`}>
+            {[0, 1].map((index) => (
+              <path
+                key={index}
+                d={`M40 ${200 + index * 34}A${160 - index * 34} ${160 - index * 34} 0 0 1 360 ${200 + index * 34}`}
+                stroke={detail}
+                strokeOpacity="0.6"
+                strokeWidth="2.4"
+                pathLength={1}
+                data-draw
+              />
+            ))}
+            <path
+              d="M200 38A162 162 0 0 1 360 200"
+              stroke={detail}
+              strokeWidth="3.4"
+              pathLength={1}
+              data-flow
+              style={{ animationDuration: '22s' }}
+            />
+          </g>
+          <circle cx="340" cy="119" r="10" fill={b} />
         </g>
-        <g className="motion-spin motion-spin-reverse" style={{ animationDuration: '46s' }}>
-          <circle cx="200" cy="200" r="104" stroke={inner} strokeOpacity="0.24" strokeWidth="1" strokeDasharray="2 9" />
-          <circle cx="96" cy="200" r="2.6" fill={inner} fillOpacity="0.5" />
+        <g className="motion-spin motion-spin-reverse" style={{ animationDuration: '46s', transformOrigin: '200px 200px' }}>
+          <path d={innerRing} fill={b} />
+          <g clipPath={`url(#orn-orbit-inner-${uid})`}>
+            <path
+              d="M312 200A112 112 0 0 1 200 312"
+              stroke={detail}
+              strokeOpacity="0.7"
+              strokeWidth="3"
+              pathLength={1}
+              data-draw
+            />
+          </g>
+          <circle cx="104" cy="254" r="8" fill={detail} />
         </g>
         <path
-          d="M64 330C104 268 152 236 200 236C248 236 296 268 336 330"
-          stroke={outer}
-          strokeOpacity="0.3"
-          strokeWidth="1"
+          d="M70 330C108 274 152 242 200 242C248 242 292 274 330 330"
+          stroke={a}
+          strokeWidth="3.2"
           pathLength={1}
           data-draw
         />
+        <circle cx="200" cy="200" r="14" fill={a} />
+        <circle cx="200" cy="200" r="5" fill={detail} />
       </svg>
     </div>
   )
@@ -514,18 +673,16 @@ export function Seam({
         <path d="M0 96L1440 96L1440 40C1140 76 900 18 620 34C400 46 200 62 0 44Z" className={fillClass} />
         <path
           d="M0 44C200 62 400 46 620 34C900 18 1140 76 1440 40"
-          stroke={GREEN}
-          strokeOpacity="0.34"
-          strokeWidth="1"
+          stroke={ORN_GREEN}
+          strokeWidth="2.4"
           vectorEffect="non-scaling-stroke"
           pathLength={1}
           data-draw
         />
         <path
           d="M0 44C200 62 400 46 620 34C900 18 1140 76 1440 40"
-          stroke={GREEN}
-          strokeOpacity="0.45"
-          strokeWidth="1"
+          stroke={ORN_BLUE}
+          strokeWidth="2.8"
           vectorEffect="non-scaling-stroke"
           pathLength={1}
           data-flow
