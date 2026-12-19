@@ -5,6 +5,7 @@ import { ApiError } from '../../lib/api'
 import { isPremiumFailure } from '../../lib/errors'
 import { useAppError } from '../../context/AppErrorContext'
 import { memberApi, type MemberEvent } from '../../lib/memberApi'
+import { CTF_REGISTER_URL, isCtfEvent, mergeMemberEvents } from '../../lib/ctfCompetition'
 import { useMemberData } from '../../lib/useMemberData'
 import { ErrorBlock, LoadingBlock } from '../../components/app/DataState'
 import { PageHeader } from '../../components/app/primitives'
@@ -41,7 +42,7 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
   const { push } = useToast()
   const { showError } = useAppError()
 
-  const events = data ?? []
+  const events = mergeMemberEvents(data ?? [])
   const now = Date.now()
   const upcoming = events
     .filter((event) => new Date(event.starts_at).getTime() >= now)
@@ -136,6 +137,7 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
               upcoming.map((event) => {
                 const startsAt = new Date(event.starts_at)
                 const registered = event.rsvp !== null
+                const isCtf = isCtfEvent(event)
                 return (
                   <article key={event.id} className="rounded-lg border border-line bg-surface">
                     <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
@@ -150,11 +152,15 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="text-[0.9375rem] font-semibold text-ink-950">
-                            <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
-                              {event.title}
-                            </Link>
+                            {isCtf ? (
+                              event.title
+                            ) : (
+                              <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
+                                {event.title}
+                              </Link>
+                            )}
                           </h2>
-                          <StatusBadge status={rsvpLabel(event)} />
+                          {isCtf ? <Badge tone="green">Registration open</Badge> : <StatusBadge status={rsvpLabel(event)} />}
                         </div>
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-ink-500">
                           <span className="inline-flex items-center gap-1.5">
@@ -172,34 +178,42 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
                             {event.venue ?? 'Venue to be announced'}
                           </span>
                           {event.category ? <Badge tone="outline">{event.category}</Badge> : null}
-                          <span className="text-ink-400 tabular">
-                            {event.registered_count}
-                            {event.capacity !== null ? ` / ${event.capacity}` : ''} registered
-                          </span>
+                          {!isCtf ? (
+                            <span className="text-ink-400 tabular">
+                              {event.registered_count}
+                              {event.capacity !== null ? ` / ${event.capacity}` : ''} registered
+                            </span>
+                          ) : null}
                         </div>
                         {event.description ? (
                           <p className="mt-2 line-clamp-2 text-[0.75rem] leading-5 text-ink-500">{event.description}</p>
                         ) : null}
                       </div>
                       <div className="flex shrink-0 gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={registered || submitting}
-                          onClick={() => setTarget(event)}
-                        >
-                          {registered ? 'RSVP recorded' : 'Request RSVP'}
-                        </Button>
+                        {isCtf ? (
+                          <ButtonLink href={CTF_REGISTER_URL} variant="outline" size="sm">
+                            Register
+                          </ButtonLink>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={registered || submitting}
+                            onClick={() => setTarget(event)}
+                          >
+                            {registered ? 'RSVP recorded' : 'Request RSVP'}
+                          </Button>
+                        )}
                       </div>
                     </div>
-                    {event.rsvp && event.rsvp.status !== 'approved' ? (
+                    {!isCtf && event.rsvp && event.rsvp.status !== 'approved' ? (
                       <p className="border-t border-line bg-warning-soft/60 px-4 py-2.5 text-[0.75rem] text-warning">
                         {event.rsvp.status === 'rejected'
                           ? 'This RSVP was declined by the organiser. Contact the club if you think this is a mistake.'
                           : 'Your RSVP is awaiting organiser approval. You will receive a notification when it is reviewed.'}
                       </p>
                     ) : null}
-                    {event.rsvp?.status === 'approved' ? (
+                    {!isCtf && event.rsvp?.status === 'approved' ? (
                       <p className="border-t border-line bg-brand-50/60 px-4 py-2.5 text-[0.75rem] text-brand-800">
                         Your place is confirmed. Check-in awards {event.check_in_points} points.
                       </p>
@@ -240,9 +254,13 @@ export function MemberEvents({ embedded = false }: { embedded?: boolean } = {}) 
                   {past.map((event) => (
                     <TR key={event.id}>
                       <TD className="font-medium text-ink-900">
-                        <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
-                          {event.title}
-                        </Link>
+                        {isCtfEvent(event) ? (
+                          event.title
+                        ) : (
+                          <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
+                            {event.title}
+                          </Link>
+                        )}
                       </TD>
                       <TD className="whitespace-nowrap text-ink-500">{formatDate(event.starts_at)}</TD>
                       <TD className="text-ink-500">{event.venue ?? '—'}</TD>

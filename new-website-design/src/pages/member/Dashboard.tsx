@@ -8,6 +8,7 @@ import { PageHeader } from '../../components/app/primitives'
 import { Card, CardBody, Progress, StatusBadge } from '../../components/ui'
 import { ButtonLink } from '../../components/ui/button'
 import { formatDate, formatDayMonth } from '../../lib/utils'
+import { CTF_REGISTER_URL, nextEventWithCtf } from '../../lib/ctfCompetition'
 
 export function MemberDashboard() {
   const { data, loading, error, reload } = useMemberData(
@@ -41,7 +42,7 @@ export function MemberDashboard() {
 
   const { dashboard, timetable, weekly } = data
   const activeQuiz = dashboard.active_quiz
-  const nextEvent = dashboard.next_event
+  const nextEvent = nextEventWithCtf(dashboard.next_event)
   const openCompetition = weekly.active[0]
   const sessions = timetable.days.flatMap((day) => day.sessions).slice(0, 3)
   const membershipActive = dashboard.membership.state === 'valid'
@@ -167,14 +168,25 @@ export function MemberDashboard() {
                       </p>
                     </div>
                   </div>
-                  <ButtonLink
-                    to="/member/events"
-                    size="sm"
-                    variant="ghost"
-                    iconRight={<ArrowRight className="h-3.5 w-3.5" />}
-                  >
-                    View event
-                  </ButtonLink>
+                  {nextEvent.isCtf ? (
+                    <ButtonLink
+                      href={CTF_REGISTER_URL}
+                      size="sm"
+                      variant="ghost"
+                      iconRight={<ArrowRight className="h-3.5 w-3.5" />}
+                    >
+                      Register
+                    </ButtonLink>
+                  ) : (
+                    <ButtonLink
+                      to="/member/events"
+                      size="sm"
+                      variant="ghost"
+                      iconRight={<ArrowRight className="h-3.5 w-3.5" />}
+                    >
+                      View event
+                    </ButtonLink>
+                  )}
                 </div>
               ) : (
                 <div className="px-5 py-4 text-[0.75rem] text-ink-500">

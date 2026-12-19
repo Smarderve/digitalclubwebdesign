@@ -277,3 +277,19 @@ No historical decision is invented.
 - **Areas:** `components/site/{heroArt,ornaments,LeadershipHero,LeadershipArt,mastheads,primitives}.tsx`,
   `index.css`, public pages, `SiteHeader.tsx`.
 - **Status:** Current. Change only with the owner's approval.
+
+## D-021 — The Digital Club website lists KIUT Cyber Competition and links to the CTF app
+
+- **Decision:** Keep the official Digital Club website as the only public
+  discovery site. A single configurable competition record appears in public
+  Events, member Events and member dashboard Next up. Its Register action links
+  directly to the configured CTF application registration route. The CTF
+  application owns account creation, login, dashboard and competition play.
+  The CTF URL and event details come from Vite environment variables, not page
+  constants.
+- **Reason:** Approved product architecture: two connected applications with one
+  public website, no duplicate CTF marketing homepage and no CTF event selector.
+- **Date:** 2026-12-19 (`CTF-001`).
+- **Areas:** `new-website-design/src/lib/ctfCompetition.ts`,
+  `pages/public/Events.tsx`, `pages/member/Events.tsx`, `pages/member/Dashboard.tsx`.
+- **Status:** Current.

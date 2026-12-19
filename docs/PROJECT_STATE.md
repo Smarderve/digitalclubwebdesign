@@ -591,3 +591,19 @@ neutral/gradient bands, line-only SVG heroes and the blue Shelf hero.
   API-backed pages were checked in loading/empty/error states and preview routes
   with local demo data; populated live-data states and non-Chromium browsers
   were not verified.
+
+---
+
+## 22. KIUT Cyber Competition website integration (2026-12-19, `CTF-001`)
+
+- `new-website-design/src/lib/ctfCompetition.ts` defines one configurable
+  KIUT Cyber Competition event and de-duplicates it against API records.
+- Public Events, member Events and member dashboard Next up merge this event.
+  Its Register action opens `VITE_CTF_APP_URL/register` directly; the CTF app
+  handles account creation, login and participation.
+- Event defaults match the approved competition: 20 February 2027, 05:00–17:00
+  UTC, KIUT Campus, Gongo la Mboto. `VITE_CTF_EVENT_STARTS_AT`,
+  `VITE_CTF_EVENT_ENDS_AT` and `VITE_CTF_EVENT_VENUE` override them.
+- `npm run typecheck` and `npm run build` pass. Populated API states and
+  screenshots were not reviewed because the local Flask backend was not running.
+- See `docs/CHANGELOG.md` `CTF-001` and `docs/DECISIONS.md` D-021.

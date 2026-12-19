@@ -11,6 +11,13 @@ unknown agent, say so.
 
 ## Entries
 
+### 2026-12-19 · Freebuff · CTF-001 — KIUT Cyber Competition integration in Events and dashboard
+
+- **Summary:** The Digital Club website is the public discovery point for the KIUT Cyber Competition, while the separate CTF application owns registration and participation. A single configurable event record is merged into the public Events list, member Events list and member dashboard Next up section. Its Register action opens the CTF `/register` route directly. `VITE_CTF_APP_URL` sets the CTF application URL, and `VITE_CTF_EVENT_STARTS_AT`, `VITE_CTF_EVENT_ENDS_AT` and `VITE_CTF_EVENT_VENUE` override the event details. Existing API events with the same title or slug are de-duplicated.
+- **Files changed:** `new-website-design/src/lib/ctfCompetition.ts`, `new-website-design/src/pages/public/Events.tsx`, `new-website-design/src/pages/member/Events.tsx`, `new-website-design/src/pages/member/Dashboard.tsx`, `docs/CHANGELOG.md`, `docs/DECISIONS.md`, `docs/PROJECT_STATE.md`, `docs/WORK_QUEUE.md`
+- **Verification:** `npm run typecheck` and `npm run build` pass. The CTF registration link and event metadata use environment-driven defaults. Populated public/member API states and responsive screenshots were not reviewed because the local Flask backend was not running.
+- **Commit:** this task's commit on local `main`. Not pushed or deployed.
+
 ### 2026-12-19 · OpenCode · DESIGN-009 — Strict three-colour palette, solid SVG field system and rebuilt Leadership hero
 
 - **Summary:** Applied the owner's latest critical design correction across the

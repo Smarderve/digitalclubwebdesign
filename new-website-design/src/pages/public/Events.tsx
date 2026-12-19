@@ -9,6 +9,7 @@ import { ButtonLink } from '../../components/ui/button'
 import { Alert, Badge, EmptyState } from '../../components/ui'
 import { usePublicData } from '../../lib/usePublicData'
 import { publicApi, type PublicEvent } from '../../lib/publicApi'
+import { CTF_REGISTER_URL, isCtfEvent, mergePublicEvents } from '../../lib/ctfCompetition'
 import { cn, formatDate } from '../../lib/utils'
 
 const categories = [
@@ -38,8 +39,8 @@ export function Events() {
       ]),
     [],
   )
-  const upcoming = data?.[0].items ?? []
-  const past = data?.[1].items ?? []
+  const upcoming = mergePublicEvents(data?.[0].items ?? [], 'upcoming')
+  const past = mergePublicEvents(data?.[1].items ?? [], 'past')
   const match = (event: PublicEvent) => category === 'all' || event.category === category
   const filteredUpcoming = upcoming.filter(match)
   const filteredPast = past.filter(match)
@@ -92,6 +93,7 @@ export function Events() {
                 {filteredUpcoming.length ? (
                   filteredUpcoming.map((event) => {
                     const start = event.starts_at ? new Date(event.starts_at) : null
+                    const isCtf = isCtfEvent(event)
                     return (
                       <article key={event.id} className="group grid gap-4 py-5 sm:grid-cols-[84px_1fr] lg:grid-cols-[84px_1fr_auto]">
                         <div className="flex items-baseline gap-2 border-l-2 border-brand-600 pl-3 sm:flex-col sm:items-start sm:gap-0.5 sm:self-stretch">
@@ -108,9 +110,13 @@ export function Events() {
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-[1.0625rem] font-semibold text-ink-950 group-hover:text-brand-800">
-                              <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
-                                {event.title}
-                              </Link>
+                              {isCtf ? (
+                                event.title
+                              ) : (
+                                <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
+                                  {event.title}
+                                </Link>
+                              )}
                             </h3>
                             <Badge tone={event.rsvp.state === 'open' ? 'green' : 'neutral'}>
                               {event.rsvp.state === 'open' ? 'Registration open' : 'Registration closed'}
@@ -124,9 +130,15 @@ export function Events() {
                           <p className="mt-2 max-w-[58ch] text-[0.8125rem] leading-6 text-ink-600">{event.description}</p>
                         </div>
                         <div className="sm:col-start-2 lg:self-center">
-                          <ButtonLink to={`/events/${event.id}/rsvp`} size="sm" variant="outline">
-                            Register
-                          </ButtonLink>
+                          {isCtf ? (
+                            <ButtonLink href={CTF_REGISTER_URL} size="sm" variant="outline">
+                              Register
+                            </ButtonLink>
+                          ) : (
+                            <ButtonLink to={`/events/${event.id}/rsvp`} size="sm" variant="outline">
+                              Register
+                            </ButtonLink>
+                          )}
                         </div>
                       </article>
                     )
@@ -158,9 +170,13 @@ export function Events() {
                         </span>
                       </div>
                       <h4 className="mt-3 text-h3 text-ink-950">
-                        <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
-                          {event.title}
-                        </Link>
+                        {isCtfEvent(event) ? (
+                          event.title
+                        ) : (
+                          <Link to={`/events/${event.id}`} className="hover:text-brand-800 hover:underline">
+                            {event.title}
+                          </Link>
+                        )}
                       </h4>
                       <p className="mt-1 text-[0.75rem] text-ink-500">
                         {timeOf(event)} · {event.venue ?? 'Venue not recorded'}
@@ -173,9 +189,13 @@ export function Events() {
                       </ul>
                       <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
                         <span className="text-[0.6875rem] text-ink-400">Registration closed</span>
-                        <Link to={`/events/${event.id}`} className="text-[0.6875rem] font-semibold text-brand-800 hover:underline">
-                          Event record
-                        </Link>
+                        {isCtfEvent(event) ? (
+                          <span className="text-[0.6875rem] text-ink-400">Competition ended</span>
+                        ) : (
+                          <Link to={`/events/${event.id}`} className="text-[0.6875rem] font-semibold text-brand-800 hover:underline">
+                            Event record
+                          </Link>
+                        )}
                       </div>
                     </article>
                   ))
