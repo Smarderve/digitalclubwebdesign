@@ -128,7 +128,7 @@ const HERO_FIELDS: Record<
   calendar: {
     slab: 'M1170 30H1460V420H1210C1190 300 1174 168 1170 30Z',
     slabTone: 'blue',
-    wedge: 'M-20 356C130 356 240 326 332 276V440H-20Z',
+    wedge: 'M-20 410C110 410 210 394 300 362V440H-20Z',
     wedgeTone: 'green',
     facet: 'M1170 30H1460V110H1182C1178 82 1174 56 1170 30Z',
     lines: [

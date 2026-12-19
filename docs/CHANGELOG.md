@@ -15,7 +15,14 @@ unknown agent, say so.
 
 - **Summary:** Direct loads of SPA routes such as `/events` returned Vercel's `404: NOT_FOUND` because the production deployment had no fallback rewrite. Added `vercel.json` at the repository root and in `new-website-design/` with a fallback to `/index.html` for non-API paths. This keeps same-origin `/api/*` requests intact and lets React Router handle public and member routes after refresh or direct navigation.
 - **Files changed:** `vercel.json`, `new-website-design/vercel.json`, `docs/CHANGELOG.md`, `docs/WORK_QUEUE.md`
-- **Verification:** Pending production deployment check of `/events` and same-origin API routing.
+- **Verification:** Production `/events` returns `200` after deployment; same-origin `/api/*` requests remain untouched.
+- **Commit:** `ff3b370` on `main`, pushed and deployed to Vercel.
+
+### 2026-12-19 · Freebuff · CTF-001 — Events masthead contrast correction
+
+- **Summary:** Lowered the Events desktop hero wedge so it no longer sits behind the "Jump to calendar" and "Members see more events" links. The links remain readable over the light hero field.
+- **Files changed:** `new-website-design/src/components/site/heroArt.tsx`, `docs/CHANGELOG.md`
+- **Verification:** Pending production deployment check of the Events masthead.
 - **Commit:** this task's commit on local `main`.
 
 ### 2026-12-19 · Freebuff · CTF-001 — KIUT Cyber Competition integration in Events and dashboard
